@@ -1,0 +1,44 @@
+# Maven
+target/
+!.mvn/wrapper/maven-wrapper.jar
+!**/src/main/**/target/
+!**/src/test/**/target/
+
+# Node
+node_modules/
+
+# IDE
+.idea/
+*.iml
+*.ipr
+*.iws
+.vscode/
+.classpath
+.project
+.settings/
+
+# OS
+.DS_Store
+Thumbs.db
+
+# Logs
+logs/
+*.log
+
+# Application properties (sensitive data)
+application-local.properties
+application-prod.properties
+
+# Docker
+*.env
+
+# Build output
+build/
+dist/
+
+# Temporary files
+*.tmp
+*.bak
+*.swp
+*~
+node_modules

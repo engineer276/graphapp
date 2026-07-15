@@ -1,0 +1,343 @@
+{
+  "info": {
+    "name": "Graph Algorithm System API",
+    "description": "Complete API collection for Graph Algorithm System",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "variable": [
+    {
+      "key": "baseUrl",
+      "value": "http://localhost:8080/api",
+      "type": "string"
+    },
+    {
+      "key": "graphId",
+      "value": "1",
+      "type": "string"
+    }
+  ],
+  "item": [
+    {
+      "name": "Graph Management",
+      "item": [
+        {
+          "name": "Generate Random Graph",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"name\": \"Random Graph\",\n  \"type\": \"UNDIRECTED\",\n  \"vertexCount\": 10,\n  \"edgeCount\": 15,\n  \"weighted\": true,\n  \"minWeight\": 1.0,\n  \"maxWeight\": 10.0,\n  \"connected\": true\n}"
+            },
+            "url": {
+              "raw": "{{baseUrl}}/graphs/generate",
+              "host": ["{{baseUrl}}"],
+              "path": ["graphs", "generate"]
+            }
+          }
+        },
+        {
+          "name": "Create Manual Graph",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"name\": \"Manual Graph\",\n  \"type\": \"UNDIRECTED\",\n  \"weighted\": true,\n  \"vertices\": [\n    {\"label\": \"A\", \"positionX\": 100, \"positionY\": 100},\n    {\"label\": \"B\", \"positionX\": 200, \"positionY\": 100},\n    {\"label\": \"C\", \"positionX\": 300, \"positionY\": 100}\n  ],\n  \"edges\": [\n    {\"source\": \"A\", \"target\": \"B\", \"weight\": 5.0},\n    {\"source\": \"B\", \"target\": \"C\", \"weight\": 3.0}\n  ]\n}"
+            },
+            "url": {
+              "raw": "{{baseUrl}}/graphs/manual",
+              "host": ["{{baseUrl}}"],
+              "path": ["graphs", "manual"]
+            }
+          }
+        },
+        {
+          "name": "Get All Graphs",
+          "request": {
+            "method": "GET",
+            "url": {
+              "raw": "{{baseUrl}}/graphs",
+              "host": ["{{baseUrl}}"],
+              "path": ["graphs"]
+            }
+          }
+        },
+        {
+          "name": "Get Graph by ID",
+          "request": {
+            "method": "GET",
+            "url": {
+              "raw": "{{baseUrl}}/graphs/{{graphId}}",
+              "host": ["{{baseUrl}}"],
+              "path": ["graphs", "{{graphId}}"]
+            }
+          }
+        },
+        {
+          "name": "Delete Graph",
+          "request": {
+            "method": "DELETE",
+            "url": {
+              "raw": "{{baseUrl}}/graphs/{{graphId}}",
+              "host": ["{{baseUrl}}"],
+              "path": ["graphs", "{{graphId}}"]
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "Shortest Path Algorithms",
+      "item": [
+        {
+          "name": "Dijkstra",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"graphId\": {{graphId}},\n  \"sourceVertex\": \"A\",\n  \"targetVertex\": \"E\"\n}"
+            },
+            "url": {
+              "raw": "{{baseUrl}}/algorithms/shortest-path/dijkstra",
+              "host": ["{{baseUrl}}"],
+              "path": ["algorithms", "shortest-path", "dijkstra"]
+            }
+          }
+        },
+        {
+          "name": "Bellman-Ford",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"graphId\": {{graphId}},\n  \"sourceVertex\": \"A\",\n  \"targetVertex\": \"E\"\n}"
+            },
+            "url": {
+              "raw": "{{baseUrl}}/algorithms/shortest-path/bellman-ford",
+              "host": ["{{baseUrl}}"],
+              "path": ["algorithms", "shortest-path", "bellman-ford"]
+            }
+          }
+        },
+        {
+          "name": "A*",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"graphId\": {{graphId}},\n  \"sourceVertex\": \"A\",\n  \"targetVertex\": \"E\"\n}"
+            },
+            "url": {
+              "raw": "{{baseUrl}}/algorithms/shortest-path/astar",
+              "host": ["{{baseUrl}}"],
+              "path": ["algorithms", "shortest-path", "astar"]
+            }
+          }
+        },
+        {
+          "name": "Compare All",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"graphId\": {{graphId}},\n  \"sourceVertex\": \"A\",\n  \"targetVertex\": \"E\"\n}"
+            },
+            "url": {
+              "raw": "{{baseUrl}}/algorithms/shortest-path/compare",
+              "host": ["{{baseUrl}}"],
+              "path": ["algorithms", "shortest-path", "compare"]
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "MST Algorithms",
+      "item": [
+        {
+          "name": "Kruskal",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"graphId\": {{graphId}}\n}"
+            },
+            "url": {
+              "raw": "{{baseUrl}}/algorithms/mst/kruskal",
+              "host": ["{{baseUrl}}"],
+              "path": ["algorithms", "mst", "kruskal"]
+            }
+          }
+        },
+        {
+          "name": "Prim",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"graphId\": {{graphId}}\n}"
+            },
+            "url": {
+              "raw": "{{baseUrl}}/algorithms/mst/prim",
+              "host": ["{{baseUrl}}"],
+              "path": ["algorithms", "mst", "prim"]
+            }
+          }
+        },
+        {
+          "name": "Compare MST",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"graphId\": {{graphId}}\n}"
+            },
+            "url": {
+              "raw": "{{baseUrl}}/algorithms/mst/compare",
+              "host": ["{{baseUrl}}"],
+              "path": ["algorithms", "mst", "compare"]
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "Other Algorithms",
+      "item": [
+        {
+          "name": "Max Clique",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"graphId\": {{graphId}}\n}"
+            },
+            "url": {
+              "raw": "{{baseUrl}}/algorithms/clique/max",
+              "host": ["{{baseUrl}}"],
+              "path": ["algorithms", "clique", "max"]
+            }
+          }
+        },
+        {
+          "name": "PageRank",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"graphId\": {{graphId}},\n  \"parameters\": {\n    \"dampingFactor\": 0.85,\n    \"maxIterations\": 100\n  }\n}"
+            },
+            "url": {
+              "raw": "{{baseUrl}}/algorithms/pagerank",
+              "host": ["{{baseUrl}}"],
+              "path": ["algorithms", "pagerank"]
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "Import/Export",
+      "item": [
+        {
+          "name": "Export to JSON",
+          "request": {
+            "method": "GET",
+            "url": {
+              "raw": "{{baseUrl}}/export/{{graphId}}/json",
+              "host": ["{{baseUrl}}"],
+              "path": ["export", "{{graphId}}", "json"]
+            }
+          }
+        },
+        {
+          "name": "Export to CSV Matrix",
+          "request": {
+            "method": "GET",
+            "url": {
+              "raw": "{{baseUrl}}/export/{{graphId}}/csv/matrix",
+              "host": ["{{baseUrl}}"],
+              "path": ["export", "{{graphId}}", "csv", "matrix"]
+            }
+          }
+        },
+        {
+          "name": "Export to CSV Edge List",
+          "request": {
+            "method": "GET",
+            "url": {
+              "raw": "{{baseUrl}}/export/{{graphId}}/csv/edgelist",
+              "host": ["{{baseUrl}}"],
+              "path": ["export", "{{graphId}}", "csv", "edgelist"]
+            }
+          }
+        }
+      ]
+    }
+  ]
+}

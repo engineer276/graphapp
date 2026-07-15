@@ -1,0 +1,24 @@
+package com.graphapp.dto;
+
+import lombok.AllArgsConstructor;
+import lombok.Builder;
+import lombok.Data;
+import lombok.NoArgsConstructor;
+
+import java.util.List;
+import java.util.Map;
+
+@Data
+@NoArgsConstructor
+@AllArgsConstructor
+@Builder
+public class AlgorithmResult {
+    private String algorithmName;
+    private Long executionTimeMs;
+    private Object result;
+    private Map<String, Object> statistics;
+    private List<String> path;
+    private Double totalWeight;
+    private boolean success;
+    private String errorMessage;
+}

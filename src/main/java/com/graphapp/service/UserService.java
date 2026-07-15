@@ -1,0 +1,32 @@
+package com.graphapp.service;
+
+import com.graphapp.dto.UserDTO;
+import com.graphapp.dto.RoleUpgradeRequestDTO;
+import org.springframework.data.domain.Page;
+import org.springframework.data.domain.Pageable;
+
+import java.util.List;
+
+public interface UserService {
+    Page<UserDTO> listUsers(String search, String role, String status, Pageable pageable);
+
+    UserDTO getUser(Long userId);
+
+    UserDTO updateRole(Long userId, String newRole);
+
+    UserDTO updateStatus(Long userId, String newStatus);
+
+    UserDTO changeAccessControl(Long userId, String newRole);
+
+    List<RoleUpgradeRequestDTO> listRoleRequests();
+
+    RoleUpgradeRequestDTO approveRoleRequest(Long requestId, Long adminId);
+
+    RoleUpgradeRequestDTO rejectRoleRequest(Long requestId, Long adminId);
+
+    void deleteUser(Long userId);
+
+    void deleteUsers(List<Long> ids);
+
+    long countTotal();
+}

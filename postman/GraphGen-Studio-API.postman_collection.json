@@ -1,0 +1,163 @@
+{
+  "info": {
+    "name": "GraphGen Studio API",
+    "description": "Backend/API/Database surface for GraphGen Studio (implementation_plan4). Auth is skipped per plan; calls assume an admin context (no token enforced yet).",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "variable": [
+    { "key": "baseUrl", "value": "http://localhost:8080" },
+    { "key": "graphId", "value": "1" },
+    { "key": "algorithmId", "value": "1" },
+    { "key": "userId", "value": "1" }
+  ],
+  "item": [
+    {
+      "name": "Admin",
+      "item": [
+        {
+          "name": "List users (search/filter)",
+          "request": {
+            "method": "GET",
+            "url": {
+              "raw": "{{baseUrl}}/api/admin/users?search=&role=USER&status=ACTIVE&page=0&size=20",
+              "host": ["{{baseUrl}}"],
+              "path": ["api", "admin", "users"],
+              "query": [
+                { "key": "search", "value": "" },
+                { "key": "role", "value": "USER" },
+                { "key": "status", "value": "ACTIVE" },
+                { "key": "page", "value": "0" },
+                { "key": "size", "value": "20" }
+              ]
+            }
+          }
+        },
+        {
+          "name": "Dashboard stats",
+          "request": {
+            "method": "GET",
+            "url": { "raw": "{{baseUrl}}/api/admin/dashboard", "host": ["{{baseUrl}}"], "path": ["api", "admin", "dashboard"] }
+          }
+        },
+        {
+          "name": "Update user role",
+          "request": {
+            "method": "PATCH",
+            "header": [ { "key": "Content-Type", "value": "application/json" } ],
+            "url": { "raw": "{{baseUrl}}/api/admin/users/{{userId}}/role", "host": ["{{baseUrl}}"], "path": ["api", "admin", "users", "{{userId}}", "role"] },
+            "body": { "mode": "raw", "raw": "{ \"role\": \"ADMIN\" }", "options": { "raw": { "language": "json" } } }
+          }
+        },
+        {
+          "name": "Update user status",
+          "request": {
+            "method": "PATCH",
+            "header": [ { "key": "Content-Type", "value": "application/json" } ],
+            "url": { "raw": "{{baseUrl}}/api/admin/users/{{userId}}/status", "host": ["{{baseUrl}}"], "path": ["api", "admin", "users", "{{userId}}", "status"] },
+            "body": { "mode": "raw", "raw": "{ \"status\": \"SUSPENDED\" }", "options": { "raw": { "language": "json" } } }
+          }
+        },
+        {
+          "name": "Delete user",
+          "request": {
+            "method": "DELETE",
+            "url": { "raw": "{{baseUrl}}/api/admin/users/{{userId}}", "host": ["{{baseUrl}}"], "path": ["api", "admin", "users", "{{userId}}"] }
+          }
+        },
+        {
+          "name": "Bulk delete users",
+          "request": {
+            "method": "DELETE",
+            "header": [ { "key": "Content-Type", "value": "application/json" } ],
+            "url": { "raw": "{{baseUrl}}/api/admin/users/bulk", "host": ["{{baseUrl}}"], "path": ["api", "admin", "users", "bulk"] },
+            "body": { "mode": "raw", "raw": "{ \"ids\": [1, 2] }", "options": { "raw": { "language": "json" } } }
+          }
+        }
+      ]
+    },
+    {
+      "name": "Algorithm Contributions",
+      "item": [
+        {
+          "name": "Submit algorithm",
+          "request": {
+            "method": "POST",
+            "url": { "raw": "{{baseUrl}}/api/algorithms/contribute", "host": ["{{baseUrl}}"], "path": ["api", "algorithms", "contribute"] },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"name\": \"My Custom Traversal\",\n  \"description\": \"A user-contributed algorithm\",\n  \"category\": \"traversal\",\n  \"timeComplexity\": \"O(V+E)\",\n  \"spaceComplexity\": \"O(V)\",\n  \"supportedGraphTypes\": [\"directed\", \"undirected\"],\n  \"inputParameters\": [\n    { \"name\": \"iterations\", \"type\": \"number\", \"description\": \"Max iterations\", \"defaultValue\": 10, \"required\": true }\n  ],\n  \"processingLogic\": \"function process(graph, params) { return graph.nodes; }\",\n  \"visualizationConfig\": { \"colorBy\": \"community\" },\n  \"submittedBy\": 1\n}",
+              "options": { "raw": { "language": "json" } }
+            }
+          }
+        },
+        {
+          "name": "Save draft",
+          "request": {
+            "method": "POST",
+            "url": { "raw": "{{baseUrl}}/api/algorithms/contribute/draft", "host": ["{{baseUrl}}"], "path": ["api", "algorithms", "contribute", "draft"] },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"name\": \"Draft Algorithm\",\n  \"description\": \"Work in progress\",\n  \"category\": \"other\",\n  \"submittedBy\": 1\n}",
+              "options": { "raw": { "language": "json" } }
+            }
+          }
+        },
+        {
+          "name": "List pending approvals",
+          "request": {
+            "method": "GET",
+            "url": { "raw": "{{baseUrl}}/api/admin/approvals?status=PENDING&page=0&size=20", "host": ["{{baseUrl}}"], "path": ["api", "admin", "approvals"], "query": [ { "key": "status", "value": "PENDING" }, { "key": "page", "value": "0" }, { "key": "size", "value": "20" } ] }
+          }
+        },
+        {
+          "name": "Get algorithm detail",
+          "request": {
+            "method": "GET",
+            "url": { "raw": "{{baseUrl}}/api/algorithms/contribute/{{algorithmId}}", "host": ["{{baseUrl}}"], "path": ["api", "algorithms", "contribute", "{{algorithmId}}"] }
+          }
+        },
+        {
+          "name": "Review (approve/reject/request changes)",
+          "request": {
+            "method": "POST",
+            "url": { "raw": "{{baseUrl}}/api/admin/approvals/{{algorithmId}}/review", "host": ["{{baseUrl}}"], "path": ["api", "admin", "approvals", "{{algorithmId}}", "review"] },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"action\": \"APPROVE\",\n  \"feedback\": \"Looks correct.\",\n  \"qualityRating\": 5\n}",
+              "options": { "raw": { "language": "json" } }
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "Graph Algorithms",
+      "item": [
+        {
+          "name": "Graph coloring (bounded-degree)",
+          "request": {
+            "method": "POST",
+            "url": { "raw": "{{baseUrl}}/api/algorithms/graph-coloring", "host": ["{{baseUrl}}"], "path": ["api", "algorithms", "graph-coloring"] },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"graphId\": {{graphId}}\n}",
+              "options": { "raw": { "language": "json" } }
+            }
+          }
+        },
+        {
+          "name": "Louvain community detection",
+          "request": {
+            "method": "POST",
+            "url": { "raw": "{{baseUrl}}/api/algorithms/louvain-community", "host": ["{{baseUrl}}"], "path": ["api", "algorithms", "louvain-community"] },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"graphId\": {{graphId}}\n}",
+              "options": { "raw": { "language": "json" } }
+            }
+          }
+        }
+      ]
+    }
+  ]
+}
