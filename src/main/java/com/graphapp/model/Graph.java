@@ -30,7 +30,8 @@ public class Graph {
     private GraphType type;
 
     @Column(name = "model_type")
-    private String modelType;
+    @Enumerated(EnumType.STRING)
+    private GraphModelType modelType;
 
     @Column(name = "layout_style")
     private String layoutStyle;

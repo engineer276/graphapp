@@ -21,4 +21,7 @@ public class AlgorithmResult {
     private Double totalWeight;
     private boolean success;
     private String errorMessage;
+
+    private List<AlgorithmStep> steps;
+    private String complexity;
 }

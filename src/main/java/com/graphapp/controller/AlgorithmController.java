@@ -2,6 +2,7 @@ package com.graphapp.controller;
 
 import com.graphapp.dto.*;
 import com.graphapp.service.algorithm.*;
+import com.graphapp.service.execution.AlgorithmExecutionDispatcher;
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.tags.Tag;
 import jakarta.validation.Valid;
@@ -26,6 +27,7 @@ public class AlgorithmController {
     private final PageRankService pageRankService;
     private final GraphColoringService graphColoringService;
     private final LouvainCommunityService louvainCommunityService;
+    private final AlgorithmExecutionDispatcher algorithmExecutionDispatcher;
 
     // ============== Shortest Path Algorithms ==============
 
@@ -197,5 +199,12 @@ public class AlgorithmController {
                 .summary(summary)
                 .recommendation(recommendation)
                 .build();
+    }
+
+    @PostMapping("/execute")
+    @Operation(summary = "Execute an algorithm", description = "Run any algorithm (builtin or contributed) on a graph, with step-by-step results")
+    public ResponseEntity<AlgorithmResult> executeAlgorithm(@Valid @RequestBody AlgorithmExecuteRequest request) {
+        AlgorithmResult result = algorithmExecutionDispatcher.execute(request);
+        return ResponseEntity.ok(result);
     }
 }

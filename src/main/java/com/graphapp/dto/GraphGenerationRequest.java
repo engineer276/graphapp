@@ -6,6 +6,7 @@ import lombok.AllArgsConstructor;
 import lombok.Builder;
 import lombok.Data;
 import lombok.NoArgsConstructor;
+import com.graphapp.model.GraphModelType;
 import com.graphapp.model.GraphType;
 
 @Data
@@ -14,7 +15,6 @@ import com.graphapp.model.GraphType;
 @Builder
 public class GraphGenerationRequest {
 
-    @NotBlank(message = "Graph name is required")
     private String name;
 
     @NotNull(message = "Graph type is required")
@@ -37,4 +37,8 @@ public class GraphGenerationRequest {
     private Double maxWeight = 10.0;
 
     private boolean connected = true;
+
+    private GraphModelType modelType = GraphModelType.RANDOM;
+
+    private String layoutStyle;
 }
