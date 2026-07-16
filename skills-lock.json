@@ -73,6 +73,12 @@
       "skillPath": "skills/engineering/improve-codebase-architecture/SKILL.md",
       "computedHash": "569299a60c8e93880f3b3c1eca55578f58f7e1a4155876edb4cb814da3d6b3ea"
     },
+    "java-refactoring-remove-parameter": {
+      "source": "github/awesome-copilot",
+      "sourceType": "github",
+      "skillPath": "skills/java-refactoring-remove-parameter/SKILL.md",
+      "computedHash": "96f080496b55308f9e65e35789f243641e6986139a798fed81b452bac3cda34e"
+    },
     "java-springboot": {
       "source": "github/awesome-copilot",
       "sourceType": "github",
