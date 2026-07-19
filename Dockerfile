@@ -16,6 +16,10 @@ RUN mvn clean package -DskipTests
 FROM eclipse-temurin:17-jre-alpine
 WORKDIR /app
 
+# Install the Docker CLI so the backend can spawn code-execution sandbox
+# containers through the mounted /var/run/docker.sock.
+RUN apk add --no-cache docker-cli
+
 # Create non-root user
 RUN addgroup -g 1001 appuser && \
     adduser -D -u 1001 -G appuser appuser

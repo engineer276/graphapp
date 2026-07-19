@@ -9,6 +9,9 @@ import org.springframework.http.ResponseEntity;
 import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.web.bind.annotation.*;
 
+import java.util.List;
+import java.util.Map;
+
 @RestController
 @RequestMapping("/api/contributor/algorithms")
 @RequiredArgsConstructor
@@ -36,5 +39,23 @@ public class ContributionController {
     @GetMapping
     public ResponseEntity<?> listMine() {
         return ResponseEntity.ok(contributionService.listMine());
+    }
+
+    @PutMapping("/{id}")
+    public ResponseEntity<AlgorithmDefinitionDTO> update(
+            @PathVariable Long id, @Valid @RequestBody AlgorithmSubmitRequest request) {
+        return ResponseEntity.ok(contributionService.update(id, request));
+    }
+
+    @DeleteMapping("/{id}")
+    public ResponseEntity<Void> delete(@PathVariable Long id) {
+        contributionService.delete(id);
+        return ResponseEntity.noContent().build();
+    }
+
+    @PostMapping("/{id}/run-tests")
+    public ResponseEntity<Map<String, Object>> runTests(
+            @PathVariable Long id, @RequestBody Map<String, List<Map<String, String>>> body) {
+        return ResponseEntity.ok(contributionService.runTests(id, body.get("testCases")));
     }
 }

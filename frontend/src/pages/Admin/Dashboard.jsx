@@ -1,63 +1,47 @@
 import React, { useEffect, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { Users, Clock, Activity, Network, ArrowUpRight } from 'lucide-react';
-import { graphsSpark, userGrowth } from './mockData';
+import { BarChart, Bar, XAxis, YAxis, Tooltip, ResponsiveContainer, CartesianGrid } from 'recharts';
 import { adminAPI } from '../../services/api';
 
 const fmtDate = (iso) => (iso ? iso.slice(0, 10) : '—');
 
-const Sparkline = ({ data, color }) => {
-  const w = 120;
-  const h = 36;
-  const max = Math.max(...data);
-  const min = Math.min(...data);
-  const pts = data
-    .map((v, i) => {
-      const x = (i / (data.length - 1)) * w;
-      const y = h - ((v - min) / (max - min || 1)) * h;
-      return `${x.toFixed(1)},${y.toFixed(1)}`;
-    })
-    .join(' ');
-  return (
-    <svg width={w} height={h} className="overflow-visible">
-      <polyline points={pts} fill="none" stroke={color} strokeWidth="2" />
-      <circle cx={w} cy={h - ((data[data.length - 1] - min) / (max - min || 1)) * h} r="3" fill={color} />
-    </svg>
-  );
-};
-
-const BarChart = ({ data }) => {
-  const max = Math.max(...data.map((d) => d.users));
-  return (
-    <div className="flex items-end gap-3 h-40">
-      {data.map((d) => (
-        <div key={d.month} className="flex-1 flex flex-col items-center gap-1">
-          <div
-            className="w-full bg-primary-500 rounded-t"
-            style={{ height: `${(d.users / max) * 100}%` }}
-          />
-          <span className="text-xs text-gray-500">{d.month}</span>
-        </div>
-      ))}
-    </div>
-  );
+const STATUS_LABEL = {
+  PENDING_REVIEW: 'Pending',
+  APPROVED: 'Approved',
+  REJECTED: 'Rejected',
+  DRAFT: 'Draft',
 };
 
 const Dashboard = () => {
   const [stats, setStats] = useState({
     totalUsers: 0,
-    pendingApprovals: 0,
+    totalLogins: 0,
     activeAlgorithms: 0,
-    totalGraphsGenerated: 0,
+    pendingApprovals: 0,
+    recentActivity: [],
   });
   const [approvals, setApprovals] = useState([]);
+  const [submissions, setSubmissions] = useState([]);
   const [loading, setLoading] = useState(true);
 
   useEffect(() => {
-    Promise.all([adminAPI.getDashboard(), adminAPI.listApprovals({ status: 'PENDING', size: 3 })])
-      .then(([s, p]) => {
-        setStats(s.data);
+    Promise.all([
+      adminAPI.getDashboard(),
+      adminAPI.listApprovals({ status: 'PENDING_REVIEW', size: 3 }),
+      adminAPI.getSubmissions(),
+    ])
+      .then(([s, p, sub]) => {
+        const data = s.data || {};
+        setStats({
+          totalUsers: data.totalUsers || 0,
+          totalLogins: data.totalLogins || 0,
+          activeAlgorithms: data.activeAlgorithms || 0,
+          pendingApprovals: data.pendingApprovals || 0,
+          recentActivity: data.recentActivity || [],
+        });
         setApprovals(p.data.content || []);
+        setSubmissions(sub.data || []);
       })
       .catch(() => {})
       .finally(() => setLoading(false));
@@ -65,9 +49,9 @@ const Dashboard = () => {
 
   const cards = [
     { label: 'Total Users', value: stats.totalUsers, icon: Users, color: '#3b82f6' },
-    { label: 'Pending Approvals', value: stats.pendingApprovals, icon: Clock, color: '#f59e0b' },
-    { label: 'Active Algorithms', value: stats.activeAlgorithms, icon: Activity, color: '#10b981' },
-    { label: 'Graphs Generated', value: stats.totalGraphsGenerated, icon: Network, color: '#8b5cf6', spark: true },
+    { label: 'Total Logins', value: stats.totalLogins, icon: Clock, color: '#f59e0b' },
+    { label: 'Total Algorithms', value: stats.activeAlgorithms, icon: Activity, color: '#10b981' },
+    { label: 'Pending Approvals', value: stats.pendingApprovals, icon: Network, color: '#8b5cf6' },
   ];
 
   return (
@@ -82,10 +66,7 @@ const Dashboard = () => {
               <span className="text-sm text-gray-500">{c.label}</span>
               <c.icon className="w-5 h-5" style={{ color: c.color }} />
             </div>
-            <div className="flex items-end justify-between">
-              <span className="text-2xl font-bold">{c.value.toLocaleString()}</span>
-              {c.spark && <Sparkline data={graphsSpark} color={c.color} />}
-            </div>
+            <span className="text-2xl font-bold">{c.value.toLocaleString()}</span>
           </div>
         ))}
       </div>
@@ -101,7 +82,7 @@ const Dashboard = () => {
                 <div>
                   <p className="text-sm">
                     <span className="font-semibold">{a.name}</span>
-                    <span className="text-gray-500"> {a.status}</span>
+                    <span className="text-gray-500"> {STATUS_LABEL[a.status] || a.status}</span>
                   </p>
                   <p className="text-xs text-gray-400">User #{a.submittedBy} • {fmtDate(a.createdAt)}</p>
                 </div>
@@ -113,7 +94,7 @@ const Dashboard = () => {
           </div>
         </div>
 
-        {/* Pending Approvals + Growth */}
+        {/* Pending Approvals + Submissions chart */}
         <div className="space-y-6">
           <div className="card">
             <div className="flex items-center justify-between mb-3">
@@ -138,8 +119,20 @@ const Dashboard = () => {
           </div>
 
           <div className="card">
-            <h3 className="font-bold text-lg mb-4">User Growth</h3>
-            <BarChart data={userGrowth} />
+            <h3 className="font-bold text-lg mb-4">Algorithm Submissions</h3>
+            {submissions.length === 0 ? (
+              <p className="text-sm text-gray-400">Chưa có dữ liệu submissions.</p>
+            ) : (
+              <ResponsiveContainer width="100%" height={200}>
+                <BarChart data={submissions}>
+                  <CartesianGrid strokeDasharray="3 3" vertical={false} />
+                  <XAxis dataKey="date" tick={{ fontSize: 11 }} />
+                  <YAxis allowDecimals={false} tick={{ fontSize: 11 }} />
+                  <Tooltip />
+                  <Bar dataKey="count" fill="#3b82f6" radius={[4, 4, 0, 0]} />
+                </BarChart>
+              </ResponsiveContainer>
+            )}
           </div>
         </div>
       </div>

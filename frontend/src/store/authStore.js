@@ -1,5 +1,6 @@
 import { create } from 'zustand';
-import { login as loginRequest } from '../services/authService';
+import { jwtDecode } from 'jwt-decode';
+import { login as loginRequest, register as registerRequest } from '../services/authService';
 
 const TOKEN_KEY = 'graphgen_token';
 const USER_KEY = 'graphgen_user';
@@ -7,8 +8,8 @@ const USER_KEY = 'graphgen_user';
 // Dashboard each role is redirected to after a successful login.
 export const ROLE_REDIRECT = {
   admin: '/admin/dashboard',
-  contributor: '/contributor/dashboard',
-  user: '/user/dashboard',
+  contributor: '/contributor/algorithms',
+  user: '/user/graphs',
 };
 
 function readStorage(key, storage) {
@@ -41,6 +42,22 @@ function persist(token, user, remember) {
   secondary.removeItem(USER_KEY);
 }
 
+// The backend returns user info inside the JWT. Prefer that; fall back to the
+// explicit payload when the token cannot be decoded.
+function userFromToken(token, fallback) {
+  try {
+    const claims = jwtDecode(token);
+    return {
+      id: claims.userId ?? fallback?.id,
+      email: claims.email ?? fallback?.email,
+      name: claims.displayName ?? fallback?.name ?? claims.sub,
+      role: (claims.role ?? fallback?.role)?.toLowerCase(),
+    };
+  } catch {
+    return fallback;
+  }
+}
+
 export const useAuthStore = create((set) => ({
   token: loadToken(),
   user: loadUser(),
@@ -50,12 +67,28 @@ export const useAuthStore = create((set) => ({
   login: async (email, password, remember = false) => {
     set({ loading: true, error: null });
     try {
-      const { token, user } = await loginRequest(email, password);
+      const { token, ...rest } = await loginRequest(email, password);
+      const user = userFromToken(token, rest.user);
       persist(token, user, remember);
       set({ token, user, loading: false });
       return { ok: true, redirectTo: ROLE_REDIRECT[user.role] || ROLE_REDIRECT.user };
     } catch (err) {
       const message = err?.response?.data?.message || err?.message || 'Login failed';
+      set({ loading: false, error: message });
+      return { ok: false, error: message };
+    }
+  },
+
+  register: async ({ displayName, email, password }) => {
+    set({ loading: true, error: null });
+    try {
+      const { token, ...rest } = await registerRequest({ displayName, email, password });
+      const user = userFromToken(token, rest.user);
+      persist(token, user, false);
+      set({ token, user, loading: false });
+      return { ok: true, redirectTo: ROLE_REDIRECT[user.role] || ROLE_REDIRECT.user };
+    } catch (err) {
+      const message = err?.response?.data?.message || err?.message || 'Registration failed';
       set({ loading: false, error: message });
       return { ok: false, error: message };
     }

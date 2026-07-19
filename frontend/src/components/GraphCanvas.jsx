@@ -17,13 +17,38 @@ const ALGORITHM_COLORS = {
 
 const edgeKey = (a, b) => [String(a), String(b)].sort().join('--');
 
+const LAYOUTS = ['cose', 'breadthfirst', 'circle', 'concentric', 'grid', 'dagre'];
+
+const buildLayout = (name) => {
+  const base = { animate: true, animationDuration: 600, padding: 40 };
+  switch (name) {
+    case 'breadthfirst':
+      return { ...base, name: 'breadthfirst', directed: true, spacingFactor: 1.2 };
+    case 'circle':
+      return { ...base, name: 'circle' };
+    case 'concentric':
+      return { ...base, name: 'concentric', minNodeSpacing: 40, spacingFactor: 1.4 };
+    case 'grid':
+      return { ...base, name: 'grid', avoidOverlap: true };
+    case 'dagre':
+      return { ...base, name: 'dagre', rankDir: 'TB', spacingFactor: 1.2 };
+    case 'cose':
+    default:
+      return { ...base, name: 'cose', nodeRepulsion: 8000, idealEdgeLength: 120 };
+  }
+};
+
 const GraphCanvas = ({
   graph,
   highlightPath = [],
   highlightEdges = [],
   mstEdges = [],
+  steps = [],
+  currentStep = -1,
   algorithmName,
-  accentColor
+  accentColor,
+  layout = 'cose',
+  onCyReady
 }) => {
   const containerRef = useRef();
   const cyRef = useRef(null);
@@ -81,17 +106,10 @@ const GraphCanvas = ({
     }
   ];
 
-  const layout = {
-    name: 'cose',
-    animate: true,
-    animationDuration: 600,
-    nodeRepulsion: 8000,
-    idealEdgeLength: 120,
-    padding: 40
-  };
+  const cyLayout = useMemo(() => buildLayout(LAYOUTS.includes(layout) ? layout : 'cose'), [layout]);
 
   /* =======================
-     Highlight application
+      Highlight application
   ======================= */
   const applyHighlights = useCallback(() => {
     const cy = cyRef.current;
@@ -102,6 +120,22 @@ const GraphCanvas = ({
       ...highlightEdges.map(String),
       ...mstEdges.map(e => edgeKey(e.from, e.to))
     ]);
+
+    // Generic step highlighting (AlgorithmStep[])
+    if (currentStep >= 0 && currentStep < steps.length) {
+      const step = steps[currentStep];
+      const nodeId = step.nodeId ? String(step.nodeId) : null;
+      const fromId = step.fromNodeId ? String(step.fromNodeId) : null;
+      const toId = step.toNodeId ? String(step.toNodeId) : null;
+      if (nodeId) hlNodes.add(nodeId);
+      if (fromId && toId) hlEdgeKeys.add(edgeKey(fromId, toId));
+      if (step.data && Array.isArray(step.data.edgeKeys)) {
+        step.data.edgeKeys.forEach(k => hlEdgeKeys.add(String(k)));
+      }
+      if (step.data && Array.isArray(step.data.nodeIds)) {
+        step.data.nodeIds.forEach(n => hlNodes.add(String(n)));
+      }
+    }
 
     cy.nodes().forEach(n => {
       if (hlNodes.has(n.id())) {
@@ -126,10 +160,10 @@ const GraphCanvas = ({
         e.style({ 'line-color': '#999', 'width': 2, 'opacity': 0.6 });
       }
     });
-  }, [highlightPath, highlightEdges, mstEdges, colors]);
+  }, [highlightPath, highlightEdges, mstEdges, steps, currentStep, colors]);
 
   /* =======================
-     D3 overlay (glow)
+      D3 overlay (glow)
   ======================= */
   drawRef.current = () => {
     const cy = cyRef.current;
@@ -141,6 +175,16 @@ const GraphCanvas = ({
       ...highlightEdges.map(String),
       ...mstEdges.map(e => edgeKey(e.from, e.to))
     ]);
+
+    if (currentStep >= 0 && currentStep < steps.length) {
+      const step = steps[currentStep];
+      const fromId = step.fromNodeId ? String(step.fromNodeId) : null;
+      const toId = step.toNodeId ? String(step.toNodeId) : null;
+      if (fromId && toId) hlEdgeKeys.add(edgeKey(fromId, toId));
+      if (step.data && Array.isArray(step.data.edgeKeys)) {
+        step.data.edgeKeys.forEach(k => hlEdgeKeys.add(String(k)));
+      }
+    }
 
     cy.edges().forEach(edge => {
       if (!hlEdgeKeys.has(edge.id())) return;
@@ -158,6 +202,11 @@ const GraphCanvas = ({
       .map(id => cy.getElementById(id))
       .filter(n => n && n.length)
       .map(n => n.renderedPosition());
+
+    if (currentStep >= 0 && currentStep < steps.length && steps[currentStep].nodeId) {
+      const n = cy.getElementById(String(steps[currentStep].nodeId));
+      if (n && n.length) pts.push(n.renderedPosition());
+    }
 
     if (pts.length > 1) {
       const d = pts
@@ -213,8 +262,12 @@ const GraphCanvas = ({
           key={graph.id}
           elements={elements}
           stylesheet={stylesheet}
-          layout={layout}
-          cy={(cy) => { cyRef.current = cy; setCyReady(true); }}
+          layout={cyLayout}
+          cy={(cy) => {
+            cyRef.current = cy;
+            setCyReady(true);
+            if (onCyReady) onCyReady(cy);
+          }}
           style={{ width: '100%', height: '100%' }}
         />
 
@@ -246,3 +299,4 @@ const GraphCanvas = ({
 };
 
 export default GraphCanvas;
+export { LAYOUTS, buildLayout };

@@ -16,9 +16,9 @@ public class CodeExecutionService {
 
     @Value("${app.sandbox.timeout-seconds:30}")
     private int timeoutSeconds;
-    private static final String IMAGE_PYTHON = "python:3.11-slim";
-    private static final String IMAGE_JAVA = "openjdk:21-jdk-slim";
-    private static final String IMAGE_CPP = "gcc:13";
+    private static final String IMAGE_PYTHON = "graph-sandbox-python:latest";
+    private static final String IMAGE_JAVA = "graph-sandbox-java:latest";
+    private static final String IMAGE_CPP = "graph-sandbox-cpp:latest";
 
     /**
      * Execute the given source code inside an isolated Docker container.

@@ -1,7 +1,9 @@
 import React from 'react';
 import {
-  Play, Pause, SkipBack, SkipForward, ChevronLeft, ChevronRight,   Timer, Sigma
+  Play, Pause, SkipBack, SkipForward, ChevronLeft, ChevronRight, Timer, Sigma, Gauge
 } from 'lucide-react';
+
+const SPEEDS = [0.5, 1, 2, 4];
 
 const PlaybackControlPanel = ({
   isPlaying,
@@ -12,9 +14,12 @@ const PlaybackControlPanel = ({
   onNext,
   onReset,
   onLast,
+  onSpeedChange,
+  speed = 1,
   executionTimeMs,
   complexity,
   traversalOrder = [],
+  stepDescription,
   algorithmName,
   className = ''
 }) => {
@@ -61,6 +66,32 @@ const PlaybackControlPanel = ({
           <SkipForward className="w-4 h-4" />
         </button>
       </div>
+
+      {/* Step counter + speed */}
+      <div className="flex items-center justify-between gap-3 mb-3">
+        <span className="text-sm font-medium text-gray-700">
+          {hasSteps ? `Bước ${currentStep + 1} / ${totalSteps}` : 'Không có bước'}
+        </span>
+        <div className="flex items-center gap-2">
+          <Gauge className="w-4 h-4 text-gray-500" />
+          <input
+            type="range"
+            min="0"
+            max={SPEEDS.length - 1}
+            step="1"
+            value={SPEEDS.indexOf(speed) === -1 ? 1 : SPEEDS.indexOf(speed)}
+            onChange={(e) => onSpeedChange && onSpeedChange(SPEEDS[Number(e.target.value)])}
+            className="w-24 accent-primary-600"
+            title="Tốc độ phát"
+          />
+          <span className="text-xs text-gray-500 w-8">{speed}x</span>
+        </div>
+      </div>
+
+      {/* Current step description */}
+      {hasSteps && stepDescription && (
+        <p className="text-sm text-gray-600 bg-gray-50 rounded-lg p-2 mb-3">{stepDescription}</p>
+      )}
 
       {/* Stats */}
       <div className="grid grid-cols-2 gap-3">

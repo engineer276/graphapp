@@ -13,7 +13,28 @@ const GraphGeneratorForm = ({ onSuccess }) => {
     minWeight: 1.0,
     maxWeight: 10.0,
     connected: true,
+    modelType: 'RANDOM',
+    layoutStyle: 'cose',
   });
+
+  const MODEL_TYPES = [
+    'RANDOM',
+    'COMPLETE',
+    'GRID',
+    'TREE',
+    'BARABASI_ALBERT',
+    'WATTS_STROGATZ',
+    'BIPARTITE',
+  ];
+
+  const LAYOUT_STYLES = [
+    { value: 'cose', label: 'Force-directed (cose)' },
+    { value: 'breadthfirst', label: 'Breadth-first' },
+    { value: 'circle', label: 'Circle' },
+    { value: 'grid', label: 'Grid' },
+    { value: 'concentric', label: 'Concentric' },
+    { value: 'dagre', label: 'Layered (dagre)' },
+  ];
 
   const handleChange = (e) => {
     const { name, value, type, checked } = e.target;
@@ -57,6 +78,34 @@ const GraphGeneratorForm = ({ onSuccess }) => {
         >
           <option value="UNDIRECTED">Undirected</option>
           <option value="DIRECTED">Directed</option>
+        </select>
+      </div>
+
+      <div>
+        <label className="block text-sm font-medium mb-1">Model Type</label>
+        <select
+          name="modelType"
+          value={formData.modelType}
+          onChange={handleChange}
+          className="input-field"
+        >
+          {MODEL_TYPES.map((m) => (
+            <option key={m} value={m}>{m}</option>
+          ))}
+        </select>
+      </div>
+
+      <div>
+        <label className="block text-sm font-medium mb-1">Layout Style</label>
+        <select
+          name="layoutStyle"
+          value={formData.layoutStyle}
+          onChange={handleChange}
+          className="input-field"
+        >
+          {LAYOUT_STYLES.map((l) => (
+            <option key={l.value} value={l.value}>{l.label}</option>
+          ))}
         </select>
       </div>
 

@@ -1,7 +1,7 @@
 import React, { useState } from 'react';
 import { useNavigate } from 'react-router-dom';
-import GraphGeneratorForm from '../components/GraphGeneratorForm';
-import GraphCanvas from '../components/GraphCanvas';
+import GraphGeneratorForm from '../../components/GraphGeneratorForm';
+import GraphCanvas from '../../components/GraphCanvas';
 import { ArrowLeft } from 'lucide-react';
 
 const GraphBuilder = () => {
@@ -10,13 +10,14 @@ const GraphBuilder = () => {
 
   const handleGraphGenerated = (graph) => {
     setGeneratedGraph(graph);
+    navigate(`/user/graphs/${graph.id}`);
   };
 
   return (
     <div className="space-y-6">
       <div className="flex items-center gap-4">
         <button
-          onClick={() => navigate('/')}
+          onClick={() => navigate('/user/graphs')}
           className="p-2 hover:bg-gray-100 rounded-lg transition-colors"
         >
           <ArrowLeft className="w-5 h-5" />
@@ -51,13 +52,13 @@ const GraphBuilder = () => {
                   </p>
                 </div>
                 <button
-                  onClick={() => navigate(`/graph/${generatedGraph.id}`)}
+                  onClick={() => navigate(`/user/graphs/${generatedGraph.id}`)}
                   className="btn-primary"
                 >
                   View Details
                 </button>
               </div>
-              
+
               <GraphCanvas graph={generatedGraph} />
             </div>
           ) : (

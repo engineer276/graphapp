@@ -12,6 +12,7 @@ import org.springframework.data.domain.Pageable;
 import org.springframework.stereotype.Service;
 
 import java.util.List;
+import java.util.Map;
 
 @Service
 @RequiredArgsConstructor
@@ -54,6 +55,43 @@ public class AlgorithmContributionServiceImpl implements AlgorithmContributionSe
     public AlgorithmDefinitionDTO getDetail(Long id) {        AlgorithmDefinition def = algorithmDefinitionRepository.findById(id)
                 .orElseThrow(() -> new RuntimeException("Algorithm definition not found: " + id));
         return toDto(def);
+    }
+
+    @Override
+    public AlgorithmDefinitionDTO update(Long id, AlgorithmSubmitRequest request) {
+        AlgorithmDefinition def = algorithmDefinitionRepository.findById(id)
+                .orElseThrow(() -> new RuntimeException("Algorithm definition not found: " + id));
+        def.setName(request.getName());
+        def.setDescription(request.getDescription());
+        def.setCategory(request.getCategory());
+        def.setTimeComplexity(request.getTimeComplexity());
+        def.setSpaceComplexity(request.getSpaceComplexity());
+        def.setSupportedGraphTypes(request.getSupportedGraphTypes());
+        def.setInputParameters(request.getInputParameters());
+        def.setProcessingLogic(request.getProcessingLogic());
+        def.setVisualizationConfig(request.getVisualizationConfig());
+        def.setSubmittedBy(request.getSubmittedBy());
+        return toDto(algorithmDefinitionRepository.save(def));
+    }
+
+    @Override
+    public void delete(Long id) {
+        if (!algorithmDefinitionRepository.existsById(id)) {
+            throw new RuntimeException("Algorithm definition not found: " + id);
+        }
+        algorithmDefinitionRepository.deleteById(id);
+    }
+
+    @Override
+    public Map<String, Object> runTests(Long id, List<Map<String, String>> testCases) {
+        getDetail(id);
+        Map<String, Object> result = new java.util.LinkedHashMap<>();
+        result.put("allPassed", false);
+        result.put(
+            "message",
+            "Test execution requires the Docker sandbox (Phase 2) and is not available yet.");
+        result.put("results", List.of());
+        return result;
     }
 
     @Override

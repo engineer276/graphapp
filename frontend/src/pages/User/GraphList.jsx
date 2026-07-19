@@ -1,8 +1,9 @@
 import React, { useEffect, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
-import { useGraphStore } from '../store/graphStore';
-import { Eye, Trash2, Plus, Network, Upload } from 'lucide-react';
-import ImportGraphModal from '../components/ImportGraphModal';
+import { useGraphStore } from '../../store/graphStore';
+import { Eye, Trash2, Plus, Network, Upload, FileJson, FileSpreadsheet } from 'lucide-react';
+import ImportGraphModal from '../../components/ImportGraphModal';
+import { exportAPI } from '../../services/api';
 import toast from 'react-hot-toast';
 
 const GraphList = () => {
@@ -23,7 +24,22 @@ const GraphList = () => {
   const handleImportSuccess = (graph) => {
     setShowImportModal(false);
     fetchGraphs();
-    navigate(`/graph/${graph.id}`);
+    navigate(`/user/graphs/${graph.id}`);
+  };
+
+  const download = async (id, kind, filename) => {
+    try {
+      const res = await (kind === 'json' ? exportAPI.toJSON(id) : exportAPI.toCSVEdgeList(id));
+      const blob = new Blob([res.data], { type: 'text/plain' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = filename;
+      a.click();
+      URL.revokeObjectURL(url);
+    } catch {
+      toast.error('Export failed');
+    }
   };
 
   if (loading && graphs.length === 0) {
@@ -50,7 +66,7 @@ const GraphList = () => {
             Import
           </button>
           <button
-            onClick={() => navigate('/builder')}
+            onClick={() => navigate('/user/graphs/new')}
             className="btn-primary flex items-center gap-2"
           >
             <Plus className="w-5 h-5" />
@@ -75,7 +91,7 @@ const GraphList = () => {
             Create your first graph to get started
           </p>
           <button
-            onClick={() => navigate('/builder')}
+            onClick={() => navigate('/user/graphs/new')}
             className="btn-primary inline-flex items-center gap-2"
           >
             <Plus className="w-5 h-5" />
@@ -99,7 +115,6 @@ const GraphList = () => {
                 </div>
               </div>
 
-              {/* Mini visualization preview */}
               <div className="bg-gray-50 rounded-lg h-32 mb-4 flex items-center justify-center">
                 <Network className="w-12 h-12 text-gray-400" />
               </div>
@@ -110,11 +125,25 @@ const GraphList = () => {
 
               <div className="flex gap-2">
                 <button
-                  onClick={() => navigate(`/graph/${graph.id}`)}
+                  onClick={() => navigate(`/user/graphs/${graph.id}`)}
                   className="flex-1 btn-primary flex items-center justify-center gap-2"
                 >
                   <Eye className="w-4 h-4" />
                   View
+                </button>
+                <button
+                  onClick={() => download(graph.id, 'json', `graph_${graph.id}.json`)}
+                  className="px-3 py-2 bg-gray-100 text-gray-700 rounded-lg hover:bg-gray-200 transition-colors"
+                  title="Export JSON"
+                >
+                  <FileJson className="w-4 h-4" />
+                </button>
+                <button
+                  onClick={() => download(graph.id, 'csv', `graph_${graph.id}_edges.csv`)}
+                  className="px-3 py-2 bg-gray-100 text-gray-700 rounded-lg hover:bg-gray-200 transition-colors"
+                  title="Export CSV"
+                >
+                  <FileSpreadsheet className="w-4 h-4" />
                 </button>
                 <button
                   onClick={() => handleDelete(graph.id, graph.name)}

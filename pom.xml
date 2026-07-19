@@ -19,7 +19,7 @@
     <description>Web application for graph generation and algorithm execution</description>
 
     <properties>
-        <java.version>21</java.version>
+        <java.version>17</java.version>
         <jgrapht.version>1.5.2</jgrapht.version>
     </properties>
 

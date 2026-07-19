@@ -9,6 +9,7 @@ import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
 
 import java.util.List;
+import java.util.Map;
 
 public interface AlgorithmContributionService {
     AlgorithmDefinitionDTO submit(AlgorithmSubmitRequest request);
@@ -22,6 +23,12 @@ public interface AlgorithmContributionService {
     List<AlgorithmDefinitionDTO> listMine();
 
     AlgorithmDefinitionDTO getDetail(Long id);
+
+    AlgorithmDefinitionDTO update(Long id, AlgorithmSubmitRequest request);
+
+    void delete(Long id);
+
+    Map<String, Object> runTests(Long id, List<Map<String, String>> testCases);
 
     AlgorithmDefinitionDTO review(Long id, ReviewRequest request);
 }

@@ -8,6 +8,7 @@ import com.graphapp.repository.*;
 import com.graphapp.util.GraphGenerator;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
+import org.springframework.security.core.context.SecurityContextHolder;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -24,6 +25,13 @@ public class GraphService {
     private final VertexRepository vertexRepository;
     private final EdgeRepository edgeRepository;
     private final GraphGenerator graphGenerator;
+    private final com.graphapp.service.AuthService authService;
+
+    private Long currentUserId() {
+        String email = SecurityContextHolder.getContext().getAuthentication().getName();
+        return authService.userIdFromEmail(email)
+                .orElseThrow(() -> new IllegalStateException("User not found"));
+    }
 
     /**
      * Generate a random graph
@@ -41,6 +49,7 @@ public class GraphService {
         }
 
         Graph graph = graphGenerator.generate(request);
+        graph.setUserId(currentUserId());
         graph = graphRepository.save(graph);
 
         log.info("Generated graph with {} vertices and {} edges",
@@ -68,6 +77,7 @@ public class GraphService {
                 .name(request.getName())
                 .type(request.getType())
                 .weighted(request.isWeighted())
+                .userId(currentUserId())
                 .vertices(new ArrayList<>())
                 .edges(new ArrayList<>())
                 .build();
@@ -120,15 +130,17 @@ public class GraphService {
     public GraphDTO getGraph(Long id) {
         Graph graph = graphRepository.findById(id)
                 .orElseThrow(() -> new RuntimeException("Graph not found with id: " + id));
+        assertOwner(graph);
         return toDTO(graph);
     }
 
     /**
-     * Get all graphs
+     * Get all graphs owned by the current user
      */
     @Transactional(readOnly = true)
     public List<GraphDTO> getAllGraphs() {
-        List<Graph> graphs = graphRepository.findAllOrderByCreatedAtDesc();
+        Long userId = currentUserId();
+        List<Graph> graphs = graphRepository.findByUserIdOrderByCreatedAtDesc(userId);
         List<GraphDTO> result = new ArrayList<>();
         for (Graph graph : graphs) {
             result.add(toDTO(graph));
@@ -143,6 +155,7 @@ public class GraphService {
     public GraphDTO updateGraph(Long id, ManualGraphRequest request) {
         Graph graph = graphRepository.findById(id)
                 .orElseThrow(() -> new RuntimeException("Graph not found with id: " + id));
+        assertOwner(graph);
 
         graph.setName(request.getName());
         graph.setType(request.getType());
@@ -191,11 +204,21 @@ public class GraphService {
      */
     @Transactional
     public void deleteGraph(Long id) {
-        if (!graphRepository.existsById(id)) {
-            throw new RuntimeException("Graph not found with id: " + id);
-        }
+        Graph graph = graphRepository.findById(id)
+                .orElseThrow(() -> new RuntimeException("Graph not found with id: " + id));
+        assertOwner(graph);
         graphRepository.deleteById(id);
         log.info("Deleted graph with id: {}", id);
+    }
+
+    /**
+     * Ensure the current user owns the graph
+     */
+    private void assertOwner(Graph graph) {
+        Long userId = currentUserId();
+        if (graph.getUserId() != null && !graph.getUserId().equals(userId)) {
+            throw new RuntimeException("You do not have access to graph with id: " + graph.getId());
+        }
     }
 
     /**

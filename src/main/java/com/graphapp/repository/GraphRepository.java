@@ -25,4 +25,6 @@ public interface GraphRepository extends JpaRepository<Graph, Long> {
 
     @Query("SELECT g FROM Graph g ORDER BY g.createdAt DESC")
     List<Graph> findAllOrderByCreatedAtDesc();
+
+    List<Graph> findByUserIdOrderByCreatedAtDesc(Long userId);
 }

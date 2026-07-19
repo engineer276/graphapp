@@ -8,31 +8,39 @@ Two separate builds, not a monorepo with a shared toolchain:
 - **Backend** — Spring Boot 3.2 / Java 17 / Maven, at repo root (`pom.xml`, `src/`). This is the primary app.
 - **Frontend** — Vite + React 18, in `frontend/` (own `package.json`). Served on port 3000, proxies `/api` → `localhost:8080`.
 
-The root `package.json` is NOT the frontend build file and is effectively unused — ignore it; the real one is `frontend/package.json`.
+The root `package.json` is NOT the frontend build file and is effectively unused — ignore it; the real one is `frontend/package.json`. A Maven wrapper (`mvnw`/`mvnw.cmd`) exists, so `./mvnw` works without a system `mvn`.
 
 ## Backend commands
 
 - Build/run: `mvn clean install` then `mvn spring-boot:run` (or `java -jar target/*.jar`).
 - All tests: `mvn test`. Single test class: `mvn test -Dtest=<ClassName>`.
 - Integration tests (if any): `mvn verify`.
-- Full stack (recommended): `run.sh` (Linux) / `run.bat` (Windows) → builds via `docker-compose up -d --build`. Requires Docker.
+- Full stack (recommended): `run.sh` (Linux) / `run.bat` (Windows) → `docker-compose up -d --build`. Requires Docker.
+- **`run.sh` / `run.bat` do NOT build the code-execution sandbox images.** User-submitted algorithm code runs in isolated per-language Docker containers (`graph-sandbox-java/python/cpp`). Build them once first:
+  - `docker compose --profile sandbox build` (images: `graph-sandbox-java:latest`, `graph-sandbox-python:latest`, `graph-sandbox-cpp:latest`).
+  - Defined under `profiles: ["sandbox"]` in `docker-compose.yml`, built from `docker/sandbox/Dockerfile.*`. The backend spawns them via the **mounted Docker socket** (`/var/run/docker.sock`), so a host Docker daemon is required — they are not part of the normal `up` build.
 
 Local (non-Docker) runs need a running MySQL 8.0 with DB `graph_db`, user `graphuser`/`graphpass` (defaults in `src/main/resources/application.properties`).
 
 ## Facts that are easy to get wrong
 
 - **Entry point is `com.graphapp.GraphappApplication`**, not `GraphAlgorithmSystemApplication` as the README claims.
-- **Lombok is in use** (`@Getter/@Setter/@Builder` etc. on entities/DTOs). The compiler plugin is configured with the Lombok annotation processor; keep using Lombok rather than hand-writing getters/setters.
+- **Lombok is in use** (`@Getter/@Setter/@Builder` etc. on entities/DTOs). Keep using Lombok rather than hand-writing getters/setters.
 - **JPA `ddl-auto=update`** — schema is auto-generated/migrated from `@Entity` classes. There are no Flyway/Liquibase migrations; do not add manual DDL unless intentional. (`init-mysql.sql` is informational.)
-- **The README structure section is stale.** Real controllers: `GraphController`, `AlgorithmController`, `ExportController`, `UserController`, `AdminDashboardController`, `ContributionController`. Algorithm services also include `GraphColoringService` and `LouvainCommunityService` beyond the README's list. The README's example test class `GraphServiceTest` does not exist; current tests are `AlgorithmServiceImplTest` and `AlgorithmContributionServiceImplTest`.
-- Algorithm execution is bounded by config: `app.algorithm.max-vertices=10000`, `max-edges=50000`, `timeout-seconds=60`.
-- API base path is `/api`. Swagger UI at `/swagger-ui.html`, OpenAPI docs at `/api-docs`. Docker healthcheck hits `/actuator/health`.
+- **The README is stale and partly in Vietnamese.** It claims the entry point is `GraphAlgorithmSystemApplication` (wrong — it's `GraphappApplication`) and lists only 2 controllers and a `GraphServiceTest` test (neither list is accurate). Trust the code, not the README.
+- Real controllers (9): `GraphController`, `AlgorithmController`, `ExportController`, `UserController`, `UserProfileController`, `AdminDashboardController`, `ContributionController`, `AuthController`, `PublicController`. Algorithm services also include `GraphColoringService` and `LouvainCommunityService` beyond the README's list.
+- Current tests: `AlgorithmServiceImplTest`, `AlgorithmContributionServiceImplTest`, `AlgorithmExecutionDispatcherTest`, `GraphGeneratorTest`, and `GraphappApplicationTests` (Spring context-load smoke test — needs a reachable DB/config to pass).
+- Algorithm execution is bounded by config (`application.properties`): `app.algorithm.max-vertices=10000`, `max-edges=50000`, `timeout-seconds=60`. User-submitted code runs in a sandbox bounded by `app.sandbox.timeout-seconds=30` and `app.sandbox.memory-limit=256m` (`service/execution/CodeExecutionService`).
+- API base path is `/api`. Swagger UI at `/swagger-ui.html`, OpenAPI docs at `/api-docs`. Docker healthcheck hits `/api-docs`.
+- Auth already exists (JWT via `AuthController`/`UserController` + `app.jwt.*` config). The README's "TODO: Authentication" is stale — don't treat auth as unimplemented.
+- The MySQL URL uses `createDatabaseIfNotExist=true`, so the `graph_db` database is auto-created; only the MySQL server + `graphuser`/`graphpass` credentials need to exist. DB creds/JWT secret are overridable via env (`DB_USERNAME`, `DB_PASSWORD`, `JWT_SECRET`).
 
 ## Frontend commands (run from `frontend/`)
 
 - `npm install` → `npm run dev` (port 3000, proxies `/api`).
 - `npm run build` (Vite build), `npm run preview`.
 - `npm run lint` runs ESLint with `--max-warnings 0` (fails on any warning). There is no separate typecheck step.
+- Styling uses **Tailwind CSS** (`tailwind.config.js` + `postcss.config.js`, not obvious from `package.json`). Imports use the `@` alias → `frontend/src` (configured in `vite.config.js`).
 
 ## Conventions
 

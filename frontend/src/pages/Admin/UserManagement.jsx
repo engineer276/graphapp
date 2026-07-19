@@ -1,5 +1,6 @@
 import React, { useEffect, useState } from 'react';
-import { Search, ShieldAlert, Trash2 } from 'lucide-react';
+import { useNavigate } from 'react-router-dom';
+import { Search, ShieldAlert, Trash2, UserCheck, UserX } from 'lucide-react';
 import { toast } from 'react-hot-toast';
 import { userAPI } from '../../services/api';
 
@@ -18,6 +19,9 @@ const UserManagement = () => {
   const [users, setUsers] = useState([]);
   const [loading, setLoading] = useState(true);
   const [selected, setSelected] = useState(() => new Set());
+  const [roleRequests, setRoleRequests] = useState([]);
+
+  const navigate = useNavigate();
 
   const load = () => {
     setLoading(true);
@@ -34,7 +38,15 @@ const UserManagement = () => {
       .finally(() => setLoading(false));
   };
 
+  const loadRoleRequests = () => {
+    userAPI
+      .listRoleRequests()
+      .then((res) => setRoleRequests(res.data || []))
+      .catch(() => setRoleRequests([]));
+  };
+
   useEffect(load, [search, role, status]);
+  useEffect(loadRoleRequests, []);
 
   const filtered = users;
 
@@ -85,6 +97,17 @@ const UserManagement = () => {
     }
   };
 
+  const reviewRoleRequest = async (id, action) => {
+    try {
+      if (action === 'approve') await userAPI.approveRoleRequest(id);
+      else await userAPI.rejectRoleRequest(id);
+      toast.success(action === 'approve' ? 'Đã duyệt yêu cầu' : 'Đã từ chối yêu cầu');
+      loadRoleRequests();
+    } catch {
+      toast.error('Xử lý yêu cầu thất bại');
+    }
+  };
+
   return (
     <div className="space-y-6">
       <h1 className="text-2xl font-bold text-gray-900">User Management</h1>
@@ -132,8 +155,11 @@ const UserManagement = () => {
                   <td className="p-4">
                     <input type="checkbox" checked={selected.has(u.id)} onChange={() => toggle(u.id)} />
                   </td>
-                  <td className="p-4">
-                    <div className="font-medium text-gray-900">{u.displayName}</div>
+                  <td
+                    className="p-4 cursor-pointer"
+                    onClick={() => navigate(`/admin/users/${u.id}`)}
+                  >
+                    <div className="font-medium text-gray-900 hover:text-primary-700">{u.displayName}</div>
                     <div className="text-xs text-gray-400">{u.email}</div>
                   </td>
                   <td className="p-4">{ROLE_LABEL[u.role] || u.role}</td>
@@ -162,6 +188,46 @@ const UserManagement = () => {
             )}
           </tbody>
         </table>
+      </div>
+
+      {/* Role Upgrade Requests */}
+      <div className="card">
+        <h3 className="font-bold text-lg mb-4">Role Upgrade Requests</h3>
+        {roleRequests.length === 0 ? (
+          <p className="text-sm text-gray-400">Không có yêu cầu nâng cấp vai trò.</p>
+        ) : (
+          <div className="space-y-3">
+            {roleRequests.map((r) => (
+              <div
+                key={r.id}
+                className="flex flex-wrap items-center justify-between gap-3 border rounded-lg p-3"
+              >
+                <div>
+                  <div className="font-medium text-gray-900">
+                    User #{r.userId} → {r.requestedRole}
+                  </div>
+                  <div className="text-xs text-gray-400">
+                    {r.reason || 'Không có lý do'} • {fmtDate(r.createdAt)}
+                  </div>
+                </div>
+                <div className="flex items-center gap-2">
+                  <button
+                    onClick={() => reviewRoleRequest(r.id, 'approve')}
+                    className="flex items-center gap-1 text-sm px-3 py-1.5 rounded-lg bg-green-100 text-green-700 hover:bg-green-200"
+                  >
+                    <UserCheck className="w-4 h-4" /> Approve
+                  </button>
+                  <button
+                    onClick={() => reviewRoleRequest(r.id, 'reject')}
+                    className="flex items-center gap-1 text-sm px-3 py-1.5 rounded-lg bg-red-100 text-red-700 hover:bg-red-200"
+                  >
+                    <UserX className="w-4 h-4" /> Reject
+                  </button>
+                </div>
+              </div>
+            ))}
+          </div>
+        )}
       </div>
 
       {selected.size > 0 && (

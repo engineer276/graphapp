@@ -113,7 +113,11 @@ public class AlgorithmExecutionDispatcher {
         }
 
         if (result.getSteps() == null || result.getSteps().isEmpty()) {
-            result.setSteps(buildStepsFromPath(result.getPath()));
+            List<AlgorithmStep> steps = buildStepsFromPath(result.getPath());
+            if (steps.isEmpty() && result.getResult() instanceof List) {
+                steps = buildStepsFromEdgeList((List<?>) result.getResult());
+            }
+            result.setSteps(steps);
         }
         result.setComplexity(complexityFor(builtin));
         return result;
@@ -139,19 +143,54 @@ public class AlgorithmExecutionDispatcher {
         if (path == null || path.isEmpty()) {
             return steps;
         }
-        steps.add(AlgorithmStep.builder().type("START").nodeId(path.get(0)).description("Start").build());
+        steps.add(AlgorithmStep.builder()
+                .type("START")
+                .nodeId(path.get(0))
+                .description("Bắt đầu từ đỉnh " + path.get(0))
+                .build());
         for (int i = 1; i < path.size(); i++) {
             steps.add(AlgorithmStep.builder()
                     .type("VISIT")
                     .fromNodeId(path.get(i - 1))
                     .toNodeId(path.get(i))
-                    .description("Step " + i)
+                    .description("Duyệt cạnh từ " + path.get(i - 1) + " đến " + path.get(i))
                     .build());
         }
         steps.add(AlgorithmStep.builder()
-                .type("END").nodeId(path.get(path.size() - 1)).description("End").build());
+                .type("END")
+                .nodeId(path.get(path.size() - 1))
+                .description("Đã đến đích " + path.get(path.size() - 1))
+                .build());
         return steps;
     }
+
+    // Build playback steps from an MST edge list (strings like "A-B (1.00)").
+    private List<AlgorithmStep> buildStepsFromEdgeList(List<?> edges) {
+        List<AlgorithmStep> steps = new ArrayList<>();
+        for (int i = 0; i < edges.size(); i++) {
+            String entry = String.valueOf(edges.get(i));
+            java.util.regex.Matcher m = EDGE_PATTERN.matcher(entry);
+            if (m.matches()) {
+                String from = m.group(1);
+                String to = m.group(2);
+                steps.add(AlgorithmStep.builder()
+                        .type("ADD_EDGE")
+                        .fromNodeId(from)
+                        .toNodeId(to)
+                        .description("Thêm cạnh " + from + "-" + to + " vào cây khung (" + (i + 1) + "/" + edges.size() + ")")
+                        .build());
+            } else {
+                steps.add(AlgorithmStep.builder()
+                        .type("STEP")
+                        .description(entry)
+                        .build());
+            }
+        }
+        return steps;
+    }
+
+    private static final java.util.regex.Pattern EDGE_PATTERN =
+            java.util.regex.Pattern.compile("^(.+?)-(.+?)\\s*\\((.+?)\\)$");
 
     private String complexityFor(String builtin) {
         return switch (builtin) {

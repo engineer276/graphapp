@@ -50,9 +50,13 @@ public class AuthService {
         if (userRepository.findByUsername(request.getUsername()).isPresent()) {
             throw new IllegalArgumentException("Username already taken");
         }
+        String username = request.getUsername();
+        if (username == null || username.isBlank()) {
+            username = request.getEmail().split("@")[0].replaceAll("[^a-zA-Z0-9_.]", "").toLowerCase();
+        }
         User user = User.builder()
                 .email(request.getEmail())
-                .username(request.getUsername())
+                .username(username)
                 .displayName(request.getDisplayName())
                 .password(passwordEncoder.encode(request.getPassword()))
                 .role(Role.USER)

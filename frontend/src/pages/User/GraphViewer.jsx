@@ -1,10 +1,11 @@
 import React, { useEffect, useMemo, useRef, useState } from 'react';
 import { useParams } from 'react-router-dom';
-import { useGraphStore } from '../store/graphStore';
-import GraphCanvas from '../components/GraphCanvas';
-import AlgorithmPanel from '../components/AlgorithmPanel';
-import ResultsViewer from '../components/ResultsViewer';
-import PlaybackControlPanel from '../components/PlaybackControlPanel';
+import { useGraphStore } from '../../store/graphStore';
+import GraphCanvas from '../../components/GraphCanvas';
+import AlgorithmPanel from '../../components/AlgorithmPanel';
+import ResultsViewer from '../../components/ResultsViewer';
+import PlaybackControlPanel from '../../components/PlaybackControlPanel';
+import ExportToolbar from '../../components/ExportToolbar';
 
 const COMPLEXITY = {
   'Dijkstra': 'O((V + E) log V)',
@@ -31,6 +32,8 @@ const GraphViewer = () => {
 
   const [currentStep, setCurrentStep] = useState(0);
   const [isPlaying, setIsPlaying] = useState(false);
+  const [speed, setSpeed] = useState(1);
+  const cyRef = useRef(null);
 
   useEffect(() => {
     fetchGraphById(+id);
@@ -38,11 +41,24 @@ const GraphViewer = () => {
   }, [id]);
 
   /* =======================
-     Derive playback data
+      Derive playback data
   ======================= */
-  const { totalSteps, traversalOrder, kind, path, mst } = useMemo(() => {
+  const { totalSteps, traversalOrder, kind, path, mst, steps, stepDescription } = useMemo(() => {
     if (!algorithmResult) {
-      return { totalSteps: 0, traversalOrder: [], kind: 'none', path: [], mst: [] };
+      return { totalSteps: 0, traversalOrder: [], kind: 'none', path: [], mst: [], steps: [], stepDescription: '' };
+    }
+
+    // Prefer structured steps[] if the backend provided them.
+    if (Array.isArray(algorithmResult.steps) && algorithmResult.steps.length) {
+      return {
+        totalSteps: algorithmResult.steps.length,
+        traversalOrder: algorithmResult.steps.map(s => s.nodeId || s.description || '').filter(Boolean),
+        kind: 'steps',
+        path: [],
+        mst: [],
+        steps: algorithmResult.steps,
+        stepDescription: ''
+      };
     }
 
     if (algorithmResult.path && algorithmResult.path.length) {
@@ -51,7 +67,9 @@ const GraphViewer = () => {
         traversalOrder: algorithmResult.path,
         kind: 'path',
         path: algorithmResult.path,
-        mst: []
+        mst: [],
+        steps: [],
+        stepDescription: ''
       };
     }
 
@@ -71,15 +89,27 @@ const GraphViewer = () => {
         traversalOrder: parsed.map(e => `${e.from}-${e.to}`),
         kind: 'mst',
         path: [],
-        mst: parsed
+        mst: parsed,
+        steps: [],
+        stepDescription: ''
       };
     }
 
-    return { totalSteps: 0, traversalOrder: [], kind: 'none', path: [], mst: [] };
+    return { totalSteps: 0, traversalOrder: [], kind: 'none', path: [], mst: [], steps: [], stepDescription: '' };
   }, [algorithmResult]);
 
   /* =======================
-     Reset playback on new result
+      Current step description (for structured steps)
+  ======================= */
+  const currentDescription = useMemo(() => {
+    if (kind === 'steps' && steps[currentStep]) {
+      return steps[currentStep].description || '';
+    }
+    return '';
+  }, [kind, steps, currentStep]);
+
+  /* =======================
+      Reset playback on new result
   ======================= */
   useEffect(() => {
     setIsPlaying(false);
@@ -87,7 +117,7 @@ const GraphViewer = () => {
   }, [totalSteps]);
 
   /* =======================
-     Auto-advance playback
+      Auto-advance playback (speed-aware)
   ======================= */
   const intervalRef = useRef(null);
 
@@ -97,6 +127,7 @@ const GraphViewer = () => {
       return;
     }
 
+    const base = 700;
     intervalRef.current = setInterval(() => {
       setCurrentStep(prev => {
         if (prev >= totalSteps - 1) {
@@ -105,10 +136,10 @@ const GraphViewer = () => {
         }
         return prev + 1;
       });
-    }, 700);
+    }, base / speed);
 
     return () => clearInterval(intervalRef.current);
-  }, [isPlaying, totalSteps]);
+  }, [isPlaying, totalSteps, speed]);
 
   /* =======================
      Build active highlight sets
@@ -141,11 +172,14 @@ const GraphViewer = () => {
             {currentGraph.name || `Graph #${currentGraph.id}`}
           </p>
         </div>
-        {algorithmResult && (
-          <span className="px-3 py-1 bg-primary-600 text-white rounded-full text-sm font-semibold">
-            {algorithmResult.algorithmName}
-          </span>
-        )}
+        <div className="flex items-center gap-3">
+          {algorithmResult && (
+            <span className="px-3 py-1 bg-primary-600 text-white rounded-full text-sm font-semibold">
+              {algorithmResult.algorithmName}
+            </span>
+          )}
+          <ExportToolbar graphId={currentGraph.id} cy={cyRef.current} />
+        </div>
       </div>
 
       {/* App layout */}
@@ -157,7 +191,11 @@ const GraphViewer = () => {
               highlightPath={highlightPath}
               highlightEdges={highlightEdges}
               mstEdges={mstEdges}
+              steps={steps}
+              currentStep={currentStep}
               algorithmName={algorithmResult?.algorithmName}
+              layout={currentGraph.layoutStyle || 'cose'}
+              onCyReady={(cy) => { cyRef.current = cy; }}
             />
 
             {algorithmResult && (
@@ -171,9 +209,12 @@ const GraphViewer = () => {
                   onNext={() => { setIsPlaying(false); setCurrentStep(s => Math.min(totalSteps - 1, s + 1)); }}
                   onReset={() => { setIsPlaying(false); setCurrentStep(0); }}
                   onLast={() => { setIsPlaying(false); setCurrentStep(totalSteps - 1); }}
+                  onSpeedChange={setSpeed}
+                  speed={speed}
                   executionTimeMs={algorithmResult?.executionTimeMs}
                   complexity={COMPLEXITY[algorithmResult?.algorithmName] || null}
                   traversalOrder={traversalOrder}
+                  stepDescription={currentDescription}
                   algorithmName={algorithmResult?.algorithmName}
                   className="bg-white/95 backdrop-blur shadow-xl"
                 />
