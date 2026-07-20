@@ -1,0 +1,52 @@
+# Application Configuration
+spring.application.name=graph-algorithm-system
+server.port=8080
+
+# Database Configuration
+spring.datasource.url=jdbc:mysql://localhost:3306/graph_db?createDatabaseIfNotExist=true&useUnicode=true&characterEncoding=utf8
+spring.datasource.username=
+spring.datasource.password=
+spring.datasource.driver-class-name=com.mysql.cj.jdbc.Driver
+
+# JPA Configuration
+spring.jpa.hibernate.ddl-auto=update
+spring.jpa.show-sql=true
+spring.jpa.properties.hibernate.format_sql=true
+spring.jpa.properties.hibernate.dialect=org.hibernate.dialect.MySQLDialect
+
+# Jackson Configuration
+spring.jackson.serialization.fail-on-empty-beans=false
+spring.jackson.default-property-inclusion=non_null
+
+# File Upload Configuration
+spring.servlet.multipart.enabled=true
+spring.servlet.multipart.max-file-size=10MB
+spring.servlet.multipart.max-request-size=10MB
+
+# CORS Configuration
+app.cors.allowed-origins=http://localhost:3000,http://localhost:5173
+
+# Algorithm Configuration
+app.algorithm.timeout-seconds=60
+app.algorithm.max-vertices=10000
+app.algorithm.max-edges=50000
+
+# JWT Configuration
+app.jwt.secret=
+app.jwt.expiration-ms=86400000
+
+# Sandbox Configuration
+app.sandbox.timeout-seconds=30
+app.sandbox.memory-limit=256m
+
+# Logging
+logging.level.com.graphapp=DEBUG
+logging.level.org.springframework.web=INFO
+logging.level.org.hibernate.SQL=DEBUG
+
+# Swagger/OpenAPI
+springdoc.api-docs.path=/api-docs
+springdoc.swagger-ui.path=/swagger-ui.html
+
+# Actuator
+management.endpoints.web.exposure.include=health
