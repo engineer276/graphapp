@@ -27,8 +27,8 @@ Local (non-Docker) runs need a running MySQL 8.0 with DB `graph_db`, user `graph
 - **Entry point is `com.graphapp.GraphappApplication`**, not `GraphAlgorithmSystemApplication` as the README claims.
 - **Lombok is in use** (`@Getter/@Setter/@Builder` etc. on entities/DTOs). Keep using Lombok rather than hand-writing getters/setters.
 - **JPA `ddl-auto=update`** — schema is auto-generated/migrated from `@Entity` classes. There are no Flyway/Liquibase migrations; do not add manual DDL unless intentional. (`init-mysql.sql` is informational.)
-- **The README is stale and partly in Vietnamese.** It claims the entry point is `GraphAlgorithmSystemApplication` (wrong — it's `GraphappApplication`) and lists only 2 controllers and a `GraphServiceTest` test (neither list is accurate). Trust the code, not the README.
-- Real controllers (9): `GraphController`, `AlgorithmController`, `ExportController`, `UserController`, `UserProfileController`, `AdminDashboardController`, `ContributionController`, `AuthController`, `PublicController`. Algorithm services also include `GraphColoringService` and `LouvainCommunityService` beyond the README's list.
+- **The README is stale and partly in Vietnamese** — it claims the entry point is `GraphAlgorithmSystemApplication` (wrong — it's `GraphappApplication`) and lists only 2 controllers and a `GraphServiceTest` test (neither list is accurate). Trust the code, not the README.
+- 9 controllers: `GraphController`, `AlgorithmController`, `ExportController`, `UserController`, `UserProfileController`, `AdminDashboardController`, `ContributionController`, `AuthController`, `PublicController`. Algorithm services also include `GraphColoringService` and `LouvainCommunityService` beyond the README's list.
 - Current tests: `AlgorithmServiceImplTest`, `AlgorithmContributionServiceImplTest`, `AlgorithmExecutionDispatcherTest`, `GraphGeneratorTest`, and `GraphappApplicationTests` (Spring context-load smoke test — needs a reachable DB/config to pass).
 - Algorithm execution is bounded by config (`application.properties`): `app.algorithm.max-vertices=10000`, `max-edges=50000`, `timeout-seconds=60`. User-submitted code runs in a sandbox bounded by `app.sandbox.timeout-seconds=30` and `app.sandbox.memory-limit=256m` (`service/execution/CodeExecutionService`).
 - API base path is `/api`. Swagger UI at `/swagger-ui.html`, OpenAPI docs at `/api-docs`. Docker healthcheck hits `/api-docs`.
@@ -47,6 +47,7 @@ Local (non-Docker) runs need a running MySQL 8.0 with DB `graph_db`, user `graph
 - Package root is `com.graphapp`; layers are `controller / service / repository / model / dto / util / config`.
 - Graph algorithms use the **JGraphT** library; `util/JGraphTConverter` and `util/GraphGenerator` bridge domain models to JGraphT.
 - Match existing code style (Lombok-heavy, layered). Behavioral guidance lives in `CLAUDE.md` (kept separate, not duplicated here).
+- `CLAUDE.md` is duplicated twice in the same file (the whole body appears twice) and has stray `""` quote lines at the top. Read past the duplication — the behavioral content is the same both times; nothing is hidden in the second copy.
 
 <!-- CODEGRAPH_START -->
 ## CodeGraph
