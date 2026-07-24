@@ -2,9 +2,11 @@ import React, { useEffect, useState } from 'react';
 import { useParams, useNavigate } from 'react-router-dom';
 import Editor from '@monaco-editor/react';
 import { toast } from 'react-hot-toast';
-import { ArrowLeft, Plus, Trash2, Send, Play, Save } from 'lucide-react';
+import { ArrowLeft, Plus, Trash2, Send, Play, Save, CheckCircle2, XCircle, AlertCircle } from 'lucide-react';
 import { contributionAPI } from '../../services/api';
 import { useAuthStore } from '../../store/authStore';
+import JsonEditor from '../../components/JsonEditor';
+import TestCaseVisualizer from '../../components/TestCaseVisualizer';
 
 const CATEGORIES = [
   'Shortest Path',
@@ -49,6 +51,8 @@ const AlgorithmEditor = () => {
   const [initialLoading, setInitialLoading] = useState(isEdit);
   const [runLog, setRunLog] = useState('');
   const [running, setRunning] = useState(false);
+  const [testResults, setTestResults] = useState(null);
+  const [allTestsPassed, setAllTestsPassed] = useState(false);
 
   useEffect(() => {
     if (!isEdit) return;
@@ -65,6 +69,8 @@ const AlgorithmEditor = () => {
           supportedGraphTypes: a.supportedGraphTypes || ['UNDIRECTED'],
         });
         setCode(a.processingLogic || '');
+        setLanguage(a.language || 'JAVA');
+        setTestCases(a.testCases && a.testCases.length > 0 ? a.testCases : [{ ...EMPTY_TEST }]);
       })
       .catch(() => toast.error('Failed to load algorithm'))
       .finally(() => setInitialLoading(false));
@@ -86,7 +92,7 @@ const AlgorithmEditor = () => {
   const addTest = () => setTestCases((prev) => [...prev, { ...EMPTY_TEST }]);
   const removeTest = (i) => setTestCases((prev) => prev.filter((_, idx) => idx !== i));
 
-  const buildPayload = (action) => ({
+  const buildPayload = () => ({
     name: form.name,
     description: form.description,
     category: form.category,
@@ -94,6 +100,8 @@ const AlgorithmEditor = () => {
     spaceComplexity: form.spaceComplexity,
     supportedGraphTypes: form.supportedGraphTypes,
     processingLogic: code,
+    language,
+    testCases,
     submittedBy: user?.id,
   });
 
@@ -106,16 +114,16 @@ const AlgorithmEditor = () => {
     try {
       if (action === 'submit') {
         if (isEdit) {
-          await contributionAPI.update(id, buildPayload(action));
+          await contributionAPI.update(id, buildPayload());
         } else {
-          await contributionAPI.submit(buildPayload(action));
+          await contributionAPI.submit(buildPayload());
         }
         toast.success('Algorithm sent to admin for review');
       } else {
         if (isEdit) {
-          await contributionAPI.update(id, buildPayload(action));
+          await contributionAPI.update(id, buildPayload());
         } else {
-          await contributionAPI.saveDraft(buildPayload(action));
+          await contributionAPI.saveDraft(buildPayload());
         }
         toast.success('Draft saved');
       }
@@ -143,21 +151,68 @@ const AlgorithmEditor = () => {
   };
 
   const runTests = async () => {
-    if (!id) {
-      toast.error('Save the algorithm before running tests');
-      return;
+    for (let i = 0; i < testCases.length; i++) {
+      try {
+        if (testCases[i].input) JSON.parse(testCases[i].input);
+        if (testCases[i].expectedOutput) JSON.parse(testCases[i].expectedOutput);
+      } catch {
+        toast.error(`Test Case #${i + 1}: Input hoặc Expected Output không phải JSON hợp lệ`);
+        setRunning(false);
+        return;
+      }
     }
     setRunning(true);
     setRunLog('');
+    setTestResults(null);
+    setAllTestsPassed(false);
     try {
-      const res = await contributionAPI.runTests(id, testCases);
+      let algorithmId = id;
+      if (!algorithmId) {
+        const saveRes = await contributionAPI.saveDraft(buildPayload());
+        algorithmId = saveRes.data.id;
+      }
+      if (!algorithmId) {
+        throw new Error('Failed to obtain algorithm ID. Save a draft first.');
+      }
+      const body = {
+        testCases,
+        sourceCode: code,
+        language,
+      };
+      const res = await contributionAPI.runTests(algorithmId, body);
       const data = res.data || {};
-      setRunLog(
-        (data.allPassed ? 'All tests passed.\n' : 'Some tests failed.\n') +
-          JSON.stringify(data.results || data, null, 2)
-      );
+      const results = data.results || [];
+      const passed = data.allPassed === true;
+      setTestResults(results);
+      setAllTestsPassed(passed);
+      let log = data.message ? data.message + '\n' : '';
+      results.forEach((r, i) => {
+        log += `Test ${i + 1}: ${r.passed ? 'PASS' : 'FAIL'}\n`;
+        if (!r.passed) {
+          log += `  Expected: ${r.expectedOutput}\n`;
+          log += `  Actual:   ${r.actualOutput}\n`;
+          if (r.log) log += `  Log: ${r.log}\n`;
+        }
+      });
+      if (results.length === 0) log += 'No test results returned.';
+      setRunLog(log);
     } catch (err) {
-      setRunLog('Run failed: ' + (err?.response?.data?.message || err.message));
+      const status = err?.response?.status;
+      const serverMsg = err?.response?.data?.message || err?.response?.data?.error;
+      const msg = serverMsg || err.message;
+      let errorDetail = 'Run failed';
+      if (status) errorDetail += ` (HTTP ${status})`;
+      errorDetail += ': ' + msg;
+      if (status === 500) {
+        errorDetail += '\n\n⚠️ The sandbox execution engine encountered an error. Check:';
+        errorDetail += '\n  • Docker is running on the host';
+        errorDetail += '\n  • Sandbox images are built: docker compose --profile sandbox build';
+        errorDetail += '\n  • Backend logs for details: docker logs graph-backend';
+      } else if (!status) {
+        errorDetail += '\n\nCould not reach the backend. Ensure both frontend and backend are running.';
+      }
+      setRunLog(errorDetail);
+      toast.error(msg, { duration: 6000 });
     } finally {
       setRunning(false);
     }
@@ -290,38 +345,120 @@ const AlgorithmEditor = () => {
             <Plus className="w-4 h-4" /> Add Test Case
           </button>
         </div>
-        {testCases.map((t, i) => (
-          <div key={i} className="grid md:grid-cols-2 gap-3 border rounded-lg p-3">
-            <div>
-              <label className="text-xs font-medium text-gray-500">Input (JSON)</label>
-              <textarea
-                className="input-field mt-1 w-full font-mono text-xs"
-                rows={3}
-                value={t.input}
-                onChange={(e) => updateTest(i, 'input', e.target.value)}
-                placeholder='{"vertices": 3}'
-              />
+        {testCases.map((t, i) => {
+          const result = testResults ? testResults[i] : null;
+          return (
+          <div
+            key={i}
+            className={`space-y-3 border rounded-lg p-3 transition-colors ${
+              result
+                ? result.passed
+                  ? 'border-green-400 bg-green-50/40'
+                  : 'border-red-400 bg-red-50/40'
+                : ''
+            }`}
+          >
+            <div className="flex items-center justify-between">
+              <span className="text-sm font-semibold text-gray-700">Test Case #{i + 1}</span>
+              {result && (
+                <span className={`flex items-center gap-1 text-xs font-semibold px-2 py-0.5 rounded-full ${
+                  result.passed
+                    ? 'text-green-700 bg-green-100'
+                    : 'text-red-700 bg-red-100'
+                }`}>
+                  {result.passed
+                    ? <><CheckCircle2 className="w-3.5 h-3.5" /> PASS</>
+                    : <><XCircle className="w-3.5 h-3.5" /> FAIL</>
+                  }
+                </span>
+              )}
             </div>
-            <div>
-              <label className="text-xs font-medium text-gray-500">Expected Output (JSON)</label>
-              <textarea
-                className="input-field mt-1 w-full font-mono text-xs"
-                rows={3}
-                value={t.expectedOutput}
-                onChange={(e) => updateTest(i, 'expectedOutput', e.target.value)}
-                placeholder='{"path": [0, 1, 2]}'
-              />
+            <div className="grid md:grid-cols-2 gap-3">
+              <div>
+                <label className="text-xs font-medium text-gray-500">Input</label>
+                <JsonEditor
+                  value={t.input}
+                  onChange={(v) => updateTest(i, 'input', v || '')}
+                />
+                <p className="text-xs text-gray-400 mt-1">
+                  Input is passed to stdin. Python: <code className="text-gray-500">sys.stdin.read()</code>. Java: <code className="text-gray-500">Scanner(System.in)</code>.
+                </p>
+                <TestCaseVisualizer input={t.input} />
+              </div>
+              <div>
+                <label className="text-xs font-medium text-gray-500">Expected Output</label>
+                <JsonEditor
+                  value={t.expectedOutput}
+                  onChange={(v) => updateTest(i, 'expectedOutput', v || '')}
+                />
+                {result && !result.passed && (
+                  <div className="mt-2 space-y-1">
+                    {!result.actualOutput && result.log && (
+                      <>
+                        <div className="text-xs text-orange-600 font-medium">Error Log (sandbox stderr):</div>
+                        <pre className="rounded border border-orange-200 bg-orange-50 p-2 text-xs overflow-auto max-h-48 whitespace-pre-wrap">
+                          {result.log}
+                        </pre>
+                        <div className="text-xs text-red-600 font-medium">Actual Output: <span className="font-normal text-gray-500">empty</span></div>
+                      </>
+                    )}
+                    {!result.actualOutput && !result.log && (
+                      <div className="text-xs text-gray-500 italic">
+                        No output received. The Docker sandbox may not be running.
+                        Check: docker info, then build images with
+                        <code className="text-gray-600"> docker compose --profile sandbox build</code>.
+                      </div>
+                    )}
+                    {result.actualOutput && (
+                      <>
+                        <div className="text-xs text-red-600 font-medium">Actual Output:</div>
+                        <pre className="rounded border border-red-200 bg-red-50 p-2 text-xs overflow-auto max-h-20">
+                          {result.actualOutput}
+                        </pre>
+                        {result.log && (
+                          <>
+                            <div className="text-xs text-orange-600 font-medium">Error Log (stderr):</div>
+                            <pre className="rounded border border-orange-200 bg-orange-50 p-2 text-xs overflow-auto max-h-32">
+                              {result.log}
+                            </pre>
+                          </>
+                        )}
+                      </>
+                    )}
+                  </div>
+                )}
+                {result && result.passed && (
+                  <div className="mt-2">
+                    <div className="text-xs text-green-600 font-medium">✓ Output matches expected</div>
+                  </div>
+                )}
+              </div>
             </div>
             {testCases.length > 1 && (
               <button
                 onClick={() => removeTest(i)}
-                className="md:col-span-2 flex items-center gap-1 text-sm text-red-600 justify-end"
+                className="flex items-center gap-1 text-sm text-red-600"
               >
                 <Trash2 className="w-4 h-4" /> Remove
               </button>
             )}
           </div>
-        ))}
+          );
+        })}
+
+        {testResults && (
+          <div className={`flex items-center gap-2 p-3 rounded-lg text-sm font-medium ${
+            allTestsPassed
+              ? 'bg-green-100 text-green-800'
+              : 'bg-red-100 text-red-800'
+          }`}>
+            {allTestsPassed
+              ? <><CheckCircle2 className="w-5 h-5" /> All tests passed! You can submit the algorithm for review.</>
+              : <><AlertCircle className="w-5 h-5" /> Some tests failed. Fix the issues before submitting.</>
+            }
+          </div>
+        )}
+
         <button
           onClick={runTests}
           disabled={running}
@@ -331,12 +468,15 @@ const AlgorithmEditor = () => {
           {running ? 'Running...' : 'Run Tests'}
         </button>
         {runLog && (
-          <pre className="mt-3 max-h-64 overflow-auto rounded-lg bg-gray-900 p-3 text-xs text-gray-100">
-            {runLog}
-          </pre>
+          <details className="mt-2">
+            <summary className="text-xs text-gray-500 cursor-pointer hover:text-gray-700">Show run log</summary>
+            <pre className="mt-2 max-h-48 overflow-auto rounded-lg bg-gray-900 p-3 text-xs text-gray-100">
+              {runLog}
+            </pre>
+          </details>
         )}
         <p className="text-xs text-gray-400">
-          Test execution runs the code in the Docker sandbox (Phase 2). The "Send to Admin" button
+          Test execution runs the code in the Docker sandbox. The "Send to Admin" button
           is enabled once all test cases pass.
         </p>
       </div>
@@ -355,7 +495,8 @@ const AlgorithmEditor = () => {
         </button>
         <button
           onClick={() => save('submit')}
-          disabled={loading}
+          disabled={loading || (testResults !== null && !allTestsPassed)}
+          title={testResults !== null && !allTestsPassed ? 'Fix failing tests before submitting' : ''}
           className="btn-primary flex items-center gap-2"
         >
           <Send className="w-4 h-4" />

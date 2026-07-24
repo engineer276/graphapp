@@ -4,6 +4,7 @@ import com.graphapp.dto.AlgorithmDefinitionDTO;
 import com.graphapp.dto.AlgorithmSubmitRequest;
 import com.graphapp.dto.ReviewRequest;
 import com.graphapp.model.ApprovalStatus;
+import com.graphapp.model.Language;
 
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
@@ -28,7 +29,7 @@ public interface AlgorithmContributionService {
 
     void delete(Long id);
 
-    Map<String, Object> runTests(Long id, List<Map<String, String>> testCases);
+    Map<String, Object> runTests(Long id, List<Map<String, String>> testCases, String sourceCode, Language language);
 
     AlgorithmDefinitionDTO review(Long id, ReviewRequest request);
 }

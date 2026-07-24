@@ -1,5 +1,5 @@
 import React, { useEffect, useState } from 'react';
-import { Link } from 'react-router-dom';
+import { Link, useLocation } from 'react-router-dom';
 import { Users, Clock, Activity, Network, ArrowUpRight } from 'lucide-react';
 import { BarChart, Bar, XAxis, YAxis, Tooltip, ResponsiveContainer, CartesianGrid } from 'recharts';
 import { adminAPI } from '../../services/api';
@@ -24,6 +24,7 @@ const Dashboard = () => {
   const [approvals, setApprovals] = useState([]);
   const [submissions, setSubmissions] = useState([]);
   const [loading, setLoading] = useState(true);
+  const { key } = useLocation();
 
   useEffect(() => {
     Promise.all([
@@ -45,7 +46,7 @@ const Dashboard = () => {
       })
       .catch(() => {})
       .finally(() => setLoading(false));
-  }, []);
+  }, [key]);
 
   const cards = [
     { label: 'Total Users', value: stats.totalUsers, icon: Users, color: '#3b82f6' },

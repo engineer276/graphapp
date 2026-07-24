@@ -10,5 +10,6 @@
       ],
       "enabled": true
     }
-  }
+  },
+  "plugin": ["D:/graphappbackup/graphapp/$HOME/.config/opencode/node_modules/superpowers"]
 }

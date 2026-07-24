@@ -1,7 +1,9 @@
 import { useState, useRef, useEffect } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
-import { Network, LogOut, User as UserIcon, ChevronDown } from 'lucide-react';
+import { Network, LogOut, User as UserIcon, ChevronDown, ArrowUpCircle } from 'lucide-react';
 import { useAuthStore } from '../store/authStore';
+import { profileAPI } from '../services/api';
+import toast from 'react-hot-toast';
 
 const ROLE_NAV = {
   admin: [
@@ -112,6 +114,27 @@ export default function Header() {
                   <UserIcon className="h-4 w-4" />
                   Profile
                 </button>
+                {user.role === 'user' && (
+                  <button
+                    type="button"
+                    role="menuitem"
+                    onClick={async () => {
+                      setOpen(false);
+                      const reason = window.prompt('Why do you want to become a contributor?');
+                      if (!reason) return;
+                      try {
+                        await profileAPI.requestUpgrade(reason);
+                        toast.success('Upgrade request sent to admin');
+                      } catch (err) {
+                        toast.error(err?.response?.data?.message || 'Request failed');
+                      }
+                    }}
+                    className="flex w-full items-center gap-2 px-4 py-2.5 text-sm text-ink-soft transition-colors hover:bg-night-elevated hover:text-ink"
+                  >
+                    <ArrowUpCircle className="h-4 w-4" />
+                    Become Contributor
+                  </button>
+                )}
                 <button
                   type="button"
                   role="menuitem"

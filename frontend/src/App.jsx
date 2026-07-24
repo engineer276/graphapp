@@ -23,6 +23,7 @@ import UserManagement from './pages/Admin/UserManagement';
 import AlgorithmApproval from './pages/Admin/AlgorithmApproval';
 import UserDetail from './pages/Admin/UserDetail';
 import AlgorithmReviewDetail from './pages/Admin/AlgorithmReviewDetail';
+import RoleRequests from './pages/Admin/RoleRequests';
 
 function App() {
   return (
@@ -49,6 +50,7 @@ function App() {
           <Route path="users/:id" element={<UserDetail />} />
           <Route path="approvals" element={<AlgorithmApproval />} />
           <Route path="approvals/:id" element={<AlgorithmReviewDetail />} />
+          <Route path="role-requests" element={<RoleRequests />} />
         </Route>
 
         <Route

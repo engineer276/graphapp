@@ -3,14 +3,21 @@ package com.graphapp.service;
 import com.graphapp.dto.AlgorithmDefinitionDTO;
 import com.graphapp.dto.AlgorithmSubmitRequest;
 import com.graphapp.dto.ReviewRequest;
+import com.graphapp.dto.TestCaseRunResult;
 import com.graphapp.model.AlgorithmDefinition;
+import com.graphapp.model.AlgorithmSource;
 import com.graphapp.model.ApprovalStatus;
+import com.graphapp.model.Language;
+import com.graphapp.model.TestCase;
 import com.graphapp.repository.AlgorithmDefinitionRepository;
+import com.graphapp.service.execution.TestCaseRunner;
+import com.fasterxml.jackson.databind.ObjectMapper;
 import lombok.RequiredArgsConstructor;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
 import org.springframework.stereotype.Service;
 
+import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
 
@@ -19,6 +26,8 @@ import java.util.Map;
 public class AlgorithmContributionServiceImpl implements AlgorithmContributionService {
 
     private final AlgorithmDefinitionRepository algorithmDefinitionRepository;
+    private final TestCaseRunner testCaseRunner;
+    private final ObjectMapper objectMapper;
 
     @Override
     public AlgorithmDefinitionDTO submit(AlgorithmSubmitRequest request) {
@@ -69,6 +78,9 @@ public class AlgorithmContributionServiceImpl implements AlgorithmContributionSe
         def.setSupportedGraphTypes(request.getSupportedGraphTypes());
         def.setInputParameters(request.getInputParameters());
         def.setProcessingLogic(request.getProcessingLogic());
+        def.setSourceCode(request.getProcessingLogic());
+        def.setLanguage(request.getLanguage());
+        def.setTestCases(request.getTestCases());
         def.setVisualizationConfig(request.getVisualizationConfig());
         def.setSubmittedBy(request.getSubmittedBy());
         return toDto(algorithmDefinitionRepository.save(def));
@@ -83,14 +95,65 @@ public class AlgorithmContributionServiceImpl implements AlgorithmContributionSe
     }
 
     @Override
-    public Map<String, Object> runTests(Long id, List<Map<String, String>> testCases) {
-        getDetail(id);
-        Map<String, Object> result = new java.util.LinkedHashMap<>();
-        result.put("allPassed", false);
-        result.put(
-            "message",
-            "Test execution requires the Docker sandbox (Phase 2) and is not available yet.");
-        result.put("results", List.of());
+    public Map<String, Object> runTests(Long id, List<Map<String, String>> testCases, String sourceCode, Language language) {
+        AlgorithmDefinition def = algorithmDefinitionRepository.findById(id)
+                .orElseThrow(() -> new RuntimeException("Algorithm definition not found: " + id));
+
+        if (testCases == null || testCases.isEmpty()) {
+            Map<String, Object> result = new LinkedHashMap<>();
+            result.put("allPassed", true);
+            result.put("message", "No test cases to run");
+            result.put("results", List.of());
+            return result;
+        }
+
+        String source = sourceCode;
+        if (source == null || source.isBlank()) {
+            source = def.getSourceCode();
+        }
+        if (source == null || source.isBlank()) {
+            source = def.getProcessingLogic();
+        }
+        if (source == null || source.isBlank()) {
+            Map<String, Object> result = new LinkedHashMap<>();
+            result.put("allPassed", false);
+            result.put("message", "No implementation code provided. Write algorithm code before running tests.");
+            result.put("results", List.of());
+            return result;
+        }
+
+        List<TestCase> tcList = testCases.stream()
+                .map(m -> TestCase.builder()
+                        .input(m.get("input"))
+                        .expectedOutput(m.get("expectedOutput"))
+                        .build())
+                .toList();
+
+        if (def.getSourceCode() == null || def.getSourceCode().isBlank()) {
+            def.setSourceCode(def.getProcessingLogic());
+        }
+        Language lang = language != null ? language : def.getLanguage();
+        if (lang == null) {
+            lang = com.graphapp.model.Language.JAVA;
+        }
+        def.setLanguage(lang);
+
+        // Use a separate definition object with the overridden values for execution
+        AlgorithmDefinition execDef = AlgorithmDefinition.builder()
+                .id(def.getId())
+                .name(def.getName())
+                .source(def.getSource())
+                .sourceCode(source)
+                .language(lang)
+                .processingLogic(def.getProcessingLogic())
+                .build();
+
+        TestCaseRunResult runResult = testCaseRunner.runTests(execDef, tcList);
+
+        Map<String, Object> result = new LinkedHashMap<>();
+        result.put("allPassed", runResult.isAllPassed());
+        result.put("message", runResult.isAllPassed() ? "All tests passed" : "Some tests failed");
+        result.put("results", runResult.getResults());
         return result;
     }
 
@@ -113,6 +176,7 @@ public class AlgorithmContributionServiceImpl implements AlgorithmContributionSe
 
     private AlgorithmDefinition toEntity(AlgorithmSubmitRequest request) {
         return AlgorithmDefinition.builder()
+                .source(AlgorithmSource.CONTRIBUTED)
                 .name(request.getName())
                 .description(request.getDescription())
                 .category(request.getCategory())
@@ -121,6 +185,9 @@ public class AlgorithmContributionServiceImpl implements AlgorithmContributionSe
                 .supportedGraphTypes(request.getSupportedGraphTypes())
                 .inputParameters(request.getInputParameters())
                 .processingLogic(request.getProcessingLogic())
+                .sourceCode(request.getProcessingLogic())
+                .language(request.getLanguage())
+                .testCases(request.getTestCases())
                 .visualizationConfig(request.getVisualizationConfig())
                 .submittedBy(request.getSubmittedBy())
                 .build();
@@ -137,6 +204,9 @@ public class AlgorithmContributionServiceImpl implements AlgorithmContributionSe
                 .supportedGraphTypes(def.getSupportedGraphTypes())
                 .inputParameters(def.getInputParameters())
                 .processingLogic(def.getProcessingLogic())
+                .sourceCode(def.getSourceCode())
+                .language(def.getLanguage())
+                .testCases(def.getTestCases())
                 .visualizationConfig(def.getVisualizationConfig())
                 .status(def.getStatus().name())
                 .submittedBy(def.getSubmittedBy())

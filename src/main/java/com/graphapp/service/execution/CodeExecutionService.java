@@ -2,31 +2,34 @@ package com.graphapp.service.execution;
 
 import com.graphapp.dto.CodeExecutionResult;
 import com.graphapp.model.Language;
+import lombok.extern.slf4j.Slf4j;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.stereotype.Service;
 
+import java.io.BufferedReader;
 import java.io.IOException;
-import java.nio.file.Files;
-import java.nio.file.Path;
-import java.util.List;
+import java.io.InputStreamReader;
+import java.nio.charset.StandardCharsets;
+import java.util.Base64;
 import java.util.concurrent.TimeUnit;
 
+@Slf4j
 @Service
 public class CodeExecutionService {
 
     @Value("${app.sandbox.timeout-seconds:30}")
     private int timeoutSeconds;
+
+    @Value("${app.sandbox.memory-limit:256m}")
+    private String memoryLimit;
+
     private static final String IMAGE_PYTHON = "graph-sandbox-python:latest";
     private static final String IMAGE_JAVA = "graph-sandbox-java:latest";
     private static final String IMAGE_CPP = "graph-sandbox-cpp:latest";
 
-    /**
-     * Execute the given source code inside an isolated Docker container.
-     * The container has no network, limited memory and CPU, and runs the code
-     * with the provided input piped to stdin.
-     */
     public CodeExecutionResult execute(Language language, String sourceCode, String input) {
         if (!dockerAvailable()) {
+            log.warn("Sandbox execution blocked: Docker is not available on this host");
             return CodeExecutionResult.builder()
                     .success(false)
                     .exitCode(-1)
@@ -36,51 +39,67 @@ public class CodeExecutionService {
                     .build();
         }
 
-        Path workDir = null;
-        try {
-            workDir = Files.createTempDirectory("sandbox");
-            String[] fileAndCmd = prepareSource(language, workDir, sourceCode);
-            String fileName = fileAndCmd[0];
-            String[] runCmd = buildRunCommand(language, fileName);
+        String image = imageFor(language);
+        if (!imageExists(image)) {
+            log.warn("Sandbox execution blocked: image '{}' not built", image);
+            return CodeExecutionResult.builder()
+                    .success(false)
+                    .exitCode(-1)
+                    .stdout("")
+                    .stderr("Sandbox image '" + image + "' is not built. Run: docker compose --profile sandbox build")
+                    .timedOut(false)
+                    .build();
+        }
 
-            List<String> dockerArgs = List.of(
+        try {
+            String b64Code = Base64.getEncoder().encodeToString(sourceCode.getBytes(StandardCharsets.UTF_8));
+            String b64Input = (input != null && !input.isEmpty())
+                    ? Base64.getEncoder().encodeToString(input.getBytes(StandardCharsets.UTF_8))
+                    : "";
+
+            String shellCmd = buildSandboxCommand(language, b64Code, b64Input);
+
+            if (log.isDebugEnabled()) {
+                log.debug("Sandbox exec [{}]: image={}, codeSize={}, hasInput={}, cmdLen={}",
+                        language, image, sourceCode.length(), !b64Input.isEmpty(), shellCmd.length());
+            }
+
+            String[] dockerArgs = {
                     "docker", "run", "--rm",
                     "--network", "none",
-                    "--memory", "256m",
+                    "--memory", memoryLimit,
                     "--cpus", "1.0",
                     "--pids-limit", "128",
-                    "-v", workDir.toAbsolutePath() + ":/code:ro",
-                    imageFor(language),
-                    "sh", "-c", String.join(" ", runCmd)
-            );
+                    "--entrypoint", "sh",
+                    image,
+                    "-c", shellCmd
+            };
 
             ProcessBuilder pb = new ProcessBuilder(dockerArgs);
-            pb.redirectErrorStream(false);
+            // Don't redirect error stream — Docker already separates container stdout/stderr
             Process process = pb.start();
-
-            if (input != null && !input.isEmpty()) {
-                try (var os = process.getOutputStream()) {
-                    os.write(input.getBytes());
-                }
-            } else {
-                process.getOutputStream().close();
-            }
 
             boolean finished = process.waitFor(timeoutSeconds, TimeUnit.SECONDS);
             if (!finished) {
                 process.destroyForcibly();
+                log.warn("Sandbox execution timed out after {}s for image '{}'", timeoutSeconds, image);
                 return CodeExecutionResult.builder()
                         .success(false)
                         .exitCode(-1)
-                        .stdout(readAll(process.getInputStream()))
+                        .stdout("")
                         .stderr("Execution timed out after " + timeoutSeconds + " seconds.")
                         .timedOut(true)
                         .build();
             }
 
+            int exitCode = process.exitValue();
             String stdout = readAll(process.getInputStream());
             String stderr = readAll(process.getErrorStream());
-            int exitCode = process.exitValue();
+
+            if (log.isDebugEnabled()) {
+                log.debug("Sandbox result [{}]: exitCode={}, stdoutSize={}, stderrSize={}",
+                        language, exitCode, stdout.length(), stderr.length());
+            }
 
             return CodeExecutionResult.builder()
                     .success(exitCode == 0)
@@ -91,6 +110,7 @@ public class CodeExecutionService {
                     .build();
 
         } catch (IOException | InterruptedException e) {
+            log.error("Sandbox execution error [{}]: {}: {}", language, e.getClass().getSimpleName(), e.getMessage());
             return CodeExecutionResult.builder()
                     .success(false)
                     .exitCode(-1)
@@ -98,40 +118,34 @@ public class CodeExecutionService {
                     .stderr("Execution error: " + e.getMessage())
                     .timedOut(false)
                     .build();
-        } finally {
-            cleanup(workDir);
         }
     }
 
-    private String[] prepareSource(Language language, Path workDir, String sourceCode) throws IOException {
-        String fileName;
-        switch (language) {
-            case JAVA -> {
-                fileName = "Solution.java";
-                Files.writeString(workDir.resolve(fileName), sourceCode);
-            }
-            case CPP -> {
-                fileName = "solution.cpp";
-                Files.writeString(workDir.resolve(fileName), sourceCode);
-            }
-            case PYTHON -> {
-                fileName = "solution.py";
-                Files.writeString(workDir.resolve(fileName), sourceCode);
-            }
-            default -> throw new IllegalArgumentException("Unsupported language: " + language);
+    private static String buildSandboxCommand(Language language, String b64Code, String b64Input) {
+        String fileName = fileNameFor(language);
+        String cmd = "printf '%s' '" + b64Code + "' | base64 -d > /tmp/" + fileName;
+        if (!b64Input.isEmpty()) {
+            cmd += " && printf '%s' '" + b64Input + "' | base64 -d > /tmp/input.txt";
         }
-        return new String[]{fileName};
+        String stdinRedirect = b64Input.isEmpty() ? "" : " < /tmp/input.txt";
+        cmd += " && " + switch (language) {
+            case PYTHON -> "python /tmp/" + fileName;
+            case JAVA -> "javac -d /tmp /tmp/" + fileName + " && java -cp /tmp Solution";
+            case CPP -> "g++ -O2 -o /tmp/solution /tmp/" + fileName + " && /tmp/solution";
+        } + stdinRedirect;
+
+        return cmd;
     }
 
-    private String[] buildRunCommand(Language language, String fileName) {
+    private static String fileNameFor(Language language) {
         return switch (language) {
-            case PYTHON -> new String[]{"python", "/code/" + fileName};
-            case JAVA -> new String[]{"javac", "/code/" + fileName, "&&", "java", "-cp", "/code", "Solution"};
-            case CPP -> new String[]{"g++", "-O2", "-o", "/code/solution", "/code/" + fileName, "&&", "/code/solution"};
+            case JAVA -> "Solution.java";
+            case CPP -> "solution.cpp";
+            case PYTHON -> "solution.py";
         };
     }
 
-    private String imageFor(Language language) {
+    private static String imageFor(Language language) {
         return switch (language) {
             case PYTHON -> IMAGE_PYTHON;
             case JAVA -> IMAGE_JAVA;
@@ -148,25 +162,36 @@ public class CodeExecutionService {
         }
     }
 
-    private String readAll(java.io.InputStream is) throws IOException {
-        try (is) {
-            return new String(is.readAllBytes()).trim();
+    private static boolean imageExists(String image) {
+        try {
+            Process process = new ProcessBuilder("docker", "image", "inspect", image).start();
+            boolean done = process.waitFor(10, TimeUnit.SECONDS);
+            if (!done) {
+                process.destroyForcibly();
+                return false;
+            }
+            return process.exitValue() == 0;
+        } catch (IOException | InterruptedException e) {
+            return false;
         }
     }
 
-    private void cleanup(Path workDir) {
-        if (workDir == null) {
-            return;
+    static String readAll(java.io.InputStream is) throws IOException {
+        if (is == null) return "";
+        try (BufferedReader reader = new BufferedReader(new InputStreamReader(is, StandardCharsets.UTF_8))) {
+            StringBuilder sb = new StringBuilder();
+            String line;
+            String separator = "";
+            while ((line = reader.readLine()) != null) {
+                sb.append(separator).append(line);
+                separator = "\n";
+            }
+            return sb.toString();
         }
-        try (var paths = Files.walk(workDir)) {
-            paths.sorted((a, b) -> b.compareTo(a))
-                    .forEach(p -> {
-                        try {
-                            Files.deleteIfExists(p);
-                        } catch (IOException ignored) {
-                        }
-                    });
-        } catch (IOException ignored) {
-        }
+    }
+
+    static String truncate(String s, int max) {
+        if (s == null) return "null";
+        return s.length() <= max ? s : s.substring(0, max) + "... (" + s.length() + " chars total)";
     }
 }

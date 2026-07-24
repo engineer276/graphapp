@@ -1,12 +1,13 @@
 import React, { useState, useRef, useEffect } from 'react';
 import { NavLink, Outlet, useNavigate } from 'react-router-dom';
-import { LayoutDashboard, Users, CheckCircle, Shield, LogOut, User as UserIcon } from 'lucide-react';
+import { LayoutDashboard, Users, CheckCircle, Shield, LogOut, User as UserIcon, ArrowUpCircle } from 'lucide-react';
 import { useAuthStore } from '../../store/authStore';
 
 const NAV = [
   { to: '/admin/dashboard', label: 'Dashboard', icon: LayoutDashboard },
   { to: '/admin/users', label: 'User Management', icon: Users },
   { to: '/admin/approvals', label: 'Algorithm Approvals', icon: CheckCircle },
+  { to: '/admin/role-requests', label: 'Role Requests', icon: ArrowUpCircle },
 ];
 
 function initials(name) {

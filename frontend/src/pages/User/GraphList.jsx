@@ -1,5 +1,5 @@
 import React, { useEffect, useState } from 'react';
-import { useNavigate } from 'react-router-dom';
+import { useNavigate, useLocation } from 'react-router-dom';
 import { useGraphStore } from '../../store/graphStore';
 import { Eye, Trash2, Plus, Network, Upload, FileJson, FileSpreadsheet } from 'lucide-react';
 import ImportGraphModal from '../../components/ImportGraphModal';
@@ -8,12 +8,13 @@ import toast from 'react-hot-toast';
 
 const GraphList = () => {
   const navigate = useNavigate();
+  const { key } = useLocation();
   const { graphs, loading, fetchGraphs, deleteGraph } = useGraphStore();
   const [showImportModal, setShowImportModal] = useState(false);
 
   useEffect(() => {
     fetchGraphs();
-  }, [fetchGraphs]);
+  }, [fetchGraphs, key]);
 
   const handleDelete = async (id, name) => {
     if (window.confirm(`Are you sure you want to delete "${name}"?`)) {

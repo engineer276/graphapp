@@ -5,6 +5,7 @@ import com.graphapp.dto.AuthResponse;
 import com.graphapp.dto.ChangePasswordRequest;
 import com.graphapp.dto.RegisterRequest;
 import com.graphapp.dto.UserDTO;
+
 import com.graphapp.service.AuthService;
 import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
@@ -27,7 +28,7 @@ public class AuthController {
     }
 
     @PostMapping("/register")
-    public ResponseEntity<UserDTO> register(@Valid @RequestBody RegisterRequest request) {
+    public ResponseEntity<AuthResponse> register(@Valid @RequestBody RegisterRequest request) {
         return ResponseEntity.ok(authService.register(request));
     }
 

@@ -1,5 +1,5 @@
 import React, { useEffect, useState } from 'react';
-import { useNavigate } from 'react-router-dom';
+import { useNavigate, useLocation } from 'react-router-dom';
 import { Search, ShieldAlert, Trash2, UserCheck, UserX } from 'lucide-react';
 import { toast } from 'react-hot-toast';
 import { userAPI } from '../../services/api';
@@ -22,6 +22,7 @@ const UserManagement = () => {
   const [roleRequests, setRoleRequests] = useState([]);
 
   const navigate = useNavigate();
+  const { key } = useLocation();
 
   const load = () => {
     setLoading(true);
@@ -45,8 +46,8 @@ const UserManagement = () => {
       .catch(() => setRoleRequests([]));
   };
 
-  useEffect(load, [search, role, status]);
-  useEffect(loadRoleRequests, []);
+  useEffect(load, [search, role, status, key]);
+  useEffect(loadRoleRequests, [key]);
 
   const filtered = users;
 

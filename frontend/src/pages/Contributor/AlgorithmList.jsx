@@ -1,5 +1,5 @@
 import React, { useEffect, useState } from 'react';
-import { useNavigate } from 'react-router-dom';
+import { useNavigate, useLocation } from 'react-router-dom';
 import { toast } from 'react-hot-toast';
 import { Plus, Pencil } from 'lucide-react';
 import { contributionAPI } from '../../services/api';
@@ -23,6 +23,7 @@ const fmtDate = (iso) => (iso ? iso.slice(0, 10) : '—');
 
 const AlgorithmList = () => {
   const navigate = useNavigate();
+  const { key } = useLocation();
   const [items, setItems] = useState([]);
   const [loading, setLoading] = useState(true);
   const [tab, setTab] = useState('ALL');
@@ -39,7 +40,7 @@ const AlgorithmList = () => {
       .finally(() => setLoading(false));
   };
 
-  useEffect(load, []);
+  useEffect(load, [key]);
 
   const filtered = tab === 'ALL' ? items : items.filter((a) => a.status === tab);
 

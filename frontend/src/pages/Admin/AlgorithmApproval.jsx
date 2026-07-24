@@ -1,5 +1,5 @@
 import React, { useEffect, useState } from 'react';
-import { useNavigate } from 'react-router-dom';
+import { useNavigate, useLocation } from 'react-router-dom';
 import { toast } from 'react-hot-toast';
 import { CheckCircle, XCircle, MessageSquare, Eye } from 'lucide-react';
 import { adminAPI } from '../../services/api';
@@ -19,6 +19,7 @@ const AlgorithmApproval = () => {
   const [items, setItems] = useState([]);
   const [loading, setLoading] = useState(true);
   const navigate = useNavigate();
+  const { key } = useLocation();
 
   const load = () => {
     setLoading(true);
@@ -29,7 +30,7 @@ const AlgorithmApproval = () => {
       .finally(() => setLoading(false));
   };
 
-  useEffect(load, [tab]);
+  useEffect(load, [tab, key]);
 
   return (
     <div className="space-y-6">

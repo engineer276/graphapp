@@ -9,6 +9,9 @@ import org.springframework.http.ResponseEntity;
 import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.web.bind.annotation.*;
 
+import com.graphapp.model.Language;
+import java.util.ArrayList;
+import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
 
@@ -55,7 +58,12 @@ public class ContributionController {
 
     @PostMapping("/{id}/run-tests")
     public ResponseEntity<Map<String, Object>> runTests(
-            @PathVariable Long id, @RequestBody Map<String, List<Map<String, String>>> body) {
-        return ResponseEntity.ok(contributionService.runTests(id, body.get("testCases")));
+            @PathVariable Long id, @RequestBody Map<String, Object> body) {
+        @SuppressWarnings("unchecked")
+        List<Map<String, String>> testCases = (List<Map<String, String>>) body.get("testCases");
+        String sourceCode = (String) body.get("sourceCode");
+        String langStr = (String) body.get("language");
+        Language language = langStr != null ? Language.valueOf(langStr.toUpperCase()) : null;
+        return ResponseEntity.ok(contributionService.runTests(id, testCases, sourceCode, language));
     }
 }

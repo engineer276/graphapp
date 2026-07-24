@@ -1,16 +1,17 @@
 import React, { useEffect, useState } from 'react';
-import { useNavigate } from 'react-router-dom';
+import { useNavigate, useLocation } from 'react-router-dom';
 import { useGraphStore } from '../../store/graphStore';
 import { History, Network } from 'lucide-react';
 
 const GraphHistory = () => {
   const navigate = useNavigate();
+  const { key } = useLocation();
   const { graphs, loading, fetchGraphs } = useGraphStore();
   const [sorted, setSorted] = useState([]);
 
   useEffect(() => {
     fetchGraphs();
-  }, [fetchGraphs]);
+  }, [fetchGraphs, key]);
 
   useEffect(() => {
     const copy = [...graphs].sort(

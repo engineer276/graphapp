@@ -59,3 +59,19 @@ In repositories indexed by CodeGraph (a `.codegraph/` directory exists at the re
 
 If there is no `.codegraph/` directory, skip CodeGraph entirely — indexing is the user's decision.
 <!-- CODEGRAPH_END -->
+
+## Quy tắc dùng Serena MCP + hiển thị diff
+
+- Dùng Serena (`get_symbols_overview`, `find_symbol`, `find_referencing_symbols`,
+  `find_implementations`) để định vị chính xác đoạn code cần sửa — KHÔNG đọc
+  nguyên file bằng mắt để tìm.
+- Sau khi định vị xong, dùng tool `edit` mặc định của OpenCode để ghi thay đổi,
+  nhằm giữ giao diện diff trực quan cho người dùng theo dõi.
+- Chỉ dùng `replace_symbol_body`/`insert_after_symbol`/`insert_before_symbol`
+  của Serena trực tiếp khi thay đổi mang tính cấu trúc phức tạp (đổi tên symbol
+  xuyên nhiều file, di chuyển method, chèn method mới vào đúng vị trí trong
+  class...) mà `edit` khó xử lý chính xác bằng string match.
+- LUÔN gọi `initial_instructions` của Serena đầu phiên trước khi bắt đầu task
+  code đầu tiên.
+- Cuối phiên làm việc lớn, hoặc khi phát hiện quy ước/kiến trúc mới của
+  project, dùng `write_memory` để lưu lại cho các phiên sau.

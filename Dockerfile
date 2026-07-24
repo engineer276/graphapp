@@ -22,13 +22,17 @@ RUN apk add --no-cache docker-cli
 
 # Create non-root user
 RUN addgroup -g 1001 appuser && \
-    adduser -D -u 1001 -G appuser appuser
+    adduser -D -u 1001 -G appuser appuser && \
+    addgroup appuser root
 
 # Copy jar from build stage
 COPY --from=build /app/target/*.jar app.jar
 
 # Change ownership
 RUN chown -R appuser:appuser /app
+
+# Ensure sandbox temp directory exists and is writable
+RUN mkdir -p /tmp/sandbox && chmod 777 /tmp/sandbox
 
 # Switch to non-root user
 USER appuser

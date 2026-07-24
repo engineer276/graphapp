@@ -1,10 +1,11 @@
 import React, { useEffect, useState } from 'react';
-import { useParams, useNavigate } from 'react-router-dom';
-import Editor from 'react-simple-code-editor';
-import Prism from 'prismjs';
+import { useParams, useNavigate, useLocation } from 'react-router-dom';
+import MonacoEditor from '@monaco-editor/react';
 import { toast } from 'react-hot-toast';
 import { CheckCircle, XCircle, MessageSquare, ArrowLeft } from 'lucide-react';
 import { adminAPI } from '../../services/api';
+import JsonEditor from '../../components/JsonEditor';
+import TestCaseVisualizer from '../../components/TestCaseVisualizer';
 
 const TABS = ['Overview', 'Input Parameters', 'Processing Logic', 'Visualization', 'Test Results'];
 
@@ -13,6 +14,7 @@ const fmtDate = (iso) => (iso ? iso.slice(0, 10) : '—');
 const AlgorithmReviewDetail = () => {
   const { id } = useParams();
   const navigate = useNavigate();
+  const { key } = useLocation();
   const [algo, setAlgo] = useState(null);
   const [loading, setLoading] = useState(true);
   const [tab, setTab] = useState('Overview');
@@ -26,7 +28,7 @@ const AlgorithmReviewDetail = () => {
       .then((res) => setAlgo(res.data))
       .catch(() => setAlgo(null))
       .finally(() => setLoading(false));
-  }, [id]);
+  }, [id, key]);
 
   const review = async (action, okMsg, errMsg) => {
     if (!algo) return;
@@ -122,26 +124,65 @@ const AlgorithmReviewDetail = () => {
 
       {tab === 'Processing Logic' && (
         <div className="border rounded-lg overflow-hidden">
-          <Editor
+          <MonacoEditor
+            height="320px"
+            language={algo.language ? algo.language.toLowerCase() : 'java'}
             value={algo.processingLogic || ''}
-            onValueChange={() => {}}
-            readOnly
-            highlight={(code) => Prism.highlight(code, Prism.languages.javascript, 'javascript')}
-            padding={12}
-            textareaClassName="font-mono text-sm"
-            style={{ fontFamily: '"JetBrains Mono", monospace', fontSize: 14, backgroundColor: '#f8fafc', minHeight: 200 }}
+            theme="vs-dark"
+            options={{
+              readOnly: true,
+              minimap: { enabled: false },
+              fontSize: 14,
+              fontFamily: 'JetBrains Mono, monospace',
+              scrollBeyondLastLine: false,
+              wordWrap: 'on',
+            }}
           />
         </div>
       )}
 
       {tab === 'Visualization' && (
-        <p className="text-sm text-gray-500">Live Preview chưa khả dụng ở trang chi tiết.</p>
+        <div>
+          {(algo.testCases || []).length > 0 ? (
+            <div className="space-y-4">
+              <p className="text-sm text-gray-500">Graph previews from test case inputs:</p>
+              {algo.testCases.map((tc, i) => (
+                <div key={i} className="border rounded-lg p-3">
+                  <p className="text-xs font-medium text-gray-500 mb-2">Test Case #{i + 1}</p>
+                  <TestCaseVisualizer input={tc.input} />
+                </div>
+              ))}
+            </div>
+          ) : (
+            <div className="border rounded-lg p-6" style={{ height: 250 }}>
+              <TestCaseVisualizer input={algo.processingLogic} />
+            </div>
+          )}
+        </div>
       )}
 
       {tab === 'Test Results' && (
-        <pre className="bg-gray-50 rounded-lg p-4 text-sm font-mono whitespace-pre-wrap">
-          Không có kết quả kiểm thử (backend chỉ lưu định nghĩa thuật toán).
-        </pre>
+        <div className="space-y-4">
+          {(algo.testCases || []).length > 0 ? (
+            algo.testCases.map((tc, i) => (
+              <div key={i} className="border rounded-lg p-3 space-y-2">
+                <p className="text-xs font-medium text-gray-500">Test Case #{i + 1}</p>
+                <div>
+                  <label className="text-xs text-gray-400">Input</label>
+                  <JsonEditor value={tc.input} readOnly />
+                </div>
+                <div>
+                  <label className="text-xs text-gray-400">Expected Output</label>
+                  <JsonEditor value={tc.expectedOutput} readOnly />
+                </div>
+              </div>
+            ))
+          ) : (
+            <pre className="bg-gray-50 rounded-lg p-4 text-sm font-mono whitespace-pre-wrap">
+              Không có kết quả kiểm thử (backend chỉ lưu định nghĩa thuật toán).
+            </pre>
+          )}
+        </div>
       )}
 
       <div className="mt-6 space-y-3">

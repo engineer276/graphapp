@@ -74,7 +74,7 @@ export const contributionAPI = {
   getDetail: (id) => api.get(`/contributor/algorithms/${id}`),
   update: (id, data) => api.put(`/contributor/algorithms/${id}`, data),
   delete: (id) => api.delete(`/contributor/algorithms/${id}`),
-  runTests: (id, testCases) => api.post(`/contributor/algorithms/${id}/run-tests`, { testCases }),
+  runTests: (id, body) => api.post(`/contributor/algorithms/${id}/run-tests`, body),
 };
 
 export const adminAPI = {
@@ -83,6 +83,10 @@ export const adminAPI = {
   listApprovals: (params) => api.get('/admin/approvals', { params }),
   getApproval: (id) => api.get(`/admin/approvals/${id}`),
   reviewApproval: (id, data) => api.post(`/admin/approvals/${id}/review`, data),
+};
+
+export const profileAPI = {
+  requestUpgrade: (reason) => api.post('/user/request-upgrade', { reason }),
 };
 
 export const exportAPI = {

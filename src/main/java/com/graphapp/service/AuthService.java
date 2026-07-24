@@ -43,7 +43,7 @@ public class AuthService {
                 .build();
     }
 
-    public UserDTO register(RegisterRequest request) {
+    public AuthResponse register(RegisterRequest request) {
         if (userRepository.findByEmail(request.getEmail()).isPresent()) {
             throw new IllegalArgumentException("Email already registered");
         }
@@ -64,7 +64,10 @@ public class AuthService {
                 .build();
         User saved = userRepository.save(user);
         activityLogService.log(ActivityAction.USER_REGISTER, saved.getId(), "USER", saved.getId(), null);
-        return toDto(saved);
+        return AuthResponse.builder()
+                .token(jwtService.generateToken(saved))
+                .user(toDto(saved))
+                .build();
     }
 
     public UserDTO getMe(String email) {
