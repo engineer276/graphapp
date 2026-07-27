@@ -1,90 +1,73 @@
 import React, { useState } from 'react';
 import { useGraphStore } from '../store/graphStore';
-import { Play, TrendingUp, Network, Users, BarChart3, Palette, Boxes } from 'lucide-react';
+import useAlgorithmCompatibility from '../hooks/useAlgorithmCompatibility';
+import AlgorithmCategorySection from './RunAlgorithmPanel/AlgorithmCategorySection';
+import { Play, TrendingUp, Network, Users, BarChart3, Palette, Boxes, AlertCircle, Loader, RefreshCw, WifiOff } from 'lucide-react';
+
+const CATEGORY_ICONS = {
+  SHORTEST_PATH: TrendingUp,
+  MST: Network,
+  TRAVERSAL: Users,
+  CENTRALITY: BarChart3,
+  CLIQUE: Users,
+  GRAPH_COLORING: Palette,
+  COMMUNITY_DETECTION: Boxes,
+  CLUSTERING: Boxes,
+  OTHER: BarChart3,
+};
+
+const CATEGORY_LABELS = {
+  SHORTEST_PATH: 'Shortest Path',
+  MST: 'Minimum Spanning Tree',
+  TRAVERSAL: 'Traversal',
+  CENTRALITY: 'Centrality',
+  CLIQUE: 'Clique',
+  GRAPH_COLORING: 'Graph Coloring',
+  COMMUNITY_DETECTION: 'Community Detection',
+  CLUSTERING: 'Clustering',
+  OTHER: 'Other',
+};
 
 const AlgorithmPanel = ({ graphId, vertices }) => {
-  const { runAlgorithm, loading } = useGraphStore();
-  const [selectedAlgorithm, setSelectedAlgorithm] = useState('dijkstra');
+  const { runAlgorithm, loading: storeLoading } = useGraphStore();
+  const { algorithms, loading: compatLoading, error, isOffline, retry } = useAlgorithmCompatibility(graphId);
+  const [selectedSlug, setSelectedSlug] = useState('');
   const [sourceVertex, setSourceVertex] = useState('');
   const [targetVertex, setTargetVertex] = useState('');
 
-  const algorithms = [
-    {
-      category: 'Shortest Path',
-      icon: TrendingUp,
-      algorithms: [
-        { id: 'dijkstra', name: 'Dijkstra', needsSource: true, needsTarget: true },
-        { id: 'bellman-ford', name: 'Bellman-Ford', needsSource: true, needsTarget: true },
-        { id: 'astar', name: 'A*', needsSource: true, needsTarget: true },
-        { id: 'compare-shortest-path', name: 'Compare All', needsSource: true, needsTarget: true },
-      ]
-    },
-    {
-      category: 'Minimum Spanning Tree',
-      icon: Network,
-      algorithms: [
-        { id: 'kruskal', name: 'Kruskal', needsSource: false, needsTarget: false },
-        { id: 'prim', name: 'Prim', needsSource: false, needsTarget: false },
-        { id: 'compare-mst', name: 'Compare MST', needsSource: false, needsTarget: false },
-      ]
-    },
-    {
-      category: 'Graph Analysis',
-      icon: Users,
-      algorithms: [
-        { id: 'max-clique', name: 'Max Clique', needsSource: false, needsTarget: false },
-        { id: 'pagerank', name: 'PageRank', needsSource: false, needsTarget: false },
-      ]
-    },
-    {
-      category: 'Graph Coloring',
-      icon: Palette,
-      algorithms: [
-        { id: 'graph-coloring', name: 'Bounded-Degree Coloring', needsSource: false, needsTarget: false },
-      ]
-    },
-    {
-      category: 'Community Detection',
-      icon: Boxes,
-      algorithms: [
-        { id: 'louvain-community', name: 'Louvain Community Detection', needsSource: false, needsTarget: false },
-      ]
-    },
-  ];
+  const grouped = algorithms.reduce((acc, algo) => {
+    const cat = algo.category;
+    if (!acc[cat]) acc[cat] = [];
+    acc[cat].push(algo);
+    return acc;
+  }, {});
 
   const getCurrentAlgorithm = () => {
-    for (const category of algorithms) {
-      const algo = category.algorithms.find(a => a.id === selectedAlgorithm);
-      if (algo) return algo;
-    }
-    return null;
-  };
-
-  const handleRun = async () => {
-    const algo = getCurrentAlgorithm();
-    if (!algo) return;
-
-    const params = { graphId };
-    
-    if (algo.needsSource && sourceVertex) {
-      params.sourceVertex = sourceVertex;
-    }
-    if (algo.needsTarget && targetVertex) {
-      params.targetVertex = targetVertex;
-    }
-    
-    // Add PageRank parameters
-    if (algo.id === 'pagerank') {
-      params.parameters = {
-        dampingFactor: 0.85,
-        maxIterations: 100
-      };
-    }
-
-    await runAlgorithm(selectedAlgorithm, params);
+    return algorithms.find(a => a.slug === selectedSlug) || null;
   };
 
   const currentAlgo = getCurrentAlgorithm();
+
+  const handleRun = async () => {
+    if (!currentAlgo) return;
+
+    const params = { graphId };
+
+    if (currentAlgo.needsSourceVertex && sourceVertex) {
+      params.sourceVertex = sourceVertex;
+    }
+    if (currentAlgo.needsTargetVertex && targetVertex) {
+      params.targetVertex = targetVertex;
+    }
+
+    if (currentAlgo.slug === 'pagerank') {
+      params.parameters = { dampingFactor: 0.85, maxIterations: 100 };
+    }
+
+    await runAlgorithm(currentAlgo.slug, params);
+  };
+
+  const loading = storeLoading || compatLoading;
 
   return (
     <div className="card">
@@ -94,33 +77,60 @@ const AlgorithmPanel = ({ graphId, vertices }) => {
       </h3>
 
       <div className="space-y-4">
-        {algorithms.map((category) => (
-          <div key={category.category}>
-            <div className="flex items-center gap-2 mb-2">
-              <category.icon className="w-4 h-4 text-primary-600" />
-              <h4 className="font-semibold text-sm text-gray-700">
-                {category.category}
-              </h4>
+        {isOffline && (
+          <div className="p-4 bg-amber-50 text-amber-700 rounded-lg text-sm flex flex-col gap-2">
+            <div className="flex items-center gap-2">
+              <WifiOff className="w-4 h-4 flex-shrink-0" />
+              <span>Backend is offline</span>
             </div>
-            <div className="grid grid-cols-2 gap-2 ml-6">
-              {category.algorithms.map((algo) => (
-                <button
-                  key={algo.id}
-                  onClick={() => setSelectedAlgorithm(algo.id)}
-                  className={`px-3 py-2 rounded-lg text-sm font-medium transition-colors ${
-                    selectedAlgorithm === algo.id
-                      ? 'bg-primary-600 text-white'
-                      : 'bg-gray-100 text-gray-700 hover:bg-gray-200'
-                  }`}
-                >
-                  {algo.name}
-                </button>
-              ))}
-            </div>
+            <p className="text-xs text-amber-600">Start the server to load algorithms.</p>
+            <button
+              onClick={retry}
+              className="flex items-center gap-1 text-xs text-amber-700 underline hover:text-amber-800"
+            >
+              <RefreshCw className="w-3 h-3" />
+              Retry
+            </button>
           </div>
-        ))}
+        )}
 
-        {currentAlgo?.needsSource && (
+        {error && !isOffline && (
+          <div className="p-3 bg-red-50 text-red-700 rounded-lg text-sm flex items-center gap-2">
+            <AlertCircle className="w-4 h-4 flex-shrink-0" />
+            <span>{error}</span>
+            <button onClick={retry} className="ml-auto text-xs underline">Retry</button>
+          </div>
+        )}
+
+        {compatLoading && algorithms.length === 0 && (
+          <div className="flex items-center justify-center gap-2 py-4 text-gray-500">
+            <Loader className="w-4 h-4 animate-spin" />
+            Loading algorithms...
+          </div>
+        )}
+
+        {!error && !isOffline && !compatLoading && algorithms.length === 0 && (
+          <div className="text-center py-8 text-gray-400 text-sm">
+            No algorithms available for this graph
+          </div>
+        )}
+
+        {!error && !isOffline && !compatLoading && Object.entries(grouped).map(([category, algos]) => {
+          const IconComponent = CATEGORY_ICONS[category] || BarChart3;
+          const label = CATEGORY_LABELS[category] || category;
+          return (
+            <AlgorithmCategorySection
+              key={category}
+              category={label}
+              icon={IconComponent}
+              algorithms={algos}
+              selectedSlug={selectedSlug}
+              onSelect={(slug) => setSelectedSlug(slug)}
+            />
+          );
+        })}
+
+        {currentAlgo?.needsSourceVertex && (
           <div>
             <label className="block text-sm font-medium mb-1">Source Vertex</label>
             <select
@@ -138,7 +148,7 @@ const AlgorithmPanel = ({ graphId, vertices }) => {
           </div>
         )}
 
-        {currentAlgo?.needsTarget && (
+        {currentAlgo?.needsTargetVertex && (
           <div>
             <label className="block text-sm font-medium mb-1">Target Vertex</label>
             <select
@@ -158,7 +168,7 @@ const AlgorithmPanel = ({ graphId, vertices }) => {
 
         <button
           onClick={handleRun}
-          disabled={loading || (currentAlgo?.needsSource && !sourceVertex) || (currentAlgo?.needsTarget && !targetVertex)}
+          disabled={loading || (currentAlgo?.needsSourceVertex && !sourceVertex) || (currentAlgo?.needsTargetVertex && !targetVertex)}
           className="btn-primary w-full flex items-center justify-center gap-2"
         >
           <Play className="w-4 h-4" />

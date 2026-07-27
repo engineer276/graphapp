@@ -1,5 +1,6 @@
 import { create } from 'zustand';
 import { graphAPI, algorithmAPI } from '../services/api';
+import { toAlgorithmInput } from '../types/graphSchema';
 import toast from 'react-hot-toast';
 
 export const useGraphStore = create((set, get) => ({
@@ -49,7 +50,8 @@ export const useGraphStore = create((set, get) => ({
       return response.data;
     } catch (error) {
       console.error('Error generating graph:', error);
-      toast.error('Failed to generate graph');
+      const msg = error?.response?.data?.message || 'Failed to generate graph';
+      toast.error(msg);
       set({ loading: false });
       return null;
     }
@@ -68,7 +70,8 @@ export const useGraphStore = create((set, get) => ({
       return response.data;
     } catch (error) {
       console.error('Error creating graph:', error);
-      toast.error('Failed to create graph');
+      const msg = error?.response?.data?.message || 'Failed to create graph';
+      toast.error(msg);
       set({ loading: false });
       return null;
     }
@@ -89,47 +92,57 @@ export const useGraphStore = create((set, get) => ({
   },
   
   runAlgorithm: async (algorithmType, params) => {
+    const { currentGraph } = get();
+    if (!currentGraph) {
+      toast.error('No graph loaded');
+      return null;
+    }
+
+    const algInput = toAlgorithmInput(currentGraph);
+    const requestParams = { ...params, algorithmInput: algInput };
+
     set({ loading: true });
     try {
       let response;
       
       switch (algorithmType) {
         case 'dijkstra':
-          response = await algorithmAPI.dijkstra(params);
+          response = await algorithmAPI.dijkstra(requestParams);
           break;
         case 'bellman-ford':
-          response = await algorithmAPI.bellmanFord(params);
+          response = await algorithmAPI.bellmanFord(requestParams);
           break;
         case 'astar':
-          response = await algorithmAPI.aStar(params);
+          response = await algorithmAPI.aStar(requestParams);
           break;
         case 'compare-shortest-path':
-          response = await algorithmAPI.compareShortestPath(params);
+          response = await algorithmAPI.compareShortestPath(requestParams);
           break;
         case 'kruskal':
-          response = await algorithmAPI.kruskal(params);
+          response = await algorithmAPI.kruskal(requestParams);
           break;
         case 'prim':
-          response = await algorithmAPI.prim(params);
+          response = await algorithmAPI.prim(requestParams);
           break;
         case 'compare-mst':
-          response = await algorithmAPI.compareMST(params);
+          response = await algorithmAPI.compareMST(requestParams);
           break;
         case 'max-clique':
-          response = await algorithmAPI.maxClique(params);
+          response = await algorithmAPI.maxClique(requestParams);
           break;
         case 'pagerank':
-          response = await algorithmAPI.pageRank(params);
+          response = await algorithmAPI.pageRank(requestParams);
           break;
         case 'graph-coloring':
-          response = await algorithmAPI.graphColoring(params);
+          response = await algorithmAPI.graphColoring(requestParams);
           break;
         case 'louvain-community':
-          response = await algorithmAPI.louvainCommunity(params);
+          response = await algorithmAPI.louvainCommunity(requestParams);
           break;
         default:
           throw new Error('Unknown algorithm type');
       }
+      // All 9 builtin algorithm slugs covered
       
       set({ algorithmResult: response.data, loading: false });
       toast.success('Algorithm executed successfully!');

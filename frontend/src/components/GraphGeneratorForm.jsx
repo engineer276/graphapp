@@ -1,4 +1,5 @@
-import React, { useState } from 'react';
+import React, { useState, useMemo, useEffect } from 'react';
+import toast from 'react-hot-toast';
 import { useGraphStore } from '../store/graphStore';
 
 const GraphGeneratorForm = ({ onSuccess }) => {
@@ -16,6 +17,8 @@ const GraphGeneratorForm = ({ onSuccess }) => {
     modelType: 'RANDOM',
     layoutStyle: 'cose',
   });
+
+  const [errors, setErrors] = useState({});
 
   const MODEL_TYPES = [
     'RANDOM',
@@ -36,6 +39,36 @@ const GraphGeneratorForm = ({ onSuccess }) => {
     { value: 'dagre', label: 'Layered (dagre)' },
   ];
 
+  const computedEdges = useMemo(() => {
+    const n = formData.vertexCount;
+    const isDirected = formData.type === 'DIRECTED';
+    if (formData.modelType === 'COMPLETE') {
+      return isDirected ? n * (n - 1) : (n * (n - 1)) / 2;
+    }
+    if (formData.modelType === 'TREE') {
+      return n - 1;
+    }
+    return null;
+  }, [formData.vertexCount, formData.type, formData.modelType]);
+
+  const maxEdges = useMemo(() => {
+    const n = formData.vertexCount;
+    const isDirected = formData.type === 'DIRECTED';
+    return isDirected ? n * (n - 1) : (n * (n - 1)) / 2;
+  }, [formData.vertexCount, formData.type]);
+
+  useEffect(() => {
+    if (computedEdges !== null && formData.edgeCount !== computedEdges) {
+      setFormData(prev => ({ ...prev, edgeCount: computedEdges }));
+    }
+  }, [computedEdges, formData.edgeCount]);
+
+  useEffect(() => {
+    if (formData.connected && computedEdges === null && formData.edgeCount < formData.vertexCount - 1) {
+      setFormData(prev => ({ ...prev, edgeCount: prev.vertexCount - 1 }));
+    }
+  }, [formData.connected, computedEdges, formData.edgeCount, formData.vertexCount]);
+
   const handleChange = (e) => {
     const { name, value, type, checked } = e.target;
     setFormData(prev => ({
@@ -45,8 +78,39 @@ const GraphGeneratorForm = ({ onSuccess }) => {
     }));
   };
 
+  const validate = () => {
+    const newErrors = {};
+    if (!formData.name.trim()) {
+      newErrors.name = 'Graph name is required';
+    } else if (formData.name.length > 100) {
+      newErrors.name = 'Graph name must be 100 characters or less';
+    }
+    if (formData.vertexCount < 2) {
+      newErrors.vertexCount = 'At least 2 vertices required';
+    }
+    if (formData.edgeCount < 1) {
+      newErrors.edgeCount = 'At least 1 edge required';
+    }
+    setErrors(newErrors);
+    return Object.keys(newErrors).length === 0;
+  };
+
   const handleSubmit = async (e) => {
     e.preventDefault();
+    if (!validate()) return;
+    const n = formData.vertexCount;
+    const isDirected = formData.type === 'DIRECTED';
+    const limit = isDirected ? n * (n - 1) : (n * (n - 1)) / 2;
+
+    if (formData.edgeCount > limit) {
+      toast.error(`Maximum edges for ${n} vertices is ${limit}`);
+      return;
+    }
+    if (formData.connected && formData.edgeCount < n - 1) {
+      toast.error(`Connected graph requires at least ${n - 1} edges for ${n} vertices`);
+      return;
+    }
+
     const result = await generateGraph(formData);
     if (result && onSuccess) {
       onSuccess(result);
@@ -62,10 +126,11 @@ const GraphGeneratorForm = ({ onSuccess }) => {
           name="name"
           value={formData.name}
           onChange={handleChange}
-          className="input-field"
+          className={`input-field ${errors.name ? 'border-red-500' : ''}`}
           required
           placeholder="My Graph"
         />
+        {errors.name && <p className="text-red-500 text-xs mt-1">{errors.name}</p>}
       </div>
 
       <div>
@@ -127,17 +192,21 @@ const GraphGeneratorForm = ({ onSuccess }) => {
 
         <div>
           <label className="block text-sm font-medium mb-1">
-            Edges ({formData.edgeCount})
+            Edges {computedEdges !== null ? `(${computedEdges})` : `(${formData.edgeCount})`}
           </label>
-          <input
-            type="range"
-            name="edgeCount"
-            min="1"
-            max="100"
-            value={formData.edgeCount}
-            onChange={handleChange}
-            className="w-full"
-          />
+          {computedEdges !== null ? (
+            <p className="text-sm text-gray-500 py-2">Edges ({computedEdges}) — determined by model</p>
+          ) : (
+            <input
+              type="range"
+              name="edgeCount"
+              min={formData.connected ? formData.vertexCount - 1 : 1}
+              max={maxEdges}
+              value={formData.edgeCount}
+              onChange={handleChange}
+              className="w-full"
+            />
+          )}
         </div>
       </div>
 
@@ -154,6 +223,12 @@ const GraphGeneratorForm = ({ onSuccess }) => {
           Weighted Graph
         </label>
       </div>
+
+      {!formData.weighted && (
+        <p className="text-sm text-gray-500">
+          All edges will have weight=1 (for algorithm compatibility)
+        </p>
+      )}
 
       {formData.weighted && (
         <div className="grid grid-cols-2 gap-4">

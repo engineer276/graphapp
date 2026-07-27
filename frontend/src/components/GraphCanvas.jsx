@@ -1,5 +1,7 @@
 import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import CytoscapeComponent from 'react-cytoscapejs';
+import cytoscape from 'cytoscape';
+import cytoscapeDagre from 'cytoscape-dagre';
 import * as d3 from 'd3';
 import { ZoomIn, ZoomOut, Maximize, Hand } from 'lucide-react';
 
@@ -31,7 +33,7 @@ const buildLayout = (name) => {
     case 'grid':
       return { ...base, name: 'grid', avoidOverlap: true };
     case 'dagre':
-      return { ...base, name: 'dagre', rankDir: 'TB', spacingFactor: 1.2 };
+      return { ...base, name: 'dagre', rankDir: 'TB', spacingFactor: 1.2, nodeSep: 50, edgeSep: 20, rankSep: 80 };
     case 'cose':
     default:
       return { ...base, name: 'cose', nodeRepulsion: 8000, idealEdgeLength: 120 };
@@ -56,6 +58,23 @@ const GraphCanvas = ({
   const drawRef = useRef(null);
   const [cyReady, setCyReady] = useState(false);
   const [dragMode, setDragMode] = useState(true);
+  const dagreRegistered = useRef(false);
+  const indexToIdMapRef = useRef(new Map());
+  useEffect(() => {
+    if (!dagreRegistered.current) {
+      cytoscape.use(cytoscapeDagre);
+      dagreRegistered.current = true;
+    }
+  }, []);
+
+  // Build index → vertex ID map whenever graph changes
+  useEffect(() => {
+    if (graph) {
+      const map = new Map();
+      graph.vertices.forEach((v, i) => map.set(i, String(v.label ?? v.id)));
+      indexToIdMapRef.current = map;
+    }
+  }, [graph]);
 
   const colors = accentColor
     ? { primary: accentColor, light: accentColor, dark: accentColor }
@@ -63,14 +82,16 @@ const GraphCanvas = ({
 
   const elements = useMemo(() => {
     if (!graph) return [];
-    const nodes = graph.vertices.map(v => {
+    const vertexIndexMap = new Map();
+    const nodes = graph.vertices.map((v, i) => {
       const id = String(v.label ?? v.id);
-      return { data: { id, label: id } };
+      vertexIndexMap.set(id, i);
+      return { data: { id, label: id, index: i } };
     });
     const edges = graph.edges.map(e => {
       const s = String(e.source ?? e.from);
       const t = String(e.target ?? e.to);
-      return { data: { id: edgeKey(s, t), source: s, target: t, weight: e.weight ?? 1 } };
+      return { data: { id: edgeKey(s, t), source: s, target: t, weight: e.weight ?? 1, sourceIndex: vertexIndexMap.get(s), targetIndex: vertexIndexMap.get(t) } };
     });
     return [...nodes, ...edges];
   }, [graph]);
@@ -79,29 +100,43 @@ const GraphCanvas = ({
     {
       selector: 'node',
       style: {
-        'background-color': '#60a5fa',
+        'background-color': '#6366f1',
+        'background-gradient-direction': 'to-bottom-right',
+        'background-gradient-stop-colors': '#818cf8, #4f46e5',
         'label': 'data(label)',
         'color': '#fff',
         'font-weight': 'bold',
-        'font-size': '11px',
+        'font-size': '12px',
         'text-valign': 'center',
         'text-halign': 'center',
         'width': 36,
         'height': 36,
         'border-width': 2,
-        'border-color': '#fff'
+        'border-color': '#4338ca',
+        'text-outline-width': 2,
+        'text-outline-color': '#4f46e5',
+        'overlay-padding': '6px',
+        'transition-property': 'background-color, border-color, width, height',
+        'transition-duration': '0.3s'
       }
     },
     {
       selector: 'edge',
       style: {
         'width': 2,
-        'line-color': '#999',
-        'opacity': 0.6,
+        'line-color': '#94a3b8',
+        'opacity': 0.7,
         'curve-style': 'bezier',
         'label': 'data(weight)',
-        'font-size': '10px',
-        'color': '#666'
+        'font-size': '11px',
+        'font-weight': '500',
+        'color': '#475569',
+        'text-background-color': '#f8fafc',
+        'text-background-opacity': 0.8,
+        'text-background-padding': '2px',
+        'text-rotation': 'autorotate',
+        'transition-property': 'line-color, width, opacity',
+        'transition-duration': '0.3s'
       }
     }
   ];
@@ -135,6 +170,21 @@ const GraphCanvas = ({
       if (step.data && Array.isArray(step.data.nodeIds)) {
         step.data.nodeIds.forEach(n => hlNodes.add(String(n)));
       }
+      // Index-based highlighting (Task 21)
+      const idxMap = indexToIdMapRef.current;
+      if (step.data && Array.isArray(step.data.nodeIndices)) {
+        step.data.nodeIndices.forEach(idx => {
+          const id = idxMap.get(idx);
+          if (id) hlNodes.add(id);
+        });
+      }
+      if (step.data && Array.isArray(step.data.edgeIndices)) {
+        step.data.edgeIndices.forEach(([srcIdx, tgtIdx]) => {
+          const srcId = idxMap.get(srcIdx);
+          const tgtId = idxMap.get(tgtIdx);
+          if (srcId && tgtId) hlEdgeKeys.add(edgeKey(srcId, tgtId));
+        });
+      }
     }
 
     cy.nodes().forEach(n => {
@@ -146,8 +196,8 @@ const GraphCanvas = ({
         });
       } else {
         n.style({
-          'background-color': '#60a5fa',
-          'border-color': '#fff',
+          'background-color': '#6366f1',
+          'border-color': '#4338ca',
           'border-width': 2
         });
       }
@@ -157,7 +207,7 @@ const GraphCanvas = ({
       if (hlEdgeKeys.has(e.id())) {
         e.style({ 'line-color': colors.primary, 'width': 5, 'opacity': 1 });
       } else {
-        e.style({ 'line-color': '#999', 'width': 2, 'opacity': 0.6 });
+        e.style({ 'line-color': '#94a3b8', 'width': 2, 'opacity': 0.7 });
       }
     });
   }, [highlightPath, highlightEdges, mstEdges, steps, currentStep, colors]);
@@ -195,8 +245,58 @@ const GraphCanvas = ({
         .attr('x2', p2.x).attr('y2', p2.y)
         .attr('class', 'traversal-glow')
         .attr('stroke', colors.primary)
-        .attr('stroke-width', 5);
+        .attr('stroke-width', 5)
+        .attr('stroke-opacity', 0)
+        .transition().duration(400)
+        .attr('stroke-opacity', 0.8);
     });
+
+    // D3 step-by-step: node indices → glow circles (Task 22)
+    const idxMap = indexToIdMapRef.current;
+    if (currentStep >= 0 && currentStep < steps.length) {
+      const step = steps[currentStep];
+      if (step.data && Array.isArray(step.data.nodeIndices)) {
+        step.data.nodeIndices.forEach(idx => {
+          const nodeId = idxMap.get(idx);
+          if (nodeId) {
+            const n = cy.getElementById(nodeId);
+            if (n && n.length) {
+              const pos = n.renderedPosition();
+              svg.append('circle')
+                .attr('cx', pos.x).attr('cy', pos.y)
+                .attr('r', 20)
+                .attr('fill', colors.primary)
+                .attr('fill-opacity', 0.3)
+                .transition().duration(400)
+                .attr('r', 25).attr('fill-opacity', 0.1);
+            }
+          }
+        });
+      }
+      if (step.data && Array.isArray(step.data.edgeIndices)) {
+        step.data.edgeIndices.forEach(([srcIdx, tgtIdx]) => {
+          const srcId = idxMap.get(srcIdx);
+          const tgtId = idxMap.get(tgtIdx);
+          if (srcId && tgtId) {
+            const srcNode = cy.getElementById(srcId);
+            const tgtNode = cy.getElementById(tgtId);
+            if (srcNode && srcNode.length && tgtNode && tgtNode.length) {
+              const p1 = srcNode.renderedPosition();
+              const p2 = tgtNode.renderedPosition();
+              svg.append('line')
+                .attr('x1', p1.x).attr('y1', p1.y)
+                .attr('x2', p2.x).attr('y2', p2.y)
+                .attr('class', 'traversal-glow')
+                .attr('stroke', colors.primary)
+                .attr('stroke-width', 5)
+                .attr('stroke-opacity', 0)
+                .transition().duration(400)
+                .attr('stroke-opacity', 0.8);
+            }
+          }
+        });
+      }
+    }
 
     const pts = highlightPath
       .map(id => cy.getElementById(id))
@@ -227,6 +327,10 @@ const GraphCanvas = ({
     const cy = cyRef.current;
     if (!cyReady || !cy) return;
 
+    // Auto-fit after initial layout
+    cy.one('layoutstop', () => {
+      cy.fit(cy.elements(), 50);
+    });
     const handler = () => drawRef.current && drawRef.current();
     cy.on('render pan zoom', handler);
     cy.on('layoutstop', handler);
@@ -244,7 +348,7 @@ const GraphCanvas = ({
   ======================= */
   const zoomIn = () => cyRef.current && cyRef.current.zoom(cyRef.current.zoom() * 1.3);
   const zoomOut = () => cyRef.current && cyRef.current.zoom(cyRef.current.zoom() * 0.77);
-  const resetView = () => cyRef.current && cyRef.current.fit(cyRef.current.elements(), 40);
+  const resetView = () => cyRef.current && cyRef.current.fit(cyRef.current.elements(), 50);
   const toggleDrag = () => {
     const cy = cyRef.current;
     if (!cy) return;
@@ -257,7 +361,7 @@ const GraphCanvas = ({
 
   return (
     <div ref={containerRef} className="canvas-card">
-      <div className="relative w-full h-[600px]">
+      <div className="relative w-full min-h-[500px] h-full">
         <CytoscapeComponent
           key={graph.id}
           elements={elements}

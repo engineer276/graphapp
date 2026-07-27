@@ -1,7 +1,7 @@
 import React, { useEffect, useMemo, useRef, useState } from 'react';
 import { useParams } from 'react-router-dom';
 import { useGraphStore } from '../../store/graphStore';
-import GraphCanvas from '../../components/GraphCanvas';
+import GraphCanvas, { LAYOUTS } from '../../components/GraphCanvas';
 import AlgorithmPanel from '../../components/AlgorithmPanel';
 import ResultsViewer from '../../components/ResultsViewer';
 import PlaybackControlPanel from '../../components/PlaybackControlPanel';
@@ -33,6 +33,7 @@ const GraphViewer = () => {
   const [currentStep, setCurrentStep] = useState(0);
   const [isPlaying, setIsPlaying] = useState(false);
   const [speed, setSpeed] = useState(1);
+  const [selectedLayout, setSelectedLayout] = useState(currentGraph?.layoutStyle || 'cose');
   const cyRef = useRef(null);
 
   useEffect(() => {
@@ -41,22 +42,63 @@ const GraphViewer = () => {
   }, [id]);
 
   /* =======================
+      Store algorithmInput for canvas future use
+  ======================= */
+  const algorithmInputRef = useRef(null);
+
+  /* =======================
       Derive playback data
   ======================= */
-  const { totalSteps, traversalOrder, kind, path, mst, steps, stepDescription } = useMemo(() => {
+  const { totalSteps, traversalOrder, kind, path, mst, steps } = useMemo(() => {
     if (!algorithmResult) {
+      algorithmInputRef.current = null;
       return { totalSteps: 0, traversalOrder: [], kind: 'none', path: [], mst: [], steps: [], stepDescription: '' };
     }
 
+    // Store algorithmInput metadata if present (for canvas future use)
+    algorithmInputRef.current = algorithmResult.algorithmInput || null;
+
     // Prefer structured steps[] if the backend provided them.
     if (Array.isArray(algorithmResult.steps) && algorithmResult.steps.length) {
+      // Normalize index-based steps to ID-based steps for GraphCanvas
+      const normalizedSteps = algorithmResult.steps.map(step => {
+        if (!step.data) return step;
+
+        const data = { ...step.data };
+
+        // Convert nodeIndices → nodeIds (resolve 0-based index → vertex label string)
+        if (Array.isArray(data.nodeIndices) && currentGraph?.vertices) {
+          data.nodeIds = data.nodeIndices
+            .map(idx => {
+              const v = currentGraph.vertices[idx];
+              return v ? String(v.label ?? v.id) : null;
+            })
+            .filter(Boolean);
+        }
+
+        // Convert edgeIndices → edgeKeys (resolve [srcIdx, tgtIdx] → sorted "src--tgt" key)
+        if (Array.isArray(data.edgeIndices) && currentGraph?.vertices) {
+          data.edgeKeys = data.edgeIndices
+            .map(pair => {
+              const [srcIdx, tgtIdx] = pair;
+              const src = currentGraph.vertices[srcIdx];
+              const tgt = currentGraph.vertices[tgtIdx];
+              if (!src || !tgt) return null;
+              return edgeKey(String(src.label ?? src.id), String(tgt.label ?? tgt.id));
+            })
+            .filter(Boolean);
+        }
+
+        return { ...step, data };
+      });
+
       return {
-        totalSteps: algorithmResult.steps.length,
-        traversalOrder: algorithmResult.steps.map(s => s.nodeId || s.description || '').filter(Boolean),
+        totalSteps: normalizedSteps.length,
+        traversalOrder: normalizedSteps.map(s => s.nodeId || s.description || '').filter(Boolean),
         kind: 'steps',
         path: [],
         mst: [],
-        steps: algorithmResult.steps,
+        steps: normalizedSteps,
         stepDescription: ''
       };
     }
@@ -96,7 +138,7 @@ const GraphViewer = () => {
     }
 
     return { totalSteps: 0, traversalOrder: [], kind: 'none', path: [], mst: [], steps: [], stepDescription: '' };
-  }, [algorithmResult]);
+  }, [algorithmResult, currentGraph]);
 
   /* =======================
       Current step description (for structured steps)
@@ -178,6 +220,15 @@ const GraphViewer = () => {
               {algorithmResult.algorithmName}
             </span>
           )}
+          <select
+            value={selectedLayout}
+            onChange={(e) => setSelectedLayout(e.target.value)}
+            className="input-field text-sm py-1 px-2 w-32"
+          >
+            {LAYOUTS.map((l) => (
+              <option key={l} value={l}>{l.charAt(0).toUpperCase() + l.slice(1)}</option>
+            ))}
+          </select>
           <ExportToolbar graphId={currentGraph.id} cy={cyRef.current} />
         </div>
       </div>
@@ -194,7 +245,7 @@ const GraphViewer = () => {
               steps={steps}
               currentStep={currentStep}
               algorithmName={algorithmResult?.algorithmName}
-              layout={currentGraph.layoutStyle || 'cose'}
+              layout={selectedLayout}
               onCyReady={(cy) => { cyRef.current = cy; }}
             />
 
@@ -222,7 +273,13 @@ const GraphViewer = () => {
             )}
           </div>
 
-          <ResultsViewer result={algorithmResult} />
+          {algorithmResult ? (
+            <ResultsViewer result={algorithmResult} />
+          ) : (
+            <div className="card text-center py-8 text-gray-400">
+              <p>No algorithm result yet</p>
+            </div>
+          )}
         </div>
 
         <div className="lg:col-span-1">
