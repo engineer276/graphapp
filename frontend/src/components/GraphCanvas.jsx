@@ -22,7 +22,7 @@ const edgeKey = (a, b) => [String(a), String(b)].sort().join('--');
 const LAYOUTS = ['cose', 'breadthfirst', 'circle', 'concentric', 'grid', 'dagre'];
 
 const buildLayout = (name) => {
-  const base = { animate: true, animationDuration: 600, padding: 40 };
+  const base = { padding: 40 };
   switch (name) {
     case 'breadthfirst':
       return { ...base, name: 'breadthfirst', directed: true, spacingFactor: 1.2 };
@@ -102,7 +102,7 @@ const GraphCanvas = ({
       style: {
         'background-color': '#6366f1',
         'background-gradient-direction': 'to-bottom-right',
-        'background-gradient-stop-colors': '#818cf8, #4f46e5',
+        'background-gradient-stop-colors': '#818cf8 #4f46e5',
         'label': 'data(label)',
         'color': '#fff',
         'font-weight': 'bold',
@@ -327,18 +327,16 @@ const GraphCanvas = ({
     const cy = cyRef.current;
     if (!cyReady || !cy) return;
 
-    // Auto-fit after initial layout
-    cy.one('layoutstop', () => {
-      cy.fit(cy.elements(), 50);
-    });
     const handler = () => drawRef.current && drawRef.current();
-    cy.on('render pan zoom', handler);
+    cy.on('render', handler);
     cy.on('layoutstop', handler);
+
+    // Apply initial highlights and render
     applyHighlights();
     handler();
 
     return () => {
-      cy.off('render pan zoom', handler);
+      cy.off('render', handler);
       cy.off('layoutstop', handler);
     };
   }, [cyReady, applyHighlights]);
@@ -361,13 +359,29 @@ const GraphCanvas = ({
 
   return (
     <div ref={containerRef} className="canvas-card">
-      <div className="relative w-full min-h-[500px] h-full">
+      <div className="relative w-full" style={{ minHeight: 500, height: 500 }}>
         <CytoscapeComponent
-          key={graph.id}
           elements={elements}
           stylesheet={stylesheet}
           layout={cyLayout}
           cy={(cy) => {
+            // Patch: prevent null renderer crash in endBatch during RAF callbacks
+            const origEndBatch = cy.endBatch.bind(cy);
+            cy.endBatch = function() {
+              // If renderer is null (race with RAF), just skip the notification
+              if (this._private && !this._private.renderer) {
+                this._private.batchCount = 0;
+                this._private.batchNotifications = {};
+                return this;
+              }
+              return origEndBatch();
+            };
+            // Patch: prevent null renderer crash in headless() during boundingBox calculation in layout fit
+            const origHeadless = cy.headless.bind(cy);
+            cy.headless = function() {
+              if (this._private && !this._private.renderer) return true;
+              return origHeadless();
+            };
             cyRef.current = cy;
             setCyReady(true);
             if (onCyReady) onCyReady(cy);
@@ -375,7 +389,7 @@ const GraphCanvas = ({
           style={{ width: '100%', height: '100%' }}
         />
 
-        <svg ref={overlayRef} className="absolute inset-0 w-full h-full pointer-events-none" />
+        <svg ref={overlayRef} className="absolute inset-0 w-full h-full pointer-events-none" style={{ pointerEvents: 'none' }} />
 
         <div className="absolute top-3 right-3 flex flex-col gap-2">
           <button onClick={zoomIn} className="btn-secondary w-9 h-9 flex items-center justify-center !p-0" title="Zoom in">

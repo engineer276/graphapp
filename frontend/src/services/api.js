@@ -67,6 +67,10 @@ export const userAPI = {
   rejectRoleRequest: (id) => api.post(`/admin/role-requests/${id}/reject`),
 };
 
+export const algorithmRegistryAPI = {
+  getCompatibility: (graphId) => api.get(`/algorithms/compatibility/${graphId}`),
+};
+
 export const contributionAPI = {
   listMine: () => api.get('/contributor/algorithms'),
   submit: (data) => api.post('/contributor/algorithms', data),

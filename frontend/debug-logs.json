@@ -1,0 +1,33 @@
+{
+  "console": [
+    "[debug] [vite] connecting...",
+    "[info] %cDownload the React DevTools for a better development experience: https://reactjs.org/link/react-devtools font-weight:bold",
+    "[warning] ⚠️ React Router Future Flag Warning: React Router will begin wrapping state updates in `React.startTransition` in v7. You can use the `v7_startTransition` future flag to opt-in early. For more information, see https://reactrouter.com/v6/upgrading/future#v7_starttransition.",
+    "[warning] ⚠️ React Router Future Flag Warning: Relative route resolution within Splat routes is changing in v7. You can use the `v7_relativeSplatPath` future flag to opt-in early. For more information, see https://reactrouter.com/v6/upgrading/future#v7_relativesplatpath.",
+    "[debug] [vite] connected.",
+    "[debug] [vite] connecting...",
+    "[info] %cDownload the React DevTools for a better development experience: https://reactjs.org/link/react-devtools font-weight:bold",
+    "[warning] ⚠️ React Router Future Flag Warning: React Router will begin wrapping state updates in `React.startTransition` in v7. You can use the `v7_startTransition` future flag to opt-in early. For more information, see https://reactrouter.com/v6/upgrading/future#v7_starttransition.",
+    "[warning] ⚠️ React Router Future Flag Warning: Relative route resolution within Splat routes is changing in v7. You can use the `v7_relativeSplatPath` future flag to opt-in early. For more information, see https://reactrouter.com/v6/upgrading/future#v7_relativesplatpath.",
+    "[debug] [vite] connected.",
+    "[error] Failed to load resource: the server responded with a status of 403 ()",
+    "[error] Error fetching algorithm compatibility: AxiosError: Request failed with status code 403\n    at settle (http://localhost:3001/node_modules/.vite/deps/axios.js?v=328ac85b:1267:12)\n    at XMLHttpRequest.onloadend (http://localhost:3001/node_modules/.vite/deps/axios.js?v=328ac85b:1616:7)\n    at Axios.request (http://localhost:3001/node_modules/.vite/deps/axios.js?v=328ac85b:2233:41)\n    at async http://localhost:3001/src/hooks/useAlgorithmCompatibility.js:22:24",
+    "[error] Failed to load resource: the server responded with a status of 403 ()",
+    "[error] Error fetching algorithm compatibility: AxiosError: Request failed with status code 403\n    at settle (http://localhost:3001/node_modules/.vite/deps/axios.js?v=328ac85b:1267:12)\n    at XMLHttpRequest.onloadend (http://localhost:3001/node_modules/.vite/deps/axios.js?v=328ac85b:1616:7)\n    at Axios.request (http://localhost:3001/node_modules/.vite/deps/axios.js?v=328ac85b:2233:41)\n    at async http://localhost:3001/src/hooks/useAlgorithmCompatibility.js:22:24",
+    "[error] Failed to load resource: the server responded with a status of 403 ()",
+    "[error] Error fetching algorithm compatibility: AxiosError: Request failed with status code 403\n    at settle (http://localhost:3001/node_modules/.vite/deps/axios.js?v=328ac85b:1267:12)\n    at XMLHttpRequest.onloadend (http://localhost:3001/node_modules/.vite/deps/axios.js?v=328ac85b:1616:7)\n    at Axios.request (http://localhost:3001/node_modules/.vite/deps/axios.js?v=328ac85b:2233:41)\n    at async http://localhost:3001/src/hooks/useAlgorithmCompatibility.js:22:24",
+    "[error] Failed to load resource: the server responded with a status of 403 ()",
+    "[error] Error fetching algorithm compatibility: AxiosError: Request failed with status code 403\n    at settle (http://localhost:3001/node_modules/.vite/deps/axios.js?v=328ac85b:1267:12)\n    at XMLHttpRequest.onloadend (http://localhost:3001/node_modules/.vite/deps/axios.js?v=328ac85b:1616:7)\n    at Axios.request (http://localhost:3001/node_modules/.vite/deps/axios.js?v=328ac85b:2233:41)\n    at async http://localhost:3001/src/hooks/useAlgorithmCompatibility.js:22:24"
+  ],
+  "network": [
+    "HTTP 403 http://localhost:8080/api/algorithms/compatibility/19",
+    "HTTP 403 http://localhost:8080/api/algorithms/compatibility/19",
+    "HTTP 403 http://localhost:8080/api/algorithms/compatibility/19",
+    "HTTP 403 http://localhost:8080/api/algorithms/compatibility/19"
+  ],
+  "errors": [
+    "[PAGE_ERROR] Cannot read properties of null (reading 'notify')\nTypeError: Cannot read properties of null (reading 'notify')\n    at http://localhost:3001/node_modules/.vite/deps/chunk-SPVPCI2B.js?v=328ac85b:12954:21\n    at Array.forEach (<anonymous>)\n    at Core2.endBatch (http://localhost:3001/node_modules/.vite/deps/chunk-SPVPCI2B.js?v=328ac85b:12949:42)\n    at Collection2.positions (http://localhost:3001/node_modules/.vite/deps/chunk-SPVPCI2B.js?v=328ac85b:8578:10)\n    at refreshPositions2 (http://localhost:3001/node_modules/.vite/deps/chunk-SPVPCI2B.js?v=328ac85b:18076:10)\n    at refresh2 (http://localhost:3001/node_modules/.vite/deps/chunk-SPVPCI2B.js?v=328ac85b:17779:5)\n    at frame (http://localhost:3001/node_modules/.vite/deps/chunk-SPVPCI2B.js?v=328ac85b:17825:11)",
+    "[PAGE_ERROR] Cannot read properties of null (reading 'notify')\nTypeError: Cannot read properties of null (reading 'notify')\n    at http://localhost:3001/node_modules/.vite/deps/chunk-SPVPCI2B.js?v=328ac85b:12954:21\n    at Array.forEach (<anonymous>)\n    at Core2.endBatch (http://localhost:3001/node_modules/.vite/deps/chunk-SPVPCI2B.js?v=328ac85b:12949:42)\n    at Collection2.positions (http://localhost:3001/node_modules/.vite/deps/chunk-SPVPCI2B.js?v=328ac85b:8578:10)\n    at refreshPositions2 (http://localhost:3001/node_modules/.vite/deps/chunk-SPVPCI2B.js?v=328ac85b:18076:10)\n    at refresh2 (http://localhost:3001/node_modules/.vite/deps/chunk-SPVPCI2B.js?v=328ac85b:17779:5)\n    at frame (http://localhost:3001/node_modules/.vite/deps/chunk-SPVPCI2B.js?v=328ac85b:17825:11)",
+    "[PAGE_ERROR] Cannot read properties of null (reading 'notify')\nTypeError: Cannot read properties of null (reading 'notify')\n    at http://localhost:3001/node_modules/.vite/deps/chunk-SPVPCI2B.js?v=328ac85b:12954:21\n    at Array.forEach (<anonymous>)\n    at Core2.endBatch (http://localhost:3001/node_modules/.vite/deps/chunk-SPVPCI2B.js?v=328ac85b:12949:42)\n    at Collection2.positions (http://localhost:3001/node_modules/.vite/deps/chunk-SPVPCI2B.js?v=328ac85b:8578:10)\n    at refreshPositions2 (http://localhost:3001/node_modules/.vite/deps/chunk-SPVPCI2B.js?v=328ac85b:18076:10)\n    at refresh2 (http://localhost:3001/node_modules/.vite/deps/chunk-SPVPCI2B.js?v=328ac85b:17779:5)\n    at frame (http://localhost:3001/node_modules/.vite/deps/chunk-SPVPCI2B.js?v=328ac85b:17825:11)"
+  ]
+}

@@ -1,5 +1,6 @@
 import React, { useEffect, useMemo, useRef, useState } from 'react';
-import { useParams } from 'react-router-dom';
+import { useParams, useNavigate } from 'react-router-dom';
+import { Network, ArrowLeft } from 'lucide-react';
 import { useGraphStore } from '../../store/graphStore';
 import GraphCanvas, { LAYOUTS } from '../../components/GraphCanvas';
 import AlgorithmPanel from '../../components/AlgorithmPanel';
@@ -22,9 +23,11 @@ const edgeKey = (a, b) => [String(a), String(b)].sort().join('--');
 
 const GraphViewer = () => {
   const { id } = useParams();
+  const navigate = useNavigate();
 
   const {
     currentGraph,
+    loading,
     fetchGraphById,
     algorithmResult,
     clearAlgorithmResult
@@ -202,7 +205,34 @@ const GraphViewer = () => {
     return { highlightPath: [], highlightEdges: [], mstEdges: [] };
   }, [kind, path, mst, currentStep]);
 
-  if (!currentGraph) return null;
+  if (loading) {
+    return (
+      <div className="flex items-center justify-center h-64">
+        <div className="animate-spin rounded-full h-12 w-12 border-b-2 border-primary-600"></div>
+      </div>
+    );
+  }
+
+  if (!currentGraph) {
+    return (
+      <div className="card text-center py-12">
+        <Network className="w-16 h-16 text-gray-400 mx-auto mb-4" />
+        <h3 className="text-xl font-semibold text-gray-700 mb-2">
+          Graph Not Found
+        </h3>
+        <p className="text-gray-600 mb-6">
+          The graph could not be loaded. It may have been deleted or you may not have permission to view it.
+        </p>
+        <button
+          onClick={() => navigate('/user/graphs')}
+          className="btn-primary inline-flex items-center gap-2"
+        >
+          <ArrowLeft className="w-4 h-4" />
+          Back to My Graphs
+        </button>
+      </div>
+    );
+  }
 
   return (
     <div className="space-y-6">
