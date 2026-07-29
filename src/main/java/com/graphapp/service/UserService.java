@@ -1,5 +1,6 @@
 package com.graphapp.service;
 
+import com.graphapp.dto.UpdateProfileRequest;
 import com.graphapp.dto.UserDTO;
 import com.graphapp.dto.RoleUpgradeRequestDTO;
 import org.springframework.data.domain.Page;
@@ -29,4 +30,6 @@ public interface UserService {
     void deleteUsers(List<Long> ids);
 
     long countTotal();
+
+    UserDTO updateProfile(Long userId, UpdateProfileRequest request);
 }

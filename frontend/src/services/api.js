@@ -35,6 +35,7 @@ export const graphAPI = {
   getAll: () => api.get('/user/graphs'),
   getById: (id) => api.get(`/user/graphs/${id}`),
   generate: (data) => api.post('/user/graphs/generate', data),
+  preview: (data, config) => api.post('/user/graphs/preview', data, config),
   createManual: (data) => api.post('/user/graphs/manual', data),
   update: (id, data) => api.put(`/user/graphs/${id}`, data),
   delete: (id) => api.delete(`/user/graphs/${id}`),
@@ -69,6 +70,7 @@ export const userAPI = {
 
 export const algorithmRegistryAPI = {
   getCompatibility: (graphId) => api.get(`/algorithms/compatibility/${graphId}`),
+  getAvailable: () => api.get('/user/algorithms/available'),
 };
 
 export const contributionAPI = {
@@ -87,10 +89,12 @@ export const adminAPI = {
   listApprovals: (params) => api.get('/admin/approvals', { params }),
   getApproval: (id) => api.get(`/admin/approvals/${id}`),
   reviewApproval: (id, data) => api.post(`/admin/approvals/${id}/review`, data),
+  runTests: (id) => api.post(`/admin/approvals/${id}/run-tests`),
 };
 
 export const profileAPI = {
-  requestUpgrade: (reason) => api.post('/user/request-upgrade', { reason }),
+  update: (data) => api.put('/auth/profile', data),
+  requestUpgrade: (data) => api.post('/user/request-upgrade', data),
 };
 
 export const exportAPI = {

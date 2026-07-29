@@ -30,6 +30,13 @@ public class GraphController {
         return ResponseEntity.status(HttpStatus.CREATED).body(graph);
     }
 
+    @PostMapping("/preview")
+    @Operation(summary = "Preview graph generation", description = "Generates a graph preview without saving to database")
+    public ResponseEntity<GraphDTO> previewGraph(@Valid @RequestBody GraphGenerationRequest request) {
+        GraphDTO graph = graphService.generatePreview(request);
+        return ResponseEntity.ok(graph);
+    }
+
     @PostMapping("/manual")
     @Operation(summary = "Create manual graph", description = "Creates a new graph with specified vertices and edges")
     public ResponseEntity<GraphDTO> createManualGraph(@Valid @RequestBody ManualGraphRequest request) {

@@ -20,6 +20,8 @@ const AlgorithmReviewDetail = () => {
   const [tab, setTab] = useState('Overview');
   const [feedback, setFeedback] = useState('');
   const [rating, setRating] = useState(0);
+  const [testResults, setTestResults] = useState(null);
+  const [testing, setTesting] = useState(false);
 
   useEffect(() => {
     setLoading(true);
@@ -38,6 +40,21 @@ const AlgorithmReviewDetail = () => {
       navigate('/admin/approvals');
     } catch (err) {
       toast.error(errMsg + ': ' + (err.response?.data?.message || err.message));
+    }
+  };
+
+  const runTests = async () => {
+    if (!algo) return;
+    setTesting(true);
+    setTestResults(null);
+    try {
+      const res = await adminAPI.runTests(algo.id);
+      setTestResults(res.data);
+      toast.success(`Tests completed: ${res.data.filter(r => r.passed).length}/${res.data.length} passed`);
+    } catch (err) {
+      toast.error('Failed to run tests: ' + (err.response?.data?.message || err.message));
+    } finally {
+      setTesting(false);
     }
   };
 
@@ -163,24 +180,96 @@ const AlgorithmReviewDetail = () => {
 
       {tab === 'Test Results' && (
         <div className="space-y-4">
+          {/* Run Tests Button */}
+          <div className="flex items-center gap-3">
+            <button
+              onClick={runTests}
+              disabled={testing || !algo.testCases || algo.testCases.length === 0}
+              className={`btn-primary flex items-center gap-2 ${testing ? 'opacity-50 cursor-not-allowed' : ''}`}
+            >
+              {testing ? 'Running...' : 'Run Tests'}
+            </button>
+            {testResults && (
+              <span className="text-sm text-gray-500">
+                {testResults.filter(r => r.passed).length}/{testResults.length} passed
+              </span>
+            )}
+          </div>
+
+          {/* Test Case Definitions */}
           {(algo.testCases || []).length > 0 ? (
-            algo.testCases.map((tc, i) => (
-              <div key={i} className="border rounded-lg p-3 space-y-2">
-                <p className="text-xs font-medium text-gray-500">Test Case #{i + 1}</p>
-                <div>
-                  <label className="text-xs text-gray-400">Input</label>
-                  <JsonEditor value={tc.input} readOnly />
+            <div className="space-y-3">
+              <p className="text-sm font-medium text-gray-700">Test Case Definitions:</p>
+              {algo.testCases.map((tc, i) => (
+                <div key={i} className="border rounded-lg p-3 space-y-2">
+                  <p className="text-xs font-medium text-gray-500">Test Case #{i + 1}</p>
+                  <div>
+                    <label className="text-xs text-gray-400">Input</label>
+                    <JsonEditor value={tc.input} readOnly />
+                  </div>
+                  <div>
+                    <label className="text-xs text-gray-400">Expected Output</label>
+                    <JsonEditor value={tc.expectedOutput} readOnly />
+                  </div>
                 </div>
-                <div>
-                  <label className="text-xs text-gray-400">Expected Output</label>
-                  <JsonEditor value={tc.expectedOutput} readOnly />
-                </div>
-              </div>
-            ))
+              ))}
+            </div>
           ) : (
             <pre className="bg-gray-50 rounded-lg p-4 text-sm font-mono whitespace-pre-wrap">
               Không có kết quả kiểm thử (backend chỉ lưu định nghĩa thuật toán).
             </pre>
+          )}
+
+          {/* Test Execution Results Table */}
+          {testResults && testResults.length > 0 && (
+            <div className="border rounded-lg overflow-hidden">
+              <table className="w-full text-sm">
+                <thead className="bg-gray-50">
+                  <tr>
+                    <th className="px-3 py-2 text-left text-xs font-medium text-gray-500 uppercase">#</th>
+                    <th className="px-3 py-2 text-left text-xs font-medium text-gray-500 uppercase">Input</th>
+                    <th className="px-3 py-2 text-left text-xs font-medium text-gray-500 uppercase">Expected</th>
+                    <th className="px-3 py-2 text-left text-xs font-medium text-gray-500 uppercase">Actual</th>
+                    <th className="px-3 py-2 text-left text-xs font-medium text-gray-500 uppercase">Result</th>
+                    <th className="px-3 py-2 text-left text-xs font-medium text-gray-500 uppercase">Time</th>
+                  </tr>
+                </thead>
+                <tbody className="divide-y">
+                  {testResults.map((r, i) => (
+                    <tr key={i} className={r.passed ? '' : 'bg-red-50'}>
+                      <td className="px-3 py-2 font-mono text-xs">{i + 1}</td>
+                      <td className="px-3 py-2 font-mono text-xs max-w-[200px] truncate">{r.input}</td>
+                      <td className="px-3 py-2 font-mono text-xs max-w-[200px] truncate">{r.expectedOutput}</td>
+                      <td className="px-3 py-2 font-mono text-xs max-w-[200px] truncate">{r.actualOutput}</td>
+                      <td className="px-3 py-2">
+                        {r.passed ? (
+                          <span className="inline-flex items-center gap-1 text-xs font-medium text-green-700 bg-green-100 px-2 py-0.5 rounded-full">
+                            <CheckCircle className="w-3 h-3" /> Passed
+                          </span>
+                        ) : (
+                          <span className="inline-flex items-center gap-1 text-xs font-medium text-red-700 bg-red-100 px-2 py-0.5 rounded-full">
+                            <XCircle className="w-3 h-3" /> Failed
+                          </span>
+                        )}
+                      </td>
+                      <td className="px-3 py-2 font-mono text-xs text-gray-500">{r.executionTimeMs}ms</td>
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
+            </div>
+          )}
+
+          {/* Error log for failed executions */}
+          {testResults && testResults.some(r => !r.passed && r.log) && (
+            <div className="border rounded-lg p-3 bg-gray-50">
+              <p className="text-xs font-medium text-gray-500 mb-1">Error Logs:</p>
+              {testResults.filter(r => !r.passed && r.log).map((r, i) => (
+                <pre key={i} className="text-xs font-mono text-red-600 whitespace-pre-wrap">
+                  Test #{r.testCaseIndex + 1}: {r.log}
+                </pre>
+              ))}
+            </div>
           )}
         </div>
       )}

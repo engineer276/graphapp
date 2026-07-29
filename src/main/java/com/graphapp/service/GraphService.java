@@ -59,6 +59,16 @@ public class GraphService {
     }
 
     /**
+     * Generate a preview graph without saving to DB
+     */
+    public GraphDTO generatePreview(GraphGenerationRequest request) {
+        log.info("Generating preview graph with {} vertices and {} edges",
+                request.getVertexCount(), request.getEdgeCount());
+        Graph graph = graphGenerator.generate(request);
+        return toDTO(graph);
+    }
+
+    /**
      * Create graph manually
      */
     @Transactional

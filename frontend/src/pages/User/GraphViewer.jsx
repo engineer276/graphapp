@@ -38,11 +38,12 @@ const GraphViewer = () => {
   const [speed, setSpeed] = useState(1);
   const [selectedLayout, setSelectedLayout] = useState(currentGraph?.layoutStyle || 'cose');
   const cyRef = useRef(null);
+  const canvasRef = useRef(null);
 
   useEffect(() => {
     fetchGraphById(+id);
     return () => clearAlgorithmResult();
-  }, [id]);
+  }, [id, fetchGraphById, clearAlgorithmResult]);
 
   /* =======================
       Store algorithmInput for canvas future use
@@ -187,7 +188,26 @@ const GraphViewer = () => {
   }, [isPlaying, totalSteps, speed]);
 
   /* =======================
-     Build active highlight sets
+      Fit graph when algorithm result updates
+  ======================= */
+  useEffect(() => {
+    if (algorithmResult) {
+      const t = setTimeout(() => canvasRef.current?.fitGraph(), 250);
+      return () => clearTimeout(t);
+    }
+  }, [algorithmResult]);
+
+  /* =======================
+      Animate path traversal on play
+  ======================= */
+  useEffect(() => {
+    if (isPlaying && traversalOrder.length > 0) {
+      canvasRef.current?.animatePath(traversalOrder, speed);
+    }
+  }, [isPlaying, speed, traversalOrder]);
+
+  /* =======================
+      Build active highlight sets
   ======================= */
   const { highlightPath, highlightEdges, mstEdges } = useMemo(() => {
     if (kind === 'path') {
@@ -268,6 +288,7 @@ const GraphViewer = () => {
         <div className="lg:col-span-2 space-y-6">
           <div className="relative">
             <GraphCanvas
+              ref={canvasRef}
               graph={currentGraph}
               highlightPath={highlightPath}
               highlightEdges={highlightEdges}
@@ -279,7 +300,7 @@ const GraphViewer = () => {
               onCyReady={(cy) => { cyRef.current = cy; }}
             />
 
-            {algorithmResult && (
+            {algorithmResult && algorithmResult.source === 'BUILTIN' && (
               <div className="absolute bottom-4 left-1/2 -translate-x-1/2 w-[min(92%,680px)] z-20">
                 <PlaybackControlPanel
                   isPlaying={isPlaying}

@@ -20,6 +20,8 @@ public class RoleUpgradeRequestDTO {
     private String requestedRole;
     private String status;
     private String reason;
+    private String cvFilePath;
+    private String reviewNote;
     private Long reviewedBy;
     private LocalDateTime createdAt;
     private LocalDateTime reviewedAt;

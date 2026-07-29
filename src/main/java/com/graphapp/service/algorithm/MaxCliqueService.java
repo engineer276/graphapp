@@ -77,9 +77,10 @@ public class MaxCliqueService {
             return AlgorithmResult.builder()
                     .algorithmName("Bron-Kerbosch Max Clique")
                     .executionTimeMs(executionTime)
-                    .result(maxCliqueList)  // This is correct - List<String>
+                    .result(maxCliqueList)
                     .statistics(statistics)
                     .success(true)
+                    .source("BUILTIN")
                     .build();
 
         } catch (Exception e) {
@@ -135,9 +136,10 @@ public class MaxCliqueService {
             return AlgorithmResult.builder()
                     .algorithmName("All Maximal Cliques")
                     .executionTimeMs(executionTime)
-                    .result(cliquesAsList)  // FIX: Use List<List<String>> instead of List<Set<String>>
+                    .result(cliquesAsList)
                     .statistics(statistics)
                     .success(true)
+                    .source("BUILTIN")
                     .build();
 
         } catch (Exception e) {
@@ -152,11 +154,8 @@ public class MaxCliqueService {
     }
 
     private AlgorithmResult buildErrorResult(String algorithmName, String errorMessage) {
-        return AlgorithmResult.builder()
-                .algorithmName(algorithmName)
-                .executionTimeMs(0L)
-                .success(false)
-                .errorMessage(errorMessage)
+        return $1
+                .source("BUILTIN")
                 .build();
     }
 }

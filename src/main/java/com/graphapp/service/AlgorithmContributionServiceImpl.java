@@ -102,7 +102,7 @@ public class AlgorithmContributionServiceImpl implements AlgorithmContributionSe
         def.setSupportedGraphTypes(request.getSupportedGraphTypes());
         def.setInputParameters(request.getInputParameters());
         def.setProcessingLogic(request.getProcessingLogic());
-        def.setSourceCode(request.getProcessingLogic());
+        def.setSourceCode(null);
         def.setLanguage(request.getLanguage());
         def.setTestCases(request.getTestCases());
         def.setVisualizationConfig(request.getVisualizationConfig());
@@ -159,7 +159,7 @@ public class AlgorithmContributionServiceImpl implements AlgorithmContributionSe
                 .toList();
 
         if (def.getSourceCode() == null || def.getSourceCode().isBlank()) {
-            def.setSourceCode(def.getProcessingLogic());
+            def.setSourceCode(null);
         }
         Language lang = language != null ? language : def.getLanguage();
         if (lang == null) {
@@ -214,7 +214,7 @@ public class AlgorithmContributionServiceImpl implements AlgorithmContributionSe
                 .supportedGraphTypes(request.getSupportedGraphTypes())
                 .inputParameters(request.getInputParameters())
                 .processingLogic(request.getProcessingLogic())
-                .sourceCode(request.getProcessingLogic())
+                .sourceCode(null)
                 .language(request.getLanguage())
                 .testCases(request.getTestCases())
                 .visualizationConfig(request.getVisualizationConfig())

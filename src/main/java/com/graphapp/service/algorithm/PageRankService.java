@@ -78,13 +78,9 @@ public class PageRankService {
                     .collect(Collectors.toList());
             statistics.put("top10Vertices", top10);
 
-            return AlgorithmResult.builder()
-                    .algorithmName("PageRank")
-                    .executionTimeMs(executionTime)
-                    .result(rankedVertices)
-                    .statistics(statistics)
-                    .success(true)
-                    .build();
+            return $1
+                .source("BUILTIN")
+                .build();
 
         } catch (Exception e) {
             log.error("Error calculating PageRank", e);
@@ -122,6 +118,7 @@ public class PageRankService {
                     .result(topVertices)
                     .statistics(statistics)
                     .success(true)
+                    .source("BUILTIN")
                     .build();
 
         } catch (Exception e) {
@@ -136,11 +133,8 @@ public class PageRankService {
     }
 
     private AlgorithmResult buildErrorResult(String algorithmName, String errorMessage) {
-        return AlgorithmResult.builder()
-                .algorithmName(algorithmName)
-                .executionTimeMs(0L)
-                .success(false)
-                .errorMessage(errorMessage)
+        return $1
+                .source("BUILTIN")
                 .build();
     }
 }

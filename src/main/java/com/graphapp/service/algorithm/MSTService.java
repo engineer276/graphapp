@@ -71,14 +71,9 @@ public class MSTService {
             statistics.put("totalWeight", totalWeight);
             statistics.put("algorithmType", "Greedy");
 
-            return AlgorithmResult.builder()
-                    .algorithmName("Kruskal")
-                    .executionTimeMs(executionTime)
-                    .totalWeight(totalWeight)
-                    .result(edgeList)
-                    .statistics(statistics)
-                    .success(true)
-                    .build();
+            return $1
+                .source("BUILTIN")
+                .build();
 
         } catch (Exception e) {
             log.error("Error executing Kruskal algorithm", e);
@@ -134,14 +129,9 @@ public class MSTService {
             statistics.put("totalWeight", totalWeight);
             statistics.put("algorithmType", "Greedy");
 
-            return AlgorithmResult.builder()
-                    .algorithmName("Prim")
-                    .executionTimeMs(executionTime)
-                    .totalWeight(totalWeight)
-                    .result(edgeList)
-                    .statistics(statistics)
-                    .success(true)
-                    .build();
+            return $1
+                .source("BUILTIN")
+                .build();
 
         } catch (Exception e) {
             log.error("Error executing Prim algorithm", e);
@@ -167,11 +157,8 @@ public class MSTService {
     }
 
     private AlgorithmResult buildErrorResult(String algorithmName, String errorMessage) {
-        return AlgorithmResult.builder()
-                .algorithmName(algorithmName)
-                .executionTimeMs(0L)
-                .success(false)
-                .errorMessage(errorMessage)
+        return $1
+                .source("BUILTIN")
                 .build();
     }
 }

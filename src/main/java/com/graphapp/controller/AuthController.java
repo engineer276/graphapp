@@ -4,9 +4,11 @@ import com.graphapp.dto.AuthRequest;
 import com.graphapp.dto.AuthResponse;
 import com.graphapp.dto.ChangePasswordRequest;
 import com.graphapp.dto.RegisterRequest;
+import com.graphapp.dto.UpdateProfileRequest;
 import com.graphapp.dto.UserDTO;
 
 import com.graphapp.service.AuthService;
+import com.graphapp.service.UserService;
 import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
 import org.springframework.http.ResponseEntity;
@@ -21,6 +23,7 @@ import org.springframework.web.bind.annotation.*;
 public class AuthController {
 
     private final AuthService authService;
+    private final UserService userService;
 
     @PostMapping("/login")
     public ResponseEntity<AuthResponse> login(@Valid @RequestBody AuthRequest request) {
@@ -44,5 +47,13 @@ public class AuthController {
         String email = SecurityContextHolder.getContext().getAuthentication().getName();
         authService.changePassword(email, request);
         return ResponseEntity.ok().build();
+    }
+
+    @PutMapping("/profile")
+    public ResponseEntity<UserDTO> updateProfile(@Valid @RequestBody UpdateProfileRequest request) {
+        String email = SecurityContextHolder.getContext().getAuthentication().getName();
+        Long userId = authService.userIdFromEmail(email)
+                .orElseThrow(() -> new IllegalArgumentException("User not found"));
+        return ResponseEntity.ok(userService.updateProfile(userId, request));
     }
 }

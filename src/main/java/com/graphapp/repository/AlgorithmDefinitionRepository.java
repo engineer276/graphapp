@@ -12,6 +12,8 @@ import java.util.Optional;
 public interface AlgorithmDefinitionRepository extends JpaRepository<AlgorithmDefinition, Long> {
     Page<AlgorithmDefinition> findByStatus(ApprovalStatus status, Pageable pageable);
 
+    List<AlgorithmDefinition> findByStatus(ApprovalStatus status);
+
     long countByStatus(ApprovalStatus status);
 
     Optional<AlgorithmDefinition> findByBuiltinServiceName(String builtinServiceName);

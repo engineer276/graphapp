@@ -19,12 +19,11 @@ const useAlgorithmCompatibility = (graphId) => {
     setError(null);
     setIsOffline(false);
     try {
-      const response = await algorithmRegistryAPI.getCompatibility(graphId);
+      const response = await algorithmRegistryAPI.getAvailable();
       setAlgorithms(response.data || []);
     } catch (err) {
-      console.error('Error fetching algorithm compatibility:', err);
+      console.error('Error fetching algorithms:', err);
       if (!err.response) {
-        // Network error — backend is offline
         setIsOffline(true);
         setError('Backend is offline');
       } else {

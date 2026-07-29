@@ -1,6 +1,11 @@
 package com.graphapp.controller;
 
 import com.graphapp.dto.*;
+import com.graphapp.model.AlgorithmDefinition;
+import com.graphapp.model.AlgorithmSource;
+import com.graphapp.model.ApprovalStatus;
+import com.graphapp.model.InputParameter;
+import com.graphapp.repository.AlgorithmDefinitionRepository;
 import com.graphapp.service.algorithm.*;
 import com.graphapp.service.execution.AlgorithmExecutionDispatcher;
 import io.swagger.v3.oas.annotations.Operation;
@@ -28,6 +33,7 @@ public class AlgorithmController {
     private final GraphColoringService graphColoringService;
     private final LouvainCommunityService louvainCommunityService;
     private final AlgorithmExecutionDispatcher algorithmExecutionDispatcher;
+    private final AlgorithmDefinitionRepository algorithmDefinitionRepository;
 
     // ============== Shortest Path Algorithms ==============
 
@@ -161,6 +167,43 @@ public class AlgorithmController {
     @Operation(summary = "Louvain Community Detection", description = "Detect communities using simplified Louvain modularity")
     public ResponseEntity<AlgorithmResult> louvain(@Valid @RequestBody AlgorithmRequest request) {
         AlgorithmResult result = louvainCommunityService.detect(request.getGraphId());
+        return ResponseEntity.ok(result);
+    }
+
+    // ============== Available Algorithms ==============
+
+    @GetMapping("/available")
+    @Operation(summary = "List available algorithms", description = "Get all APPROVED algorithms with complexity info")
+    public ResponseEntity<List<Map<String, Object>>> getAvailableAlgorithms() {
+        List<AlgorithmDefinition> algorithms = algorithmDefinitionRepository.findByStatus(ApprovalStatus.APPROVED);
+        List<Map<String, Object>> result = algorithms.stream().map(def -> {
+            Map<String, Object> item = new HashMap<>();
+            String slug = def.getBuiltinServiceName() != null
+                    ? def.getBuiltinServiceName()
+                    : def.getName().toLowerCase().replaceAll("\\s+", "-");
+            item.put("slug", slug);
+            item.put("name", def.getName());
+            item.put("category", def.getCategory());
+            item.put("timeComplexity", def.getTimeComplexity());
+            item.put("spaceComplexity", def.getSpaceComplexity());
+            item.put("source", def.getSource() != null ? def.getSource().name() : "BUILTIN");
+
+            boolean needsSource = false;
+            boolean needsTarget = false;
+            if (def.getInputParameters() != null) {
+                for (InputParameter p : def.getInputParameters()) {
+                    if ("sourceVertex".equals(p.getName()) || "source".equals(p.getName())) {
+                        needsSource = true;
+                    }
+                    if ("targetVertex".equals(p.getName()) || "target".equals(p.getName())) {
+                        needsTarget = true;
+                    }
+                }
+            }
+            item.put("needsSourceVertex", needsSource);
+            item.put("needsTargetVertex", needsTarget);
+            return item;
+        }).toList();
         return ResponseEntity.ok(result);
     }
 

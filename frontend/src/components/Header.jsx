@@ -108,7 +108,7 @@ export default function Header() {
                 <button
                   type="button"
                   role="menuitem"
-                  onClick={() => navigate('/profile')}
+                  onClick={() => navigate('/user/profile')}
                   className="flex w-full items-center gap-2 px-4 py-2.5 text-sm text-ink-soft transition-colors hover:bg-night-elevated hover:text-ink"
                 >
                   <UserIcon className="h-4 w-4" />
@@ -123,7 +123,7 @@ export default function Header() {
                       const reason = window.prompt('Why do you want to become a contributor?');
                       if (!reason) return;
                       try {
-                        await profileAPI.requestUpgrade(reason);
+                        await profileAPI.requestUpgrade({ reason });
                         toast.success('Upgrade request sent to admin');
                       } catch (err) {
                         toast.error(err?.response?.data?.message || 'Request failed');

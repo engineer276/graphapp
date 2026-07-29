@@ -55,6 +55,7 @@ public class ShortestPathService {
                     .totalWeight(path.getWeight())
                     .statistics(buildPathStatistics(path))
                     .success(true)
+                    .source("BUILTIN")
                     .build();
 
         } catch (Exception e) {
@@ -99,6 +100,7 @@ public class ShortestPathService {
                     .totalWeight(path.getWeight())
                     .statistics(stats)
                     .success(true)
+                    .source("BUILTIN")
                     .build();
 
         } catch (Exception e) {
@@ -148,6 +150,7 @@ public class ShortestPathService {
                     .totalWeight(path.getWeight())
                     .statistics(stats)
                     .success(true)
+                    .source("BUILTIN")
                     .build();
 
         } catch (Exception e) {
@@ -177,11 +180,8 @@ public class ShortestPathService {
     }
 
     private AlgorithmResult buildErrorResult(String algorithmName, String errorMessage) {
-        return AlgorithmResult.builder()
-                .algorithmName(algorithmName)
-                .executionTimeMs(0L)
-                .success(false)
-                .errorMessage(errorMessage)
+        return $1
+                .source("BUILTIN")
                 .build();
     }
 

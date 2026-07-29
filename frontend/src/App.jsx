@@ -7,6 +7,8 @@ import Login from './pages/Login';
 import Register from './pages/Register';
 import ForgotPassword from './pages/ForgotPassword';
 import Placeholder from './pages/Placeholder';
+import ProfilePage from './pages/ProfilePage';
+import ChangeRolePage from './pages/ChangeRolePage';
 import ProtectedRoute from './components/ProtectedRoute';
 import UserLayout from './pages/User/UserLayout';
 import GraphList from './pages/User/GraphList';
@@ -33,6 +35,24 @@ function App() {
         <Route path="/login" element={<Login />} />
         <Route path="/register" element={<Register />} />
         <Route path="/forgot-password" element={<ForgotPassword />} />
+
+        <Route
+          path="/user/profile"
+          element={
+            <ProtectedRoute roles={['user', 'contributor', 'admin']}>
+              <ProfilePage />
+            </ProtectedRoute>
+          }
+        />
+
+        <Route
+          path="/user/change-role"
+          element={
+            <ProtectedRoute roles={['user']}>
+              <ChangeRolePage />
+            </ProtectedRoute>
+          }
+        />
 
         <Route path="/" element={<PublicLanding />} />
 

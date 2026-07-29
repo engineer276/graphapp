@@ -1,5 +1,6 @@
 import React from 'react';
 import { ChevronRight } from 'lucide-react';
+import ComplexityBadge from '../ComplexityBadge';
 
 const AlgorithmCategorySection = ({ category, icon: Icon, algorithms, selectedSlug, onSelect }) => {
   return (
@@ -23,7 +24,11 @@ const AlgorithmCategorySection = ({ category, icon: Icon, algorithms, selectedSl
             <ChevronRight className={`w-3.5 h-3.5 flex-shrink-0 ${
               selectedSlug === algo.slug ? 'text-blue-500' : 'text-gray-300'
             }`} />
-            <span>{algo.name || algo.slug}</span>
+            <span className="flex-1">{algo.name || algo.slug}</span>
+            <span className="flex items-center gap-1 ml-auto">
+              <ComplexityBadge value={algo.timeComplexity} />
+              <ComplexityBadge value={algo.spaceComplexity} />
+            </span>
           </button>
         ))}
       </div>

@@ -39,6 +39,7 @@ public class UserProfileController {
                 .requestedRole(Role.CONTRIBUTOR)
                 .status(UpgradeStatus.PENDING)
                 .reason(body.get("reason"))
+                .cvFilePath(body.get("cvFilePath"))
                 .build();
         roleUpgradeRequestRepository.save(request);
         activityLogService.log(ActivityAction.ROLE_UPGRADE_REQUESTED, userId, "USER", userId,

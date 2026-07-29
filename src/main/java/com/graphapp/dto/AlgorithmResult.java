@@ -24,4 +24,5 @@ public class AlgorithmResult {
 
     private List<AlgorithmStep> steps;
     private String complexity;
+    private String source;
 }

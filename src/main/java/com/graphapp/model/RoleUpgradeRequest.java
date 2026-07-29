@@ -31,6 +31,12 @@ public class RoleUpgradeRequest {
     @Column(columnDefinition = "TEXT")
     private String reason;
 
+    @Column(name = "cv_file_path")
+    private String cvFilePath;
+
+    @Column(name = "review_note", columnDefinition = "TEXT")
+    private String reviewNote;
+
     @Column(name = "reviewed_by")
     private Long reviewedBy;
 

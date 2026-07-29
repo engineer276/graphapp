@@ -1,4 +1,4 @@
-import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import React, { useCallback, useEffect, useMemo, useRef, useState, forwardRef, useImperativeHandle } from 'react';
 import CytoscapeComponent from 'react-cytoscapejs';
 import cytoscape from 'cytoscape';
 import cytoscapeDagre from 'cytoscape-dagre';
@@ -40,7 +40,17 @@ const buildLayout = (name) => {
   }
 };
 
-const GraphCanvas = ({
+const getDefaultLayout = (graphType) => {
+  const map = {
+    TREE: 'breadthfirst',
+    GRID: 'grid',
+    COMPLETE: 'circle',
+    RANDOM: 'cose'
+  };
+  return map[graphType] || 'cose';
+};
+
+const GraphCanvas = forwardRef(({
   graph,
   highlightPath = [],
   highlightEdges = [],
@@ -50,8 +60,9 @@ const GraphCanvas = ({
   algorithmName,
   accentColor,
   layout = 'cose',
-  onCyReady
-}) => {
+  onCyReady,
+  isPreview = false,
+}, ref) => {
   const containerRef = useRef();
   const cyRef = useRef(null);
   const overlayRef = useRef();
@@ -60,6 +71,7 @@ const GraphCanvas = ({
   const [dragMode, setDragMode] = useState(true);
   const dagreRegistered = useRef(false);
   const indexToIdMapRef = useRef(new Map());
+  const [tooltip, setTooltip] = useState({ visible: false, content: '', x: 0, y: 0 });
   useEffect(() => {
     if (!dagreRegistered.current) {
       cytoscape.use(cytoscapeDagre);
@@ -76,9 +88,10 @@ const GraphCanvas = ({
     }
   }, [graph]);
 
-  const colors = accentColor
+  const colors = useMemo(() => accentColor
     ? { primary: accentColor, light: accentColor, dark: accentColor }
-    : (ALGORITHM_COLORS[algorithmName] || ALGORITHM_COLORS.default);
+    : (ALGORITHM_COLORS[algorithmName] || ALGORITHM_COLORS.default),
+  [accentColor, algorithmName]);
 
   const elements = useMemo(() => {
     if (!graph) return [];
@@ -335,9 +348,37 @@ const GraphCanvas = ({
     applyHighlights();
     handler();
 
+    /* =======================
+       Tooltip handlers
+    ======================= */
+    const onNodeOver = (evt) => {
+      const node = evt.target;
+      const label = node.data('label');
+      const degree = node.connectedEdges().length;
+      const pos = node.renderedPosition();
+      setTooltip({ visible: true, content: `${label}  •  Degree: ${degree}`, x: pos.x, y: pos.y });
+    };
+    const onNodeOut = () => setTooltip(t => (t.visible ? { visible: false, content: '', x: 0, y: 0 } : t));
+    const onEdgeOver = (evt) => {
+      const edge = evt.target;
+      const { source, target, weight } = edge.data();
+      const pos = edge.midpoint();
+      setTooltip({ visible: true, content: `${source} → ${target}  •  Weight: ${weight}`, x: pos.x, y: pos.y });
+    };
+    const onEdgeOut = () => setTooltip(t => (t.visible ? { visible: false, content: '', x: 0, y: 0 } : t));
+
+    cy.on('mouseover', 'node', onNodeOver);
+    cy.on('mouseout', 'node', onNodeOut);
+    cy.on('mouseover', 'edge', onEdgeOver);
+    cy.on('mouseout', 'edge', onEdgeOut);
+
     return () => {
       cy.off('render', handler);
       cy.off('layoutstop', handler);
+      cy.off('mouseover', 'node', onNodeOver);
+      cy.off('mouseout', 'node', onNodeOut);
+      cy.off('mouseover', 'edge', onEdgeOver);
+      cy.off('mouseout', 'edge', onEdgeOut);
     };
   }, [cyReady, applyHighlights]);
 
@@ -355,10 +396,47 @@ const GraphCanvas = ({
     setDragMode(next);
   };
 
+  /* =======================
+      Imperative handle (fitGraph, animatePath)
+  ======================= */
+  useImperativeHandle(ref, () => ({
+    fitGraph: () => {
+      const cy = cyRef.current;
+      if (cy) cy.fit(undefined, 50);
+    },
+    animatePath: (path, speed = 1) => {
+      const cy = cyRef.current;
+      if (!cy || !path || path.length === 0) return;
+      const baseDelay = Math.max(200, 600 / speed);
+      path.forEach((nodeId, index) => {
+        const node = cy.getElementById(String(nodeId));
+        if (!node || node.length === 0) return;
+        setTimeout(() => {
+          cy.animate({
+            center: { eles: node },
+            zoom: Math.max(cy.zoom(), 1.5),
+            duration: baseDelay * 0.8
+          });
+        }, index * baseDelay);
+      });
+    }
+  }), []);
+
   if (!graph) return null;
 
   return (
     <div ref={containerRef} className="canvas-card">
+      {isPreview && (
+        <div className="absolute top-3 left-3 z-10">
+          <span className="inline-flex items-center gap-1 px-2 py-1 text-xs font-bold text-amber-700 bg-amber-100 border border-amber-300 rounded-full">
+            <svg className="w-3 h-3" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2}>
+              <path strokeLinecap="round" strokeLinejoin="round" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z" />
+              <path strokeLinecap="round" strokeLinejoin="round" d="M2.458 12C3.732 7.943 7.523 5 12 5c4.478 0 8.268 2.943 9.542 7-1.274 4.057-5.064 7-9.542 7-4.477 0-8.268-2.943-9.542-7z" />
+            </svg>
+            PREVIEW
+          </span>
+        </div>
+      )}
       <div className="relative w-full" style={{ minHeight: 500, height: 500 }}>
         <CytoscapeComponent
           elements={elements}
@@ -391,6 +469,20 @@ const GraphCanvas = ({
 
         <svg ref={overlayRef} className="absolute inset-0 w-full h-full pointer-events-none" style={{ pointerEvents: 'none' }} />
 
+        {/* Tooltip */}
+        {tooltip.visible && (
+          <div
+            className="absolute z-30 px-3 py-2 text-xs font-semibold text-white bg-gray-900/90 backdrop-blur rounded-lg shadow-lg pointer-events-none whitespace-nowrap"
+            style={{
+              left: tooltip.x,
+              top: tooltip.y,
+              transform: 'translate(-50%, calc(-100% - 12px))'
+            }}
+          >
+            {tooltip.content}
+          </div>
+        )}
+
         <div className="absolute top-3 right-3 flex flex-col gap-2">
           <button onClick={zoomIn} className="btn-secondary w-9 h-9 flex items-center justify-center !p-0" title="Zoom in">
             <ZoomIn className="w-4 h-4" />
@@ -414,7 +506,8 @@ const GraphCanvas = ({
       </div>
     </div>
   );
-};
+});
 
+GraphCanvas.displayName = 'GraphCanvas';
 export default GraphCanvas;
-export { LAYOUTS, buildLayout };
+export { LAYOUTS, buildLayout, getDefaultLayout };

@@ -1,6 +1,7 @@
 package com.graphapp.service;
 
 import com.graphapp.dto.RoleUpgradeRequestDTO;
+import com.graphapp.dto.UpdateProfileRequest;
 import com.graphapp.dto.UserDTO;
 import com.graphapp.model.ActivityAction;
 import com.graphapp.model.Role;
@@ -128,6 +129,16 @@ public class UserServiceImpl implements UserService {
         return userRepository.count();
     }
 
+    @Override
+    public UserDTO updateProfile(Long userId, UpdateProfileRequest request) {
+        User user = userRepository.findById(userId)
+                .orElseThrow(() -> new RuntimeException("User not found: " + userId));
+        if (request.getDisplayName() != null && !request.getDisplayName().isBlank()) {
+            user.setDisplayName(request.getDisplayName());
+        }
+        return toDto(userRepository.save(user));
+    }
+
     private Specification<User> buildSpecification(String search, String role, String status) {
         List<Specification<User>> specs = new ArrayList<>();
 
@@ -176,6 +187,8 @@ public class UserServiceImpl implements UserService {
                 .requestedRole(request.getRequestedRole().name())
                 .status(request.getStatus().name())
                 .reason(request.getReason())
+                .cvFilePath(request.getCvFilePath())
+                .reviewNote(request.getReviewNote())
                 .reviewedBy(request.getReviewedBy())
                 .createdAt(request.getCreatedAt())
                 .reviewedAt(request.getReviewedAt())

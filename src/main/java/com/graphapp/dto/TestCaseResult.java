@@ -15,4 +15,6 @@ public class TestCaseResult {
     private String actualOutput;
     private String expectedOutput;
     private String log;
+    private String input;
+    private long executionTimeMs;
 }

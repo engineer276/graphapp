@@ -6,6 +6,7 @@ import org.junit.jupiter.api.Test;
 
 import java.io.ByteArrayInputStream;
 import java.io.InputStream;
+import java.lang.reflect.Field;
 import java.lang.reflect.Method;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
@@ -14,7 +15,7 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 class CodeExecutionServiceTest {
 
     private String readAll(InputStream is) throws Exception {
-        Method m = CodeExecutionService.class.getDeclaredMethod("readAll", InputStream.class);
+        Method m = SandboxExecutionEngine.class.getDeclaredMethod("readAll", InputStream.class);
         m.setAccessible(true);
         return (String) m.invoke(null, is);
     }
@@ -56,14 +57,14 @@ class CodeExecutionServiceTest {
     }
 
     private static CodeExecutionService createService() throws Exception {
-        CodeExecutionService service = new CodeExecutionService();
-        java.lang.reflect.Field timeoutField = CodeExecutionService.class.getDeclaredField("timeoutSeconds");
+        SandboxExecutionEngine engine = new SandboxExecutionEngine();
+        Field timeoutField = SandboxExecutionEngine.class.getDeclaredField("timeoutSeconds");
         timeoutField.setAccessible(true);
-        timeoutField.set(service, 30);
-        java.lang.reflect.Field memoryField = CodeExecutionService.class.getDeclaredField("memoryLimit");
+        timeoutField.set(engine, 30);
+        Field memoryField = SandboxExecutionEngine.class.getDeclaredField("memoryLimit");
         memoryField.setAccessible(true);
-        memoryField.set(service, "256m");
-        return service;
+        memoryField.set(engine, "256m");
+        return new CodeExecutionService(engine);
     }
 
     @Test

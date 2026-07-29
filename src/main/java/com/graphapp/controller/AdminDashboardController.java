@@ -3,6 +3,7 @@ package com.graphapp.controller;
 import com.graphapp.dto.AdminDashboardStats;
 import com.graphapp.dto.AlgorithmDefinitionDTO;
 import com.graphapp.dto.ReviewRequest;
+import com.graphapp.dto.TestCaseResult;
 import com.graphapp.model.ApprovalStatus;
 import com.graphapp.service.AdminDashboardService;
 import com.graphapp.service.AlgorithmContributionService;
@@ -60,5 +61,10 @@ public class AdminDashboardController {
     public ResponseEntity<AlgorithmDefinitionDTO> review(
             @PathVariable Long id, @Valid @RequestBody ReviewRequest request) {
         return ResponseEntity.ok(contributionService.review(id, request));
+    }
+
+    @PostMapping("/approvals/{id}/run-tests")
+    public ResponseEntity<List<TestCaseResult>> runTests(@PathVariable Long id) {
+        return ResponseEntity.ok(dashboardService.runAlgorithmTests(id));
     }
 }

@@ -15,7 +15,10 @@ import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
 import org.mockito.Mock;
 import org.mockito.junit.jupiter.MockitoExtension;
+import org.springframework.security.authentication.UsernamePasswordAuthenticationToken;
+import org.springframework.security.core.context.SecurityContextHolder;
 
+import org.junit.jupiter.api.AfterEach;
 import java.time.LocalDateTime;
 import java.util.List;
 import java.util.Map;
@@ -24,6 +27,7 @@ import java.util.Optional;
 import static org.junit.jupiter.api.Assertions.*;
 import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.ArgumentMatchers.argThat;
+import static org.mockito.Mockito.lenient;
 import static org.mockito.Mockito.when;
 
 @ExtendWith(MockitoExtension.class)
@@ -33,12 +37,23 @@ class AlgorithmContributionServiceImplTest {
     private AlgorithmDefinitionRepository algorithmDefinitionRepository;
     @Mock
     private TestCaseRunner testCaseRunner;
+    @Mock
+    private AuthService authService;
 
     private AlgorithmContributionServiceImpl service;
 
     @BeforeEach
     void setUp() {
-        service = new AlgorithmContributionServiceImpl(algorithmDefinitionRepository, testCaseRunner, new ObjectMapper());
+        SecurityContextHolder.getContext().setAuthentication(
+                new UsernamePasswordAuthenticationToken("test@test.com", null, List.of()));
+        lenient().when(authService.userIdFromEmail(any())).thenReturn(Optional.of(5L));
+        service = new AlgorithmContributionServiceImpl(
+                algorithmDefinitionRepository, testCaseRunner, new ObjectMapper(), authService);
+    }
+
+    @AfterEach
+    void tearDown() {
+        SecurityContextHolder.clearContext();
     }
 
     @Test
@@ -69,7 +84,7 @@ class AlgorithmContributionServiceImplTest {
     @Test
     void runTestsReturnsAllPassedTrueWhenAllTestsPass() {
         AlgorithmDefinition def = AlgorithmDefinition.builder()
-                .id(1L).name("Test").source(AlgorithmSource.CONTRIBUTED)
+                .id(1L).name("Test").source(AlgorithmSource.CONTRIBUTED).submittedBy(5L)
                 .status(ApprovalStatus.DRAFT).sourceCode("print('hello')")
                 .language(Language.PYTHON).build();
         when(algorithmDefinitionRepository.findById(1L)).thenReturn(Optional.of(def));
@@ -101,7 +116,7 @@ class AlgorithmContributionServiceImplTest {
     @Test
     void runTestsReturnsAllPassedFalseWhenSomeTestsFail() {
         AlgorithmDefinition def = AlgorithmDefinition.builder()
-                .id(1L).name("Test").source(AlgorithmSource.CONTRIBUTED)
+                .id(1L).name("Test").source(AlgorithmSource.CONTRIBUTED).submittedBy(5L)
                 .status(ApprovalStatus.DRAFT).sourceCode("print('hello')")
                 .language(Language.PYTHON).build();
         when(algorithmDefinitionRepository.findById(1L)).thenReturn(Optional.of(def));
@@ -135,7 +150,7 @@ class AlgorithmContributionServiceImplTest {
     @Test
     void runTestsReturnsAllPassedTrueWhenNoTestCases() {
         AlgorithmDefinition def = AlgorithmDefinition.builder()
-                .id(1L).name("Test").source(AlgorithmSource.CONTRIBUTED)
+                .id(1L).name("Test").source(AlgorithmSource.CONTRIBUTED).submittedBy(5L)
                 .status(ApprovalStatus.DRAFT).sourceCode("print('hello')")
                 .language(Language.PYTHON).build();
         when(algorithmDefinitionRepository.findById(1L)).thenReturn(Optional.of(def));
@@ -149,7 +164,7 @@ class AlgorithmContributionServiceImplTest {
     @Test
     void runTestsReturnsErrorWhenSourceCodeIsEmpty() {
         AlgorithmDefinition def = AlgorithmDefinition.builder()
-                .id(1L).name("Test").source(AlgorithmSource.CONTRIBUTED)
+                .id(1L).name("Test").source(AlgorithmSource.CONTRIBUTED).submittedBy(5L)
                 .status(ApprovalStatus.DRAFT).sourceCode("")
                 .processingLogic("").language(Language.PYTHON).build();
         when(algorithmDefinitionRepository.findById(1L)).thenReturn(Optional.of(def));
@@ -165,7 +180,7 @@ class AlgorithmContributionServiceImplTest {
     @Test
     void runTestsReturnsAllPassedTrueWhenNullTestCases() {
         AlgorithmDefinition def = AlgorithmDefinition.builder()
-                .id(1L).name("Test").source(AlgorithmSource.CONTRIBUTED)
+                .id(1L).name("Test").source(AlgorithmSource.CONTRIBUTED).submittedBy(5L)
                 .status(ApprovalStatus.DRAFT).sourceCode("print('hello')")
                 .language(Language.PYTHON).build();
         when(algorithmDefinitionRepository.findById(1L)).thenReturn(Optional.of(def));
@@ -179,7 +194,7 @@ class AlgorithmContributionServiceImplTest {
     @Test
     void runTestsUsesPassedSourceCodeWhenProvided() {
         AlgorithmDefinition def = AlgorithmDefinition.builder()
-                .id(1L).name("Test").source(AlgorithmSource.CONTRIBUTED)
+                .id(1L).name("Test").source(AlgorithmSource.CONTRIBUTED).submittedBy(5L)
                 .status(ApprovalStatus.DRAFT).sourceCode("").language(Language.PYTHON).build();
         when(algorithmDefinitionRepository.findById(1L)).thenReturn(Optional.of(def));
 
@@ -196,7 +211,7 @@ class AlgorithmContributionServiceImplTest {
     @Test
     void runTestsDefaultsToJavaWhenLanguageIsNull() {
         AlgorithmDefinition def = AlgorithmDefinition.builder()
-                .id(1L).name("Test").source(AlgorithmSource.CONTRIBUTED)
+                .id(1L).name("Test").source(AlgorithmSource.CONTRIBUTED).submittedBy(5L)
                 .status(ApprovalStatus.DRAFT).sourceCode("class Solution {}")
                 .build();
         when(algorithmDefinitionRepository.findById(1L)).thenReturn(Optional.of(def));
@@ -215,7 +230,7 @@ class AlgorithmContributionServiceImplTest {
     @Test
     void runTestsSerializesResultsWithJackson() throws Exception {
         AlgorithmDefinition def = AlgorithmDefinition.builder()
-                .id(1L).name("Test").source(AlgorithmSource.CONTRIBUTED)
+                .id(1L).name("Test").source(AlgorithmSource.CONTRIBUTED).submittedBy(5L)
                 .status(ApprovalStatus.DRAFT).sourceCode("print('hello')")
                 .language(Language.PYTHON).build();
         when(algorithmDefinitionRepository.findById(1L)).thenReturn(Optional.of(def));
