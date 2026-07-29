@@ -19,4 +19,6 @@ public interface AlgorithmDefinitionRepository extends JpaRepository<AlgorithmDe
     List<AlgorithmDefinition> findTop5ByOrderByCreatedAtDesc();
 
     List<AlgorithmDefinition> findAllByOrderByCreatedAtDesc();
+
+    List<AlgorithmDefinition> findBySubmittedBy(Long submittedBy);
 }

@@ -15,11 +15,14 @@ import com.fasterxml.jackson.databind.ObjectMapper;
 import lombok.RequiredArgsConstructor;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
+import org.springframework.security.core.context.SecurityContextHolder;
 import org.springframework.stereotype.Service;
 
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
+
+import com.graphapp.service.AuthService;
 
 @Service
 @RequiredArgsConstructor
@@ -28,9 +31,22 @@ public class AlgorithmContributionServiceImpl implements AlgorithmContributionSe
     private final AlgorithmDefinitionRepository algorithmDefinitionRepository;
     private final TestCaseRunner testCaseRunner;
     private final ObjectMapper objectMapper;
+    private final AuthService authService;
+
+    private Long currentUserId() {
+        String email = SecurityContextHolder.getContext().getAuthentication().getName();
+        return authService.userIdFromEmail(email)
+                .orElseThrow(() -> new IllegalStateException("User not found"));
+    }
+
+    private boolean isAdmin() {
+        return SecurityContextHolder.getContext().getAuthentication().getAuthorities().stream()
+                .anyMatch(a -> a.getAuthority().equals("ROLE_ADMIN"));
+    }
 
     @Override
     public AlgorithmDefinitionDTO submit(AlgorithmSubmitRequest request) {
+        request.setSubmittedBy(currentUserId());
         AlgorithmDefinition def = toEntity(request);
         def.setStatus(ApprovalStatus.PENDING_REVIEW);
         return toDto(algorithmDefinitionRepository.save(def));
@@ -38,6 +54,7 @@ public class AlgorithmContributionServiceImpl implements AlgorithmContributionSe
 
     @Override
     public AlgorithmDefinitionDTO saveDraft(AlgorithmSubmitRequest request) {
+        request.setSubmittedBy(currentUserId());
         AlgorithmDefinition def = toEntity(request);
         def.setStatus(ApprovalStatus.DRAFT);
         return toDto(algorithmDefinitionRepository.save(def));
@@ -55,14 +72,18 @@ public class AlgorithmContributionServiceImpl implements AlgorithmContributionSe
 
     @Override
     public List<AlgorithmDefinitionDTO> listMine() {
-        return algorithmDefinitionRepository.findAllByOrderByCreatedAtDesc().stream()
+        return algorithmDefinitionRepository.findBySubmittedBy(currentUserId()).stream()
                 .map(this::toDto)
                 .toList();
     }
 
     @Override
-    public AlgorithmDefinitionDTO getDetail(Long id) {        AlgorithmDefinition def = algorithmDefinitionRepository.findById(id)
+    public AlgorithmDefinitionDTO getDetail(Long id) {
+        AlgorithmDefinition def = algorithmDefinitionRepository.findById(id)
                 .orElseThrow(() -> new RuntimeException("Algorithm definition not found: " + id));
+        if (!isAdmin() && !def.getSubmittedBy().equals(currentUserId())) {
+            throw new RuntimeException("Access denied: you do not own this algorithm definition");
+        }
         return toDto(def);
     }
 
@@ -70,6 +91,9 @@ public class AlgorithmContributionServiceImpl implements AlgorithmContributionSe
     public AlgorithmDefinitionDTO update(Long id, AlgorithmSubmitRequest request) {
         AlgorithmDefinition def = algorithmDefinitionRepository.findById(id)
                 .orElseThrow(() -> new RuntimeException("Algorithm definition not found: " + id));
+        if (!def.getSubmittedBy().equals(currentUserId())) {
+            throw new RuntimeException("Access denied: you do not own this algorithm definition");
+        }
         def.setName(request.getName());
         def.setDescription(request.getDescription());
         def.setCategory(request.getCategory());
@@ -88,8 +112,10 @@ public class AlgorithmContributionServiceImpl implements AlgorithmContributionSe
 
     @Override
     public void delete(Long id) {
-        if (!algorithmDefinitionRepository.existsById(id)) {
-            throw new RuntimeException("Algorithm definition not found: " + id);
+        AlgorithmDefinition def = algorithmDefinitionRepository.findById(id)
+                .orElseThrow(() -> new RuntimeException("Algorithm definition not found: " + id));
+        if (!def.getSubmittedBy().equals(currentUserId())) {
+            throw new RuntimeException("Access denied: you do not own this algorithm definition");
         }
         algorithmDefinitionRepository.deleteById(id);
     }
@@ -98,6 +124,9 @@ public class AlgorithmContributionServiceImpl implements AlgorithmContributionSe
     public Map<String, Object> runTests(Long id, List<Map<String, String>> testCases, String sourceCode, Language language) {
         AlgorithmDefinition def = algorithmDefinitionRepository.findById(id)
                 .orElseThrow(() -> new RuntimeException("Algorithm definition not found: " + id));
+        if (!def.getSubmittedBy().equals(currentUserId())) {
+            throw new RuntimeException("Access denied: you do not own this algorithm definition");
+        }
 
         if (testCases == null || testCases.isEmpty()) {
             Map<String, Object> result = new LinkedHashMap<>();
