@@ -5,9 +5,8 @@ import { toast } from 'react-hot-toast';
 import { CheckCircle, XCircle, MessageSquare, ArrowLeft } from 'lucide-react';
 import { adminAPI } from '../../services/api';
 import JsonEditor from '../../components/JsonEditor';
-import TestCaseVisualizer from '../../components/TestCaseVisualizer';
 
-const TABS = ['Overview', 'Input Parameters', 'Processing Logic', 'Visualization', 'Test Results'];
+const TABS = ['Overview', 'Processing Logic', 'Test Results'];
 
 const fmtDate = (iso) => (iso ? iso.slice(0, 10) : '—');
 
@@ -60,8 +59,6 @@ const AlgorithmReviewDetail = () => {
 
   if (loading) return <p className="text-gray-400">Đang tải...</p>;
   if (!algo) return <p className="text-gray-400">Không tìm thấy thuật toán.</p>;
-
-  const accent = (algo.visualizationConfig && algo.visualizationConfig.nodeColor) || '#3b82f6';
 
   return (
     <div className="space-y-6">
@@ -125,20 +122,6 @@ const AlgorithmReviewDetail = () => {
         <p className="text-sm text-gray-700">{algo.description}</p>
       )}
 
-      {tab === 'Input Parameters' && (
-        <div className="space-y-2">
-          {(algo.inputParameters || []).map((p) => (
-            <div key={p.name} className="flex justify-between border rounded-lg p-3 text-sm">
-              <span className="font-medium">{p.name}</span>
-              <span className="text-gray-500">{p.type} • mặc định: {String(p.defaultValue)}</span>
-            </div>
-          ))}
-          {(algo.inputParameters || []).length === 0 && (
-            <p className="text-sm text-gray-400">Không có tham số.</p>
-          )}
-        </div>
-      )}
-
       {tab === 'Processing Logic' && (
         <div className="border rounded-lg overflow-hidden">
           <MonacoEditor
@@ -155,26 +138,6 @@ const AlgorithmReviewDetail = () => {
               wordWrap: 'on',
             }}
           />
-        </div>
-      )}
-
-      {tab === 'Visualization' && (
-        <div>
-          {(algo.testCases || []).length > 0 ? (
-            <div className="space-y-4">
-              <p className="text-sm text-gray-500">Graph previews from test case inputs:</p>
-              {algo.testCases.map((tc, i) => (
-                <div key={i} className="border rounded-lg p-3">
-                  <p className="text-xs font-medium text-gray-500 mb-2">Test Case #{i + 1}</p>
-                  <TestCaseVisualizer input={tc.input} />
-                </div>
-              ))}
-            </div>
-          ) : (
-            <div className="border rounded-lg p-6" style={{ height: 250 }}>
-              <TestCaseVisualizer input={algo.processingLogic} />
-            </div>
-          )}
         </div>
       )}
 

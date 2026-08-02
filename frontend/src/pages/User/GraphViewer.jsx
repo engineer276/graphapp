@@ -19,7 +19,9 @@ const COMPLEXITY = {
   'Louvain Community Detection': 'O(E log V)',
 };
 
-const edgeKey = (a, b) => [String(a), String(b)].sort().join('--');
+const edgeKey = (a, b, directed = false) => directed
+  ? `${String(a)}-->${String(b)}`
+  : [String(a), String(b)].sort().join('--');
 
 const GraphViewer = () => {
   const { id } = useParams();
@@ -39,6 +41,12 @@ const GraphViewer = () => {
   const [selectedLayout, setSelectedLayout] = useState(currentGraph?.layoutStyle || 'cose');
   const cyRef = useRef(null);
   const canvasRef = useRef(null);
+
+  useEffect(() => {
+    if (currentGraph?.layoutStyle) {
+      setSelectedLayout(currentGraph.layoutStyle);
+    }
+  }, [currentGraph?.id, currentGraph?.layoutStyle]);
 
   useEffect(() => {
     fetchGraphById(+id);
@@ -88,7 +96,7 @@ const GraphViewer = () => {
               const src = currentGraph.vertices[srcIdx];
               const tgt = currentGraph.vertices[tgtIdx];
               if (!src || !tgt) return null;
-              return edgeKey(String(src.label ?? src.id), String(tgt.label ?? tgt.id));
+              return edgeKey(String(src.label ?? src.id), String(tgt.label ?? tgt.id), currentGraph?.type === 'DIRECTED');
             })
             .filter(Boolean);
         }
@@ -98,7 +106,9 @@ const GraphViewer = () => {
 
       return {
         totalSteps: normalizedSteps.length,
-        traversalOrder: normalizedSteps.map(s => s.nodeId || s.description || '').filter(Boolean),
+        traversalOrder: normalizedSteps
+          .map(s => s.nodeId || s.toNodeId || s.fromNodeId || s.description || '')
+          .filter(Boolean),
         kind: 'steps',
         path: [],
         mst: [],
@@ -198,15 +208,6 @@ const GraphViewer = () => {
   }, [algorithmResult]);
 
   /* =======================
-      Animate path traversal on play
-  ======================= */
-  useEffect(() => {
-    if (isPlaying && traversalOrder.length > 0) {
-      canvasRef.current?.animatePath(traversalOrder, speed);
-    }
-  }, [isPlaying, speed, traversalOrder]);
-
-  /* =======================
       Build active highlight sets
   ======================= */
   const { highlightPath, highlightEdges, mstEdges } = useMemo(() => {
@@ -214,7 +215,7 @@ const GraphViewer = () => {
       const activePath = path.slice(0, currentStep + 1);
       const activeEdges = activePath
         .slice(0, -1)
-        .map((v, i) => edgeKey(activePath[i], activePath[i + 1]));
+        .map((v, i) => edgeKey(activePath[i], activePath[i + 1], currentGraph?.type === 'DIRECTED'));
       return { highlightPath: activePath, highlightEdges: activeEdges, mstEdges: [] };
     }
 
@@ -223,7 +224,7 @@ const GraphViewer = () => {
     }
 
     return { highlightPath: [], highlightEdges: [], mstEdges: [] };
-  }, [kind, path, mst, currentStep]);
+  }, [kind, path, mst, currentStep, currentGraph?.type]);
 
   if (loading) {
     return (
@@ -306,7 +307,15 @@ const GraphViewer = () => {
                   isPlaying={isPlaying}
                   currentStep={currentStep}
                   totalSteps={totalSteps}
-                  onPlayPause={() => totalSteps > 0 && setIsPlaying(p => !p)}
+                  onPlayPause={() => {
+                    if (totalSteps <= 0) return;
+                    if (currentStep >= totalSteps - 1) {
+                      setCurrentStep(0);
+                      setIsPlaying(true);
+                    } else {
+                      setIsPlaying(p => !p);
+                    }
+                  }}
                   onPrev={() => { setIsPlaying(false); setCurrentStep(s => Math.max(0, s - 1)); }}
                   onNext={() => { setIsPlaying(false); setCurrentStep(s => Math.min(totalSteps - 1, s + 1)); }}
                   onReset={() => { setIsPlaying(false); setCurrentStep(0); }}

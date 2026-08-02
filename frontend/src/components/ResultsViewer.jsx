@@ -1,7 +1,9 @@
 import React from 'react';
 import {
-  CheckCircle, XCircle, Clock, TrendingUp, Route,
-  Hash, Activity, GitBranch, Workflow, Palette, Boxes
+  Play, CheckCircle, XCircle, Clock, TrendingUp,
+  Hash, Activity, GitBranch, Workflow, Palette, Boxes,
+  ArrowRight, Layers, ListOrdered, CornerDownRight, ArrowLeft,
+  BarChart3, Award
 } from 'lucide-react';
 import {
   BarChart, Bar, XAxis, YAxis,
@@ -75,7 +77,7 @@ const MSTSteps = ({ edges }) => {
       </h4>
 
       <div className="space-y-4">
-        {edges.map((e, i) => {
+        {edges.map((e) => {
           const newVertex = !visited.has(e.from) || !visited.has(e.to);
           visited.add(e.from);
           visited.add(e.to);
@@ -109,7 +111,7 @@ const MSTSteps = ({ edges }) => {
 ======================= */
 const isColoringResult = (data) =>
   Array.isArray(data) && data.length > 0 &&
-  data.every(item => item && 'vertex' in item && 'color' in item);
+  data.every(item => item && typeof item === 'object' && 'vertex' in item && 'color' in item);
 
 const GraphColoringResult = ({ data, statistics }) => {
   if (!isColoringResult(data)) return null;
@@ -147,7 +149,7 @@ const GraphColoringResult = ({ data, statistics }) => {
 ======================= */
 const isCommunityResult = (data) =>
   Array.isArray(data) && data.length > 0 &&
-  data.every(item => item && 'vertex' in item && 'community' in item);
+  data.every(item => item && typeof item === 'object' && 'vertex' in item && 'community' in item);
 
 const CommunityDetectionResult = ({ data, statistics }) => {
   if (!isCommunityResult(data)) return null;
@@ -188,6 +190,346 @@ const CommunityDetectionResult = ({ data, statistics }) => {
               </div>
             </div>
           ))}
+      </div>
+    </div>
+  );
+};
+
+/* =======================
+   Traversal Steps (BFS/DFS)
+======================= */
+const isTraversalResult = (result) =>
+  result.steps && Array.isArray(result.steps) && result.steps.length > 0 &&
+  (result.algorithmName === 'BFS' || result.algorithmName === 'DFS');
+
+const TraversalStepsViewer = ({ result }) => {
+  if (!isTraversalResult(result)) return null;
+
+  const { steps, algorithmName, statistics } = result;
+  const visitedCount = statistics?.visitedCount ?? 0;
+  const totalVertices = statistics?.vertices ?? 0;
+  const startVertex = statistics?.startVertex ?? '';
+  const traversalOrder = statistics?.traversalOrder ?? [];
+  const isBFS = algorithmName === 'BFS';
+
+  const frontierLabel = isBFS ? 'Hàng chờ' : 'Stack';
+
+  const getStepIcon = (type) => {
+    switch (type) {
+      case 'START': return <Play className="w-4 h-4" />;
+      case 'VISIT': return <CornerDownRight className="w-4 h-4" />;
+      case 'DISCOVER': return <Hash className="w-4 h-4" />;
+      case 'BACKTRACK': return <ArrowLeft className="w-4 h-4" />;
+      case 'INIT': return <Layers className="w-4 h-4" />;
+      default: return <ArrowRight className="w-4 h-4" />;
+    }
+  };
+
+  const getStepColor = (type) => {
+    switch (type) {
+      case 'START': return 'bg-emerald-500';
+      case 'VISIT': return 'bg-blue-500';
+      case 'DISCOVER': return 'bg-amber-500';
+      case 'BACKTRACK': return 'bg-purple-500';
+      case 'INIT': return 'bg-slate-500';
+      default: return 'bg-gray-400';
+    }
+  };
+
+  const getStepBg = (type) => {
+    switch (type) {
+      case 'START': return 'bg-emerald-50 border-emerald-200';
+      case 'VISIT': return 'bg-blue-50 border-blue-200';
+      case 'DISCOVER': return 'bg-amber-50 border-amber-200';
+      case 'BACKTRACK': return 'bg-purple-50 border-purple-200';
+      case 'INIT': return 'bg-slate-50 border-slate-200';
+      default: return 'bg-gray-50 border-gray-200';
+    }
+  };
+
+  const getStepLabel = (type) => {
+    switch (type) {
+      case 'START': return 'Bắt đầu';
+      case 'VISIT': return 'Duyệt';
+      case 'DISCOVER': return 'Phát hiện';
+      case 'BACKTRACK': return 'Quay lui';
+      case 'INIT': return 'Khởi tạo';
+      default: return type;
+    }
+  };
+
+  const renderFrontier = (step) => {
+    const frontier = step.data?.frontier || step.data?.stack;
+    if (!frontier || !Array.isArray(frontier) || frontier.length === 0) return null;
+    return (
+      <div className="mt-2 flex items-center gap-1.5 text-xs text-gray-500">
+        <Layers className="w-3.5 h-3.5 flex-shrink-0" />
+        <span className="font-medium">{frontierLabel}:</span>
+        <span className="font-mono">
+          [{frontier.join(', ')}]
+        </span>
+      </div>
+    );
+  };
+
+  return (
+    <div className="card">
+      <h4 className="font-bold text-lg mb-4 flex items-center gap-2">
+        <ListOrdered className="w-5 h-5 text-indigo-600" />
+        Quá Trình Duyệt {algorithmName}{' '}
+        <span className="text-sm font-normal text-gray-500">
+          ({steps.length} bước)
+        </span>
+      </h4>
+
+      <div className="relative">
+        {/* Vertical timeline line */}
+        <div className="absolute left-5 top-3 bottom-3 w-0.5 bg-gray-200" />
+
+        <div className="space-y-3">
+          {steps
+            .filter(s => s.type !== 'INIT')
+            .map((step, i) => {
+              const stepNum = step.data?.stepNumber ?? i + 1;
+              const label = getStepLabel(step.type);
+              const color = getStepColor(step.type);
+              const bg = getStepBg(step.type);
+
+              return (
+                <div key={i} className={`relative border-2 rounded-lg p-4 ${bg} ml-3`}>
+                  {/* Timeline dot */}
+                  <div className={`absolute -left-8 top-5 w-6 h-6 rounded-full ${color} text-white flex items-center justify-center shadow-sm`}>
+                    {getStepIcon(step.type)}
+                  </div>
+
+                  <div className="flex items-start gap-3">
+                    {/* Step number */}
+                    <div className="flex-shrink-0 w-7 h-7 rounded-full bg-white border-2 border-gray-300 flex items-center justify-center text-xs font-bold text-gray-600">
+                      {stepNum}
+                    </div>
+
+                    <div className="flex-1 min-w-0">
+                      {/* Step type label */}
+                      <span className={`inline-block text-xs font-semibold px-2 py-0.5 rounded mb-1 text-white ${color}`}>
+                        {label}
+                      </span>
+
+                      {/* Main description */}
+                      <p className="text-sm font-medium text-gray-800 mt-1">
+                        {step.type === 'BACKTRACK' ? (
+                          <>
+                            <span className="text-purple-700 font-bold">{step.fromNodeId}</span>
+                            <span className="text-purple-500 mx-1.5">← quay lui →</span>
+                            <span className="text-purple-700 font-bold">{step.toNodeId}</span>
+                          </>
+                        ) : step.fromNodeId && step.toNodeId ? (
+                          <>
+                            <span className="text-blue-700 font-bold">{step.fromNodeId}</span>
+                            <span className="text-blue-500 mx-1.5">→</span>
+                            <span className="text-blue-700 font-bold">{step.toNodeId}</span>
+                          </>
+                        ) : step.nodeId ? (
+                          <span className="text-emerald-700 font-bold">{step.nodeId}</span>
+                        ) : (
+                          <span className="text-gray-500">Đang xử lý...</span>
+                        )}
+                      </p>
+
+                      {/* Description text */}
+                      {step.description && (
+                        <p className="text-xs text-gray-400 mt-0.5 truncate max-w-full">
+                          {step.description}
+                        </p>
+                      )}
+
+                      {/* Frontier/stack state */}
+                      {renderFrontier(step)}
+                    </div>
+                  </div>
+                </div>
+              );
+            })}
+        </div>
+      </div>
+
+      {/* Summary section */}
+      <div className="mt-5 bg-indigo-50 border border-indigo-100 rounded-lg p-4">
+        <h5 className="font-semibold text-sm text-indigo-800 mb-2 flex items-center gap-2">
+          <Layers className="w-4 h-4" />
+          Thống kê duyệt {algorithmName}
+        </h5>
+        <div className="grid grid-cols-2 md:grid-cols-4 gap-3 text-sm">
+          <div className="bg-white rounded p-2 text-center">
+            <div className="text-lg font-bold text-indigo-700">{visitedCount}</div>
+            <div className="text-xs text-gray-500">Đã duyệt</div>
+          </div>
+          <div className="bg-white rounded p-2 text-center">
+            <div className="text-lg font-bold text-indigo-700">{totalVertices}</div>
+            <div className="text-xs text-gray-500">Tổng đỉnh</div>
+          </div>
+          <div className="bg-white rounded p-2 text-center">
+            <div className="text-lg font-bold text-indigo-700">{steps.length}</div>
+            <div className="text-xs text-gray-500">Tổng bước</div>
+          </div>
+          <div className="bg-white rounded p-2 text-center">
+            <div className="text-sm font-bold text-indigo-700 truncate" title={startVertex}>{startVertex}</div>
+            <div className="text-xs text-gray-500">Bắt đầu</div>
+          </div>
+        </div>
+
+        {traversalOrder.length > 1 && (
+          <div className="mt-3 bg-white rounded p-3">
+            <div className="text-xs text-gray-500 mb-1">Thứ tự duyệt:</div>
+            <div className="flex gap-1.5 flex-wrap">
+              {traversalOrder.map((v, i) => (
+                <React.Fragment key={i}>
+                  <span className="px-2 py-0.5 bg-indigo-100 text-indigo-700 rounded text-xs font-medium">
+                    {v}
+                  </span>
+                  {i < traversalOrder.length - 1 && (
+                    <span className="text-indigo-300 text-xs flex items-center">→</span>
+                  )}
+                </React.Fragment>
+              ))}
+            </div>
+          </div>
+        )}
+      </div>
+    </div>
+  );
+};
+
+/* =======================
+   PageRank
+======================= */
+const isPageRankResult = (data) =>
+  Array.isArray(data) && data.length > 0 &&
+  data.every(item => item && typeof item === 'object' && 'vertex' in item && 'score' in item && 'rank' in item);
+
+const PageRankResult = ({ data, statistics }) => {
+  if (!isPageRankResult(data)) return null;
+
+  const highestScore = statistics?.highestScore ?? 0;
+  const averageScore = statistics?.averageScore ?? 0;
+
+  return (
+    <div className="card">
+      <h4 className="font-bold text-lg mb-4 flex items-center gap-2">
+        <BarChart3 className="w-5 h-5 text-orange-600" />
+        PageRank
+      </h4>
+
+      <div className="grid grid-cols-1 md:grid-cols-3 gap-4 mb-4">
+        <div className="card">Số đỉnh: {data.length}</div>
+        <div className="card">Điểm cao nhất: {highestScore.toFixed(4)}</div>
+        <div className="card">Điểm trung bình: {averageScore.toFixed(4)}</div>
+      </div>
+
+      <div className="space-y-2">
+        {data.map((item) => (
+          <div key={item.vertex} className="flex items-center gap-3 bg-orange-50 border-2 border-orange-200 rounded-lg p-3">
+            <div className="w-8 h-8 rounded-full bg-orange-600 text-white flex items-center justify-center font-bold text-sm">
+              {item.rank}
+            </div>
+            <span className="font-bold text-orange-700 w-16">{item.vertex}</span>
+            <div className="flex-1">
+              <div className="w-full bg-orange-200 rounded-full h-2.5">
+                <div
+                  className="bg-orange-600 h-2.5 rounded-full"
+                  style={{ width: `${Math.min(100, (item.score / highestScore) * 100)}%` }}
+                />
+              </div>
+            </div>
+            <span className="text-orange-700 font-semibold text-sm w-20 text-right">
+              {item.score.toFixed(4)}
+            </span>
+          </div>
+        ))}
+      </div>
+    </div>
+  );
+};
+
+/* =======================
+   Max Clique
+======================= */
+const isMaxCliqueResult = (data, algorithmName) =>
+  Array.isArray(data) && data.length > 0 &&
+  data.every(item => typeof item === 'string') &&
+  algorithmName === 'Bron-Kerbosch Max Clique';
+
+const MaxCliqueResult = ({ data, statistics, algorithmName }) => {
+  if (!isMaxCliqueResult(data, algorithmName)) return null;
+
+  const maxCliqueSize = statistics?.maxCliqueSize ?? data.length;
+
+  return (
+    <div className="card">
+      <h4 className="font-bold text-lg mb-4 flex items-center gap-2">
+        <Award className="w-5 h-5 text-red-600" />
+        Clique Lớn Nhất (Max Clique)
+      </h4>
+
+      <div className="grid grid-cols-1 md:grid-cols-3 gap-4 mb-4">
+        <div className="card">Kích thước clique: {maxCliqueSize}</div>
+        <div className="card">Số đỉnh: {data.length}</div>
+      </div>
+
+      <div className="flex gap-2 flex-wrap">
+        {data.map((v) => (
+          <span key={v} className="px-3 py-1 bg-red-100 text-red-700 rounded-lg font-medium border-2 border-red-200">
+            {v}
+          </span>
+        ))}
+      </div>
+    </div>
+  );
+};
+
+/* =======================
+   All Maximal Cliques
+======================= */
+const isCliquesListResult = (data, algorithmName) =>
+  Array.isArray(data) && data.length > 0 &&
+  data.every(item => Array.isArray(item)) &&
+  algorithmName === 'All Maximal Cliques';
+
+const CliquesListResult = ({ data, statistics, algorithmName }) => {
+  if (!isCliquesListResult(data, algorithmName)) return null;
+
+  const totalCliques = statistics?.totalMaximalCliques ?? data.length;
+  const largestSize = statistics?.largestCliqueSize ?? 0;
+
+  return (
+    <div className="card">
+      <h4 className="font-bold text-lg mb-4 flex items-center gap-2">
+        <Hash className="w-5 h-5 text-purple-600" />
+        Tất Cả Clique Tối Đại ({totalCliques})
+      </h4>
+
+      <div className="grid grid-cols-1 md:grid-cols-3 gap-4 mb-4">
+        <div className="card">Tổng clique: {totalCliques}</div>
+        <div className="card">Clique lớn nhất: {largestSize} đỉnh</div>
+      </div>
+
+      <div className="space-y-3">
+        {data.map((clique, i) => (
+          <div key={i} className="bg-purple-50 border-2 border-purple-200 rounded-lg p-4">
+            <h5 className="font-bold text-purple-700 mb-2">
+              Clique {i + 1}
+              <span className="text-sm font-normal text-purple-500 ml-2">
+                ({clique.length} đỉnh)
+              </span>
+            </h5>
+            <div className="flex gap-2 flex-wrap">
+              {clique.sort().map((v) => (
+                <span key={v} className="px-3 py-1 bg-purple-100 text-purple-700 rounded">
+                  {v}
+                </span>
+              ))}
+            </div>
+          </div>
+        ))}
       </div>
     </div>
   );
@@ -305,7 +647,9 @@ const ResultsViewer = ({ result }) => {
             {result.path && <div className="card">Bước: {result.path.length}</div>}
           </div>
 
-          {result.path && (
+          <TraversalStepsViewer result={result} />
+
+          {result.path && !isTraversalResult(result) && (
             <div className="card">
               <h4 className="font-bold mb-2">Đường đi</h4>
               <div className="flex gap-2 flex-wrap">
@@ -321,6 +665,9 @@ const ResultsViewer = ({ result }) => {
 
           <GraphColoringResult data={result.result} statistics={result.statistics} />
           <CommunityDetectionResult data={result.result} statistics={result.statistics} />
+          <PageRankResult data={result.result} statistics={result.statistics} />
+          <MaxCliqueResult data={result.result} statistics={result.statistics} algorithmName={result.algorithmName} />
+          <CliquesListResult data={result.result} statistics={result.statistics} algorithmName={result.algorithmName} />
         </>
       ) : (
         <div className="card text-red-600">{result.errorMessage}</div>

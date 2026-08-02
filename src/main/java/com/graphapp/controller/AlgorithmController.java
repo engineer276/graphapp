@@ -6,12 +6,15 @@ import com.graphapp.model.AlgorithmSource;
 import com.graphapp.model.ApprovalStatus;
 import com.graphapp.model.InputParameter;
 import com.graphapp.repository.AlgorithmDefinitionRepository;
+import com.graphapp.service.BuiltinAlgorithmRegistry;
 import com.graphapp.service.algorithm.*;
 import com.graphapp.service.execution.AlgorithmExecutionDispatcher;
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.tags.Tag;
 import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 import org.springframework.http.ResponseEntity;
 import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.web.bind.annotation.*;
@@ -21,7 +24,6 @@ import java.util.*;
 @RestController
 @RequestMapping("/api/user/algorithms")
 @RequiredArgsConstructor
-@CrossOrigin(origins = "${app.cors.allowed-origins}")
 @PreAuthorize("hasRole('USER')")
 @Tag(name = "Graph Algorithms", description = "APIs for executing graph algorithms")
 public class AlgorithmController {
@@ -32,8 +34,12 @@ public class AlgorithmController {
     private final PageRankService pageRankService;
     private final GraphColoringService graphColoringService;
     private final LouvainCommunityService louvainCommunityService;
+    private final TraversalService traversalService;
     private final AlgorithmExecutionDispatcher algorithmExecutionDispatcher;
     private final AlgorithmDefinitionRepository algorithmDefinitionRepository;
+    private final BuiltinAlgorithmRegistry builtinAlgorithmRegistry;
+
+    private static final Logger log = LoggerFactory.getLogger(AlgorithmController.class);
 
     // ============== Shortest Path Algorithms ==============
 
@@ -170,40 +176,74 @@ public class AlgorithmController {
         return ResponseEntity.ok(result);
     }
 
+    // ============== Traversal Algorithms ==============
+
+    @PostMapping("/traversal/bfs")
+    @Operation(summary = "Breadth-First Search", description = "Traverse the graph using BFS starting from the first vertex")
+    public ResponseEntity<AlgorithmResult> bfs(@Valid @RequestBody AlgorithmRequest request) {
+        AlgorithmResult result = traversalService.bfs(
+                request.getGraphId(),
+                request.getSourceVertex()
+        );
+        return ResponseEntity.ok(result);
+    }
+
+    @PostMapping("/traversal/dfs")
+    @Operation(summary = "Depth-First Search", description = "Traverse the graph using DFS starting from the first vertex")
+    public ResponseEntity<AlgorithmResult> dfs(@Valid @RequestBody AlgorithmRequest request) {
+        AlgorithmResult result = traversalService.dfs(
+                request.getGraphId(),
+                request.getSourceVertex()
+        );
+        return ResponseEntity.ok(result);
+    }
+
     // ============== Available Algorithms ==============
 
     @GetMapping("/available")
-    @Operation(summary = "List available algorithms", description = "Get all APPROVED algorithms with complexity info")
+    @Operation(summary = "List available algorithms", description = "Merge built-in algorithms (always available) with APPROVED contributed algorithms")
     public ResponseEntity<List<Map<String, Object>>> getAvailableAlgorithms() {
-        List<AlgorithmDefinition> algorithms = algorithmDefinitionRepository.findByStatus(ApprovalStatus.APPROVED);
-        List<Map<String, Object>> result = algorithms.stream().map(def -> {
-            Map<String, Object> item = new HashMap<>();
-            String slug = def.getBuiltinServiceName() != null
-                    ? def.getBuiltinServiceName()
-                    : def.getName().toLowerCase().replaceAll("\\s+", "-");
-            item.put("slug", slug);
-            item.put("name", def.getName());
-            item.put("category", def.getCategory());
-            item.put("timeComplexity", def.getTimeComplexity());
-            item.put("spaceComplexity", def.getSpaceComplexity());
-            item.put("source", def.getSource() != null ? def.getSource().name() : "BUILTIN");
+        // 1. Built-in algorithms (from code registry — always available)
+        List<Map<String, Object>> result = new ArrayList<>(builtinAlgorithmRegistry.getBuiltins());
 
-            boolean needsSource = false;
-            boolean needsTarget = false;
-            if (def.getInputParameters() != null) {
-                for (InputParameter p : def.getInputParameters()) {
-                    if ("sourceVertex".equals(p.getName()) || "source".equals(p.getName())) {
-                        needsSource = true;
-                    }
-                    if ("targetVertex".equals(p.getName()) || "target".equals(p.getName())) {
-                        needsTarget = true;
+        // 2. Contributed + APPROVED algorithms (from DB — graceful degradation)
+        try {
+            List<AlgorithmDefinition> contributed = algorithmDefinitionRepository.findByStatus(ApprovalStatus.APPROVED);
+            for (AlgorithmDefinition def : contributed) {
+                // Only include CONTRIBUTED entries (BUILTIN rows may still exist in DB from legacy seeding)
+                if (def.getSource() != AlgorithmSource.CONTRIBUTED) {
+                    continue;
+                }
+                Map<String, Object> item = new LinkedHashMap<>();
+                String slug = def.getName().toLowerCase().replaceAll("\\s+", "-");
+                item.put("slug", slug);
+                item.put("name", def.getName());
+                item.put("category", def.getCategory());
+                item.put("timeComplexity", def.getTimeComplexity());
+                item.put("spaceComplexity", def.getSpaceComplexity());
+                item.put("source", "CONTRIBUTED");
+
+                boolean needsSource = false;
+                boolean needsTarget = false;
+                if (def.getInputParameters() != null) {
+                    for (InputParameter p : def.getInputParameters()) {
+                        if ("sourceVertex".equals(p.getName()) || "source".equals(p.getName())) {
+                            needsSource = true;
+                        }
+                        if ("targetVertex".equals(p.getName()) || "target".equals(p.getName())) {
+                            needsTarget = true;
+                        }
                     }
                 }
+                item.put("needsSourceVertex", needsSource);
+                item.put("needsTargetVertex", needsTarget);
+                result.add(item);
             }
-            item.put("needsSourceVertex", needsSource);
-            item.put("needsTargetVertex", needsTarget);
-            return item;
-        }).toList();
+        } catch (Exception e) {
+            // Graceful degradation: DB unavailable — still return built-ins
+            log.warn("Could not fetch contributed algorithms from DB, returning built-ins only: {}", e.getMessage());
+        }
+
         return ResponseEntity.ok(result);
     }
 

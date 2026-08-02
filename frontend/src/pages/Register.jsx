@@ -3,7 +3,6 @@ import { useNavigate, Link } from 'react-router-dom';
 import { Network, Eye, EyeOff, AlertTriangle, CheckCircle2 } from 'lucide-react';
 import { useAuthStore } from '../store/authStore';
 import Input from '../components/ui/Input';
-import Checkbox from '../components/ui/Checkbox';
 import Button from '../components/ui/Button';
 
 const EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;

@@ -44,9 +44,14 @@ public class LouvainCommunityServiceImpl implements LouvainCommunityService {
             stats.put("communityCount", new HashSet<>(communities.values()).size());
             stats.put("vertexCount", communities.size());
 
-            return $1
-                .source("BUILTIN")
-                .build();
+            return AlgorithmResult.builder()
+                    .algorithmName("Louvain Community Detection")
+                    .executionTimeMs(0L)
+                    .result(result)
+                    .statistics(stats)
+                    .success(true)
+                    .source("BUILTIN")
+                    .build();
         } catch (Exception e) {
             log.error("Error detecting communities for graph {}", graphId, e);
             return AlgorithmResult.builder()

@@ -16,7 +16,6 @@ import java.util.List;
 @RestController
 @RequestMapping("/api/user/graphs")
 @RequiredArgsConstructor
-@CrossOrigin(origins = "${app.cors.allowed-origins}")
 @PreAuthorize("hasRole('USER')")
 @Tag(name = "Graph Management", description = "APIs for graph CRUD operations")
 public class GraphController {

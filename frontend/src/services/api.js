@@ -1,7 +1,7 @@
 import axios from 'axios';
 import { useAuthStore } from '../store/authStore';
 
-const API_BASE_URL = import.meta.env.VITE_API_URL || 'http://localhost:8080/api';
+const API_BASE_URL = import.meta.env.VITE_API_URL || '/api';
 
 const api = axios.create({
   baseURL: API_BASE_URL,
@@ -42,19 +42,21 @@ export const graphAPI = {
 };
 
 export const algorithmAPI = {
-  dijkstra: (data) => api.post('/algorithms/shortest-path/dijkstra', data),
-  bellmanFord: (data) => api.post('/algorithms/shortest-path/bellman-ford', data),
-  aStar: (data) => api.post('/algorithms/shortest-path/astar', data),
-  compareShortestPath: (data) => api.post('/algorithms/shortest-path/compare', data),
-  kruskal: (data) => api.post('/algorithms/mst/kruskal', data),
-  prim: (data) => api.post('/algorithms/mst/prim', data),
-  compareMST: (data) => api.post('/algorithms/mst/compare', data),
-  maxClique: (data) => api.post('/algorithms/clique/max', data),
-  allMaximalCliques: (data) => api.post('/algorithms/clique/all-maximal', data),
-  pageRank: (data) => api.post('/algorithms/pagerank', data),
-  topImportant: (data) => api.post('/algorithms/pagerank/top', data),
-  graphColoring: (data) => api.post('/algorithms/graph-coloring', data),
-  louvainCommunity: (data) => api.post('/algorithms/louvain-community', data),
+  dijkstra: (data) => api.post('/user/algorithms/shortest-path/dijkstra', data),
+  bellmanFord: (data) => api.post('/user/algorithms/shortest-path/bellman-ford', data),
+  aStar: (data) => api.post('/user/algorithms/shortest-path/astar', data),
+  compareShortestPath: (data) => api.post('/user/algorithms/shortest-path/compare', data),
+  kruskal: (data) => api.post('/user/algorithms/mst/kruskal', data),
+  prim: (data) => api.post('/user/algorithms/mst/prim', data),
+  compareMST: (data) => api.post('/user/algorithms/mst/compare', data),
+  maxClique: (data) => api.post('/user/algorithms/clique/max', data),
+  allMaximalCliques: (data) => api.post('/user/algorithms/clique/all-maximal', data),
+  pageRank: (data) => api.post('/user/algorithms/pagerank', data),
+  topImportant: (data) => api.post('/user/algorithms/pagerank/top', data),
+  graphColoring: (data) => api.post('/user/algorithms/graph-coloring', data),
+  louvainCommunity: (data) => api.post('/user/algorithms/louvain-community', data),
+  bfs: (data) => api.post('/user/algorithms/traversal/bfs', data),
+  dfs: (data) => api.post('/user/algorithms/traversal/dfs', data),
 };
 
 export const userAPI = {
@@ -69,7 +71,7 @@ export const userAPI = {
 };
 
 export const algorithmRegistryAPI = {
-  getCompatibility: (graphId) => api.get(`/algorithms/compatibility/${graphId}`),
+  getCompatibility: (graphId) => api.get(`/user/algorithms/compatibility/${graphId}`),
   getAvailable: () => api.get('/user/algorithms/available'),
 };
 

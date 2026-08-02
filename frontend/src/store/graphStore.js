@@ -112,7 +112,7 @@ export const useGraphStore = create((set, get) => ({
         case 'bellman-ford':
           response = await algorithmAPI.bellmanFord(requestParams);
           break;
-        case 'astar':
+        case 'a-star':
           response = await algorithmAPI.aStar(requestParams);
           break;
         case 'compare-shortest-path':
@@ -139,17 +139,34 @@ export const useGraphStore = create((set, get) => ({
         case 'louvain-community':
           response = await algorithmAPI.louvainCommunity(requestParams);
           break;
+        case 'bfs':
+          response = await algorithmAPI.bfs(requestParams);
+          break;
+        case 'dfs':
+          response = await algorithmAPI.dfs(requestParams);
+          break;
         default:
           throw new Error('Unknown algorithm type');
       }
       // All 9 builtin algorithm slugs covered
-      
+
+      if (!response.data.success) {
+        const errMsg = response.data.errorMessage || 'Unknown algorithm error';
+        toast.error(errMsg);
+        set({ algorithmResult: response.data, loading: false });
+        return null;
+      }
+
       set({ algorithmResult: response.data, loading: false });
       toast.success('Algorithm executed successfully!');
       return response.data;
     } catch (error) {
       console.error('Error running algorithm:', error);
-      toast.error('Failed to run algorithm');
+      const errMsg = error?.response?.data?.errorMessage
+        || error?.response?.data?.message
+        || error?.message
+        || 'Failed to run algorithm';
+      toast.error(errMsg);
       set({ loading: false });
       return null;
     }

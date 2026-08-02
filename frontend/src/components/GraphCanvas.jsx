@@ -17,7 +17,12 @@ const ALGORITHM_COLORS = {
   default: { primary: '#2563eb', light: '#93c5fd', dark: '#1e3a8a' }
 };
 
-const edgeKey = (a, b) => [String(a), String(b)].sort().join('--');
+// Distinct color for DFS backtracking steps ("quay lui") — matches ResultsViewer purple
+const BACKTRACK_COLOR = { primary: '#a855f7', light: '#d8b4fe', dark: '#7e22ce' };
+
+const edgeKey = (a, b, directed = false) => directed
+  ? `${String(a)}-->${String(b)}`
+  : [String(a), String(b)].sort().join('--');
 
 const LAYOUTS = ['cose', 'breadthfirst', 'circle', 'concentric', 'grid', 'dagre'];
 
@@ -95,6 +100,7 @@ const GraphCanvas = forwardRef(({
 
   const elements = useMemo(() => {
     if (!graph) return [];
+    const isDirected = graph?.type === 'DIRECTED';
     const vertexIndexMap = new Map();
     const nodes = graph.vertices.map((v, i) => {
       const id = String(v.label ?? v.id);
@@ -104,7 +110,7 @@ const GraphCanvas = forwardRef(({
     const edges = graph.edges.map(e => {
       const s = String(e.source ?? e.from);
       const t = String(e.target ?? e.to);
-      return { data: { id: edgeKey(s, t), source: s, target: t, weight: e.weight ?? 1, sourceIndex: vertexIndexMap.get(s), targetIndex: vertexIndexMap.get(t) } };
+      return { data: { id: edgeKey(s, t, isDirected), source: s, target: t, weight: e.weight ?? 1, sourceIndex: vertexIndexMap.get(s), targetIndex: vertexIndexMap.get(t) } };
     });
     return [...nodes, ...edges];
   }, [graph]);
@@ -162,12 +168,48 @@ const GraphCanvas = forwardRef(({
   const applyHighlights = useCallback(() => {
     const cy = cyRef.current;
     if (!cy || cy.elements().length === 0) return;
+    const isDirected = graph?.type === 'DIRECTED';
 
     const hlNodes = new Set(highlightPath.map(String));
     const hlEdgeKeys = new Set([
       ...highlightEdges.map(String),
-      ...mstEdges.map(e => edgeKey(e.from, e.to))
+      ...mstEdges.map(e => edgeKey(e.from, e.to, isDirected))
     ]);
+
+    const isTraversal = algorithmName === 'BFS' || algorithmName === 'DFS';
+    const visitedNodes = new Set();
+    const visitedEdgeKeys = new Set();
+    const currentNodeIds = new Set();
+    const backtrackNodes = new Set();
+    const backtrackEdgeKeys = new Set();
+
+    // BFS/DFS: accumulate visited trail + mark current/backtracking nodes distinctly
+    if (isTraversal && currentStep >= 0 && currentStep < steps.length) {
+      for (let i = 0; i <= currentStep; i++) {
+        const s = steps[i];
+        if (!s) continue;
+        const fromId = s.fromNodeId ? String(s.fromNodeId) : null;
+        const toId = s.toNodeId ? String(s.toNodeId) : null;
+        if (s.type === 'BACKTRACK') {
+          if (i === currentStep) {
+            if (fromId) backtrackNodes.add(fromId);
+            if (toId) backtrackNodes.add(toId);
+            if (fromId && toId) {
+              backtrackEdgeKeys.add(edgeKey(fromId, toId, isDirected));
+              if (isDirected) backtrackEdgeKeys.add(edgeKey(toId, fromId, isDirected));
+            }
+          }
+          continue;
+        }
+        const visitedId = s.nodeId ? String(s.nodeId) : toId;
+        if (visitedId) visitedNodes.add(visitedId);
+        if (i === currentStep && visitedId) currentNodeIds.add(visitedId);
+        if (fromId && toId) {
+          visitedEdgeKeys.add(edgeKey(fromId, toId, isDirected));
+          if (isDirected) visitedEdgeKeys.add(edgeKey(toId, fromId, isDirected));
+        }
+      }
+    }
 
     // Generic step highlighting (AlgorithmStep[])
     if (currentStep >= 0 && currentStep < steps.length) {
@@ -176,7 +218,7 @@ const GraphCanvas = forwardRef(({
       const fromId = step.fromNodeId ? String(step.fromNodeId) : null;
       const toId = step.toNodeId ? String(step.toNodeId) : null;
       if (nodeId) hlNodes.add(nodeId);
-      if (fromId && toId) hlEdgeKeys.add(edgeKey(fromId, toId));
+      if (fromId && toId) hlEdgeKeys.add(edgeKey(fromId, toId, isDirected));
       if (step.data && Array.isArray(step.data.edgeKeys)) {
         step.data.edgeKeys.forEach(k => hlEdgeKeys.add(String(k)));
       }
@@ -195,17 +237,30 @@ const GraphCanvas = forwardRef(({
         step.data.edgeIndices.forEach(([srcIdx, tgtIdx]) => {
           const srcId = idxMap.get(srcIdx);
           const tgtId = idxMap.get(tgtIdx);
-          if (srcId && tgtId) hlEdgeKeys.add(edgeKey(srcId, tgtId));
+          if (srcId && tgtId) hlEdgeKeys.add(edgeKey(srcId, tgtId, isDirected));
         });
       }
     }
 
     cy.nodes().forEach(n => {
-      if (hlNodes.has(n.id())) {
+      const id = n.id();
+      if (backtrackNodes.has(id)) {
+        n.style({
+          'background-color': BACKTRACK_COLOR.primary,
+          'border-color': BACKTRACK_COLOR.dark,
+          'border-width': 4
+        });
+      } else if (currentNodeIds.has(id) || hlNodes.has(id)) {
         n.style({
           'background-color': colors.primary,
           'border-color': colors.dark,
           'border-width': 4
+        });
+      } else if (visitedNodes.has(id)) {
+        n.style({
+          'background-color': colors.light,
+          'border-color': colors.primary,
+          'border-width': 3
         });
       } else {
         n.style({
@@ -217,13 +272,18 @@ const GraphCanvas = forwardRef(({
     });
 
     cy.edges().forEach(e => {
-      if (hlEdgeKeys.has(e.id())) {
+      const id = e.id();
+      if (backtrackEdgeKeys.has(id)) {
+        e.style({ 'line-color': BACKTRACK_COLOR.primary, 'width': 5, 'opacity': 1 });
+      } else if (hlEdgeKeys.has(id)) {
         e.style({ 'line-color': colors.primary, 'width': 5, 'opacity': 1 });
+      } else if (visitedEdgeKeys.has(id)) {
+        e.style({ 'line-color': colors.primary, 'width': 3.5, 'opacity': 0.75 });
       } else {
         e.style({ 'line-color': '#94a3b8', 'width': 2, 'opacity': 0.7 });
       }
     });
-  }, [highlightPath, highlightEdges, mstEdges, steps, currentStep, colors]);
+  }, [highlightPath, highlightEdges, mstEdges, steps, currentStep, colors, algorithmName, graph]);
 
   /* =======================
       D3 overlay (glow)
@@ -233,21 +293,25 @@ const GraphCanvas = forwardRef(({
     const svg = d3.select(overlayRef.current);
     svg.selectAll('*').remove();
     if (!cy || cy.elements().length === 0) return;
+    const isDirected = graph?.type === 'DIRECTED';
 
     const hlEdgeKeys = new Set([
       ...highlightEdges.map(String),
-      ...mstEdges.map(e => edgeKey(e.from, e.to))
+      ...mstEdges.map(e => edgeKey(e.from, e.to, isDirected))
     ]);
 
     if (currentStep >= 0 && currentStep < steps.length) {
       const step = steps[currentStep];
       const fromId = step.fromNodeId ? String(step.fromNodeId) : null;
       const toId = step.toNodeId ? String(step.toNodeId) : null;
-      if (fromId && toId) hlEdgeKeys.add(edgeKey(fromId, toId));
+      if (fromId && toId) hlEdgeKeys.add(edgeKey(fromId, toId, isDirected));
       if (step.data && Array.isArray(step.data.edgeKeys)) {
         step.data.edgeKeys.forEach(k => hlEdgeKeys.add(String(k)));
       }
     }
+
+    // BFS/DFS: keep the graph still — static highlighting only, no overlay animation
+    if (algorithmName === 'BFS' || algorithmName === 'DFS') return;
 
     cy.edges().forEach(edge => {
       if (!hlEdgeKeys.has(edge.id())) return;
@@ -397,28 +461,12 @@ const GraphCanvas = forwardRef(({
   };
 
   /* =======================
-      Imperative handle (fitGraph, animatePath)
+      Imperative handle (fitGraph)
   ======================= */
   useImperativeHandle(ref, () => ({
     fitGraph: () => {
       const cy = cyRef.current;
       if (cy) cy.fit(undefined, 50);
-    },
-    animatePath: (path, speed = 1) => {
-      const cy = cyRef.current;
-      if (!cy || !path || path.length === 0) return;
-      const baseDelay = Math.max(200, 600 / speed);
-      path.forEach((nodeId, index) => {
-        const node = cy.getElementById(String(nodeId));
-        if (!node || node.length === 0) return;
-        setTimeout(() => {
-          cy.animate({
-            center: { eles: node },
-            zoom: Math.max(cy.zoom(), 1.5),
-            duration: baseDelay * 0.8
-          });
-        }, index * baseDelay);
-      });
     }
   }), []);
 

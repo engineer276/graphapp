@@ -6,9 +6,9 @@ import PublicLanding from './pages/PublicLanding';
 import Login from './pages/Login';
 import Register from './pages/Register';
 import ForgotPassword from './pages/ForgotPassword';
-import Placeholder from './pages/Placeholder';
 import ProfilePage from './pages/ProfilePage';
 import ChangeRolePage from './pages/ChangeRolePage';
+import Notifications from './pages/Notifications';
 import ProtectedRoute from './components/ProtectedRoute';
 import UserLayout from './pages/User/UserLayout';
 import GraphList from './pages/User/GraphList';
@@ -50,6 +50,15 @@ function App() {
           element={
             <ProtectedRoute roles={['user']}>
               <ChangeRolePage />
+            </ProtectedRoute>
+          }
+        />
+
+        <Route
+          path="/notifications"
+          element={
+            <ProtectedRoute roles={['user', 'contributor', 'admin']}>
+              <Notifications />
             </ProtectedRoute>
           }
         />

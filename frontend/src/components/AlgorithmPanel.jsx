@@ -71,10 +71,20 @@ const AlgorithmPanel = ({ graphId, vertices }) => {
 
   return (
     <div className="card">
-      <h3 className="text-xl font-bold mb-4 flex items-center gap-2">
-        <BarChart3 className="w-5 h-5" />
-        Run Algorithm
-      </h3>
+      <div className="flex items-center justify-between mb-4">
+        <h3 className="text-xl font-bold flex items-center gap-2">
+          <BarChart3 className="w-5 h-5" />
+          Run Algorithm
+        </h3>
+        <button
+          onClick={retry}
+          disabled={compatLoading}
+          className="text-gray-400 hover:text-primary-600 transition-colors disabled:opacity-40"
+          title="Refresh algorithm list"
+        >
+          <RefreshCw className={`w-4 h-4 ${compatLoading ? 'animate-spin' : ''}`} />
+        </button>
+      </div>
 
       <div className="space-y-4">
         {isOffline && (

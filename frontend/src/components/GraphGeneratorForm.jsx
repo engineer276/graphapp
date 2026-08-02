@@ -1,4 +1,4 @@
-import React, { useState, useEffect, useRef } from 'react';
+import React, { useState } from 'react';
 import { useGraphStore } from '../store/graphStore';
 
 const TEMPLATES = [
@@ -11,10 +11,9 @@ const TEMPLATES = [
   { label: 'Bipartite', icon: '⟷', modelType: 'BIPARTITE', vertexCount: 12, edgeCount: 18, weighted: true, connected: true },
 ];
 
-const GraphGeneratorForm = ({ onSuccess, onFormDataChange }) => {
+const GraphGeneratorForm = ({ onSuccess }) => {
   const { generateGraph, loading } = useGraphStore();
-  const isInternalUpdate = useRef(false);
-  
+
   const [formData, setFormData] = useState({
     name: '',
     type: 'UNDIRECTED',
@@ -27,16 +26,7 @@ const GraphGeneratorForm = ({ onSuccess, onFormDataChange }) => {
     modelType: 'RANDOM',
   });
 
-  // Notify parent of form data changes for preview
-  useEffect(() => {
-    if (onFormDataChange && !isInternalUpdate.current) {
-      onFormDataChange(formData);
-    }
-    isInternalUpdate.current = false;
-  }, [formData, onFormDataChange]);
-
   const applyTemplate = (tmpl) => {
-    isInternalUpdate.current = true;
     setFormData(prev => ({
       ...prev,
       modelType: tmpl.modelType,

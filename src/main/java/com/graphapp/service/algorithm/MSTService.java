@@ -2,6 +2,7 @@ package com.graphapp.service.algorithm;
 
 import com.graphapp.dto.AlgorithmResult;
 import com.graphapp.model.Graph;
+import com.graphapp.model.GraphType;
 import com.graphapp.repository.GraphRepository;
 import com.graphapp.util.JGraphTConverter;
 import lombok.RequiredArgsConstructor;
@@ -10,6 +11,7 @@ import org.jgrapht.alg.spanning.KruskalMinimumSpanningTree;
 import org.jgrapht.alg.spanning.PrimMinimumSpanningTree;
 import org.jgrapht.graph.DefaultWeightedEdge;
 import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
 
 import java.util.*;
 import java.util.stream.Collectors;
@@ -25,9 +27,17 @@ public class MSTService {
     /**
      * Find MST using Kruskal algorithm
      */
+    @Transactional(readOnly = true)
     public AlgorithmResult kruskal(Long graphId) {
         try {
             Graph graph = getGraph(graphId);
+
+            if (graph.getType() == GraphType.DIRECTED) {
+                return buildErrorResult("Kruskal",
+                        "Minimum Spanning Tree requires an undirected graph. " +
+                        "Please create or use an undirected graph.");
+            }
+
             org.jgrapht.Graph<String, DefaultWeightedEdge> jgraph =
                     converter.toJGraphT(graph);
 
@@ -71,22 +81,40 @@ public class MSTService {
             statistics.put("totalWeight", totalWeight);
             statistics.put("algorithmType", "Greedy");
 
-            return $1
-                .source("BUILTIN")
-                .build();
+            return AlgorithmResult.builder()
+                    .algorithmName("Kruskal")
+                    .executionTimeMs(executionTime)
+                    .result(edgeList)
+                    .totalWeight(totalWeight)
+                    .statistics(statistics)
+                    .success(true)
+                    .source("BUILTIN")
+                    .build();
 
         } catch (Exception e) {
-            log.error("Error executing Kruskal algorithm", e);
-            return buildErrorResult("Kruskal", e.getMessage());
+            log.error("Error executing Kruskal algorithm for graph {}", graphId, e);
+            String message = e.getMessage();
+            if (message == null || message.isBlank()) {
+                message = "Internal error: " + e.getClass().getSimpleName();
+            }
+            return buildErrorResult("Kruskal", message);
         }
     }
 
     /**
      * Find MST using Prim algorithm
      */
+    @Transactional(readOnly = true)
     public AlgorithmResult prim(Long graphId) {
         try {
             Graph graph = getGraph(graphId);
+
+            if (graph.getType() == GraphType.DIRECTED) {
+                return buildErrorResult("Prim",
+                        "Minimum Spanning Tree requires an undirected graph. " +
+                        "Please create or use an undirected graph.");
+            }
+
             org.jgrapht.Graph<String, DefaultWeightedEdge> jgraph =
                     converter.toJGraphT(graph);
 
@@ -129,13 +157,23 @@ public class MSTService {
             statistics.put("totalWeight", totalWeight);
             statistics.put("algorithmType", "Greedy");
 
-            return $1
-                .source("BUILTIN")
-                .build();
+            return AlgorithmResult.builder()
+                    .algorithmName("Prim")
+                    .executionTimeMs(executionTime)
+                    .result(edgeList)
+                    .totalWeight(totalWeight)
+                    .statistics(statistics)
+                    .success(true)
+                    .source("BUILTIN")
+                    .build();
 
         } catch (Exception e) {
-            log.error("Error executing Prim algorithm", e);
-            return buildErrorResult("Prim", e.getMessage());
+            log.error("Error executing Prim algorithm for graph {}", graphId, e);
+            String message = e.getMessage();
+            if (message == null || message.isBlank()) {
+                message = "Internal error: " + e.getClass().getSimpleName();
+            }
+            return buildErrorResult("Prim", message);
         }
     }
 
@@ -157,7 +195,10 @@ public class MSTService {
     }
 
     private AlgorithmResult buildErrorResult(String algorithmName, String errorMessage) {
-        return $1
+        return AlgorithmResult.builder()
+                .algorithmName(algorithmName)
+                .success(false)
+                .errorMessage(errorMessage)
                 .source("BUILTIN")
                 .build();
     }

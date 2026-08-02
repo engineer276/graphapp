@@ -22,15 +22,15 @@ const useAlgorithmCompatibility = (graphId) => {
       const response = await algorithmRegistryAPI.getAvailable();
       setAlgorithms(response.data || []);
     } catch (err) {
-      console.error('Error fetching algorithms:', err);
+      console.error('Error fetching algorithms from API:', err);
+      setAlgorithms([]);
       if (!err.response) {
         setIsOffline(true);
-        setError('Backend is offline');
+        setError('Backend is offline. Please start the server.');
       } else {
         setIsOffline(false);
         setError(err.response?.data?.message || 'Failed to load algorithms');
       }
-      setAlgorithms([]);
     } finally {
       setLoading(false);
     }
@@ -38,6 +38,17 @@ const useAlgorithmCompatibility = (graphId) => {
 
   useEffect(() => {
     fetchAlgorithms();
+  }, [fetchAlgorithms]);
+
+  // Auto-refresh when user returns to the tab (admin may have approved/rejected)
+  useEffect(() => {
+    const onVisibilityChange = () => {
+      if (document.visibilityState === 'visible') {
+        fetchAlgorithms();
+      }
+    };
+    document.addEventListener('visibilitychange', onVisibilityChange);
+    return () => document.removeEventListener('visibilitychange', onVisibilityChange);
   }, [fetchAlgorithms]);
 
   return { algorithms, loading, error, isOffline, retry: fetchAlgorithms };

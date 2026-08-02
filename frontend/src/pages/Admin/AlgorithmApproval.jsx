@@ -1,7 +1,6 @@
 import React, { useEffect, useState } from 'react';
 import { useNavigate, useLocation } from 'react-router-dom';
-import { toast } from 'react-hot-toast';
-import { CheckCircle, XCircle, MessageSquare, Eye } from 'lucide-react';
+import { Eye } from 'lucide-react';
 import { adminAPI } from '../../services/api';
 
 const STATUS_TABS = ['PENDING_REVIEW', 'APPROVED', 'REJECTED'];

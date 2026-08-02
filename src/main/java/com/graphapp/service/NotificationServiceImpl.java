@@ -1,0 +1,75 @@
+package com.graphapp.service;
+
+import com.graphapp.dto.NotificationDTO;
+import com.graphapp.model.Notification;
+import com.graphapp.repository.NotificationRepository;
+import lombok.RequiredArgsConstructor;
+import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
+import java.util.List;
+import java.util.stream.Collectors;
+
+@Service
+@RequiredArgsConstructor
+public class NotificationServiceImpl implements NotificationService {
+
+    private final NotificationRepository notificationRepository;
+
+    @Override
+    public List<NotificationDTO> getUserNotifications(Long userId) {
+        return notificationRepository.findByUserIdOrderByCreatedAtDesc(userId)
+                .stream()
+                .map(this::toDTO)
+                .collect(Collectors.toList());
+    }
+
+    @Override
+    public long getUnreadCount(Long userId) {
+        return notificationRepository.countByUserIdAndReadFalse(userId);
+    }
+
+    @Override
+    @Transactional
+    public void markAsRead(Long notificationId) {
+        notificationRepository.findById(notificationId).ifPresent(n -> {
+            n.setRead(true);
+            notificationRepository.save(n);
+        });
+    }
+
+    @Override
+    @Transactional
+    public void markAllAsRead(Long userId) {
+        notificationRepository.findByUserIdOrderByCreatedAtDesc(userId)
+                .forEach(n -> {
+                    if (!n.isRead()) {
+                        n.setRead(true);
+                        notificationRepository.save(n);
+                    }
+                });
+    }
+
+    @Override
+    public void createNotification(Long userId, String type, String title, String message, Long relatedId) {
+        Notification notification = Notification.builder()
+                .userId(userId)
+                .type(type)
+                .title(title)
+                .message(message)
+                .relatedId(relatedId)
+                .build();
+        notificationRepository.save(notification);
+    }
+
+    private NotificationDTO toDTO(Notification n) {
+        return NotificationDTO.builder()
+                .id(n.getId())
+                .type(n.getType())
+                .title(n.getTitle())
+                .message(n.getMessage())
+                .relatedId(n.getRelatedId())
+                .read(n.isRead())
+                .createdAt(n.getCreatedAt())
+                .build();
+    }
+}

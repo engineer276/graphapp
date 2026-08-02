@@ -180,7 +180,10 @@ public class ShortestPathService {
     }
 
     private AlgorithmResult buildErrorResult(String algorithmName, String errorMessage) {
-        return $1
+        return AlgorithmResult.builder()
+                .algorithmName(algorithmName)
+                .success(false)
+                .errorMessage(errorMessage)
                 .source("BUILTIN")
                 .build();
     }
@@ -201,10 +204,10 @@ public class ShortestPathService {
             org.jgrapht.Graph<String, DefaultWeightedEdge> jgraph,
             String target) {
 
-        // 1. Minimum edge weight
+        // 1. Minimum edge weight (allow zero-weight edges — must be ≥0 for admissibility)
         double minEdgeWeight = jgraph.edgeSet().stream()
                 .mapToDouble(jgraph::getEdgeWeight)
-                .filter(w -> w > 0)
+                .filter(w -> w >= 0)
                 .min()
                 .orElse(0.0);
 

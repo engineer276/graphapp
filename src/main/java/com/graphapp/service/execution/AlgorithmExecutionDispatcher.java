@@ -17,6 +17,7 @@ import com.graphapp.service.algorithm.MaxCliqueService;
 import com.graphapp.service.algorithm.MSTService;
 import com.graphapp.service.algorithm.PageRankService;
 import com.graphapp.service.algorithm.ShortestPathService;
+import com.graphapp.service.algorithm.TraversalService;
 import org.springframework.stereotype.Service;
 
 import java.util.ArrayList;
@@ -35,6 +36,7 @@ public class AlgorithmExecutionDispatcher {
     private final PageRankService pageRankService;
     private final GraphColoringService graphColoringService;
     private final LouvainCommunityService louvainCommunityService;
+    private final TraversalService traversalService;
     private final CodeExecutionService codeExecutionService;
 
     public AlgorithmExecutionDispatcher(
@@ -46,6 +48,7 @@ public class AlgorithmExecutionDispatcher {
             PageRankService pageRankService,
             GraphColoringService graphColoringService,
             LouvainCommunityService louvainCommunityService,
+            TraversalService traversalService,
             CodeExecutionService codeExecutionService) {
         this.algorithmDefinitionRepository = algorithmDefinitionRepository;
         this.graphRepository = graphRepository;
@@ -55,6 +58,7 @@ public class AlgorithmExecutionDispatcher {
         this.pageRankService = pageRankService;
         this.graphColoringService = graphColoringService;
         this.louvainCommunityService = louvainCommunityService;
+        this.traversalService = traversalService;
         this.codeExecutionService = codeExecutionService;
     }
 
@@ -98,12 +102,10 @@ public class AlgorithmExecutionDispatcher {
             case "maxclique" -> result = maxCliqueService.findMaxClique(graphId);
             case "graphcoloring" -> result = graphColoringService.color(graphId);
             case "louvain" -> result = louvainCommunityService.detect(graphId);
-            case "bfs", "dfs" -> {
-                return AlgorithmResult.builder()
-                        .success(false)
-                        .errorMessage("Algorithm '" + builtin + "' is not implemented yet.")
-                        .build();
-            }
+            case "bfs" ->
+                    result = traversalService.bfs(graphId, request.getSourceVertex());
+            case "dfs" ->
+                    result = traversalService.dfs(graphId, request.getSourceVertex());
             default -> {
                 return AlgorithmResult.builder()
                         .success(false)

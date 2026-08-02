@@ -14,7 +14,6 @@ import java.util.Map;
 @RestController
 @RequestMapping("/api/public")
 @RequiredArgsConstructor
-@CrossOrigin(origins = "${app.cors.allowed-origins}")
 public class PublicController {
 
     private final AlgorithmDefinitionRepository algorithmDefinitionRepository;

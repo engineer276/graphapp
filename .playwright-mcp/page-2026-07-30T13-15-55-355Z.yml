@@ -1,0 +1,27 @@
+- generic [ref=f3e5]:
+  - generic [ref=f3e6]:
+    - generic [ref=f3e7]: GraphGen Studio
+    - heading "Sign In" [level=1] [ref=f3e14]
+    - paragraph [ref=f3e15]: Welcome back — sign in to continue
+  - generic [ref=f3e17]:
+    - generic [ref=f3e18]:
+      - generic [ref=f3e19]: Email
+      - textbox "Email" [ref=f3e21]:
+        - /placeholder: you@example.com
+    - generic [ref=f3e22]:
+      - generic [ref=f3e23]:
+        - generic [ref=f3e24]: Password
+        - link "Forgot password?" [ref=f3e25] [cursor=pointer]:
+          - /url: /forgot-password
+      - generic [ref=f3e27]:
+        - textbox "Password" [ref=f3e28]:
+          - /placeholder: ••••••••
+        - button "Show password" [ref=f3e30] [cursor=pointer]
+    - generic [ref=f3e35] [cursor=pointer]:
+      - checkbox "Remember me" [ref=f3e36]
+      - text: Remember me
+    - button "Sign In" [ref=f3e37] [cursor=pointer]
+  - paragraph [ref=f3e38]:
+    - text: Don’t have an account?
+    - link "Sign up" [ref=f3e39] [cursor=pointer]:
+      - /url: /register

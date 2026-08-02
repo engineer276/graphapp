@@ -17,11 +17,6 @@ const UserDetail = () => {
 
   useEffect(() => {
     setLoading(true);
-    fetchUser();
-  }, [id]);
-
-  const fetchUser = () => {
-    // getUser is exposed via /api/admin/users/{id}; reuse list then find for simplicity
     userAPI
       .list({ size: 200 })
       .then((res) => {
@@ -34,7 +29,7 @@ const UserDetail = () => {
       })
       .catch(() => setUser(null))
       .finally(() => setLoading(false));
-  };
+  }, [id]);
 
   const save = async () => {
     setSaving(true);

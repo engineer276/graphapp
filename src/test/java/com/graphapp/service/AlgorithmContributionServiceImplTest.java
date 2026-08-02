@@ -39,6 +39,12 @@ class AlgorithmContributionServiceImplTest {
     private TestCaseRunner testCaseRunner;
     @Mock
     private AuthService authService;
+    @Mock
+    private NotificationService notificationService;
+    @Mock
+    private com.graphapp.repository.UserRepository userRepository;
+    @Mock
+    private BuiltinAlgorithmRegistry builtinAlgorithmRegistry;
 
     private AlgorithmContributionServiceImpl service;
 
@@ -48,7 +54,8 @@ class AlgorithmContributionServiceImplTest {
                 new UsernamePasswordAuthenticationToken("test@test.com", null, List.of()));
         lenient().when(authService.userIdFromEmail(any())).thenReturn(Optional.of(5L));
         service = new AlgorithmContributionServiceImpl(
-                algorithmDefinitionRepository, testCaseRunner, new ObjectMapper(), authService);
+                algorithmDefinitionRepository, testCaseRunner, new ObjectMapper(), authService,
+                notificationService, userRepository, builtinAlgorithmRegistry);
     }
 
     @AfterEach

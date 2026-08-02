@@ -16,7 +16,6 @@ import org.springframework.web.bind.annotation.*;
 @RestController
 @RequestMapping("/api/user/graphs")
 @RequiredArgsConstructor
-@CrossOrigin(origins = "${app.cors.allowed-origins}")
 @PreAuthorize("hasRole('USER')")
 @Tag(name = "Import/Export", description = "APIs for importing and exporting graphs")
 public class ExportController {

@@ -8,8 +8,10 @@ import com.graphapp.model.AlgorithmDefinition;
 import com.graphapp.model.AlgorithmSource;
 import com.graphapp.model.ApprovalStatus;
 import com.graphapp.model.Language;
+import com.graphapp.model.Role;
 import com.graphapp.model.TestCase;
 import com.graphapp.repository.AlgorithmDefinitionRepository;
+import com.graphapp.repository.UserRepository;
 import com.graphapp.service.execution.TestCaseRunner;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import lombok.RequiredArgsConstructor;
@@ -32,6 +34,9 @@ public class AlgorithmContributionServiceImpl implements AlgorithmContributionSe
     private final TestCaseRunner testCaseRunner;
     private final ObjectMapper objectMapper;
     private final AuthService authService;
+    private final NotificationService notificationService;
+    private final UserRepository userRepository;
+    private final BuiltinAlgorithmRegistry builtinAlgorithmRegistry;
 
     private Long currentUserId() {
         String email = SecurityContextHolder.getContext().getAuthentication().getName();
@@ -46,6 +51,7 @@ public class AlgorithmContributionServiceImpl implements AlgorithmContributionSe
 
     @Override
     public AlgorithmDefinitionDTO submit(AlgorithmSubmitRequest request) {
+        validateSlugNotBuiltin(request.getName());
         request.setSubmittedBy(currentUserId());
         AlgorithmDefinition def = toEntity(request);
         def.setStatus(ApprovalStatus.PENDING_REVIEW);
@@ -54,10 +60,25 @@ public class AlgorithmContributionServiceImpl implements AlgorithmContributionSe
 
     @Override
     public AlgorithmDefinitionDTO saveDraft(AlgorithmSubmitRequest request) {
+        validateSlugNotBuiltin(request.getName());
         request.setSubmittedBy(currentUserId());
         AlgorithmDefinition def = toEntity(request);
         def.setStatus(ApprovalStatus.DRAFT);
         return toDto(algorithmDefinitionRepository.save(def));
+    }
+
+    /**
+     * Rejects submission if the algorithm name (when converted to slug form)
+     * collides with a built-in algorithm slug.
+     */
+    private void validateSlugNotBuiltin(String name) {
+        if (name == null || name.isBlank()) return;
+        String slug = name.toLowerCase().replaceAll("\\s+", "-");
+        if (builtinAlgorithmRegistry.getBuiltinSlugs().contains(slug)) {
+            throw new IllegalArgumentException(
+                    "Algorithm name '" + name + "' conflicts with a built-in algorithm. "
+                    + "Please choose a different name.");
+        }
     }
 
     @Override
@@ -192,15 +213,43 @@ public class AlgorithmContributionServiceImpl implements AlgorithmContributionSe
                 .orElseThrow(() -> new RuntimeException("Algorithm definition not found: " + id));
 
         ApprovalStatus status;
+        String actionLabel;
         switch (request.getAction() == null ? "" : request.getAction().toUpperCase()) {
-            case "APPROVE" -> status = ApprovalStatus.APPROVED;
-            case "REJECT" -> status = ApprovalStatus.REJECTED;
-            default -> status = ApprovalStatus.PENDING_REVIEW;
+            case "APPROVE" -> {
+                status = ApprovalStatus.APPROVED;
+                actionLabel = "approved";
+            }
+            case "REJECT" -> {
+                status = ApprovalStatus.REJECTED;
+                actionLabel = "rejected";
+            }
+            default -> {
+                status = ApprovalStatus.PENDING_REVIEW;
+                actionLabel = "changes requested";
+            }
         }
         def.setStatus(status);
         def.setReviewFeedback(request.getFeedback());
         def.setQualityRating(request.getQualityRating());
-        return toDto(algorithmDefinitionRepository.save(def));
+        AlgorithmDefinitionDTO dto = toDto(algorithmDefinitionRepository.save(def));
+
+        // Notify the algorithm submitter
+        String type = switch (status) {
+            case APPROVED -> "ALGORITHM_APPROVED";
+            case REJECTED -> "ALGORITHM_REJECTED";
+            default -> "ALGORITHM_CHANGES_REQUESTED";
+        };
+        notificationService.createNotification(
+                def.getSubmittedBy(),
+                type,
+                "Algorithm " + actionLabel,
+                "Your algorithm '" + def.getName() + "' has been " + actionLabel + "."
+                        + (request.getFeedback() != null && !request.getFeedback().isBlank()
+                            ? " Feedback: " + request.getFeedback() : ""),
+                def.getId()
+        );
+
+        return dto;
     }
 
     private AlgorithmDefinition toEntity(AlgorithmSubmitRequest request) {

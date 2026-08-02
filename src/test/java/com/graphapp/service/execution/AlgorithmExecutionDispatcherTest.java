@@ -12,6 +12,7 @@ import com.graphapp.service.algorithm.MaxCliqueService;
 import com.graphapp.service.algorithm.MSTService;
 import com.graphapp.service.algorithm.PageRankService;
 import com.graphapp.service.algorithm.ShortestPathService;
+import com.graphapp.service.algorithm.TraversalService;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
@@ -49,6 +50,8 @@ class AlgorithmExecutionDispatcherTest {
     @Mock
     private LouvainCommunityService louvainCommunityService;
     @Mock
+    private TraversalService traversalService;
+    @Mock
     private CodeExecutionService codeExecutionService;
 
     private AlgorithmExecutionDispatcher dispatcher;
@@ -58,7 +61,7 @@ class AlgorithmExecutionDispatcherTest {
         dispatcher = new AlgorithmExecutionDispatcher(
                 algorithmDefinitionRepository, graphRepository, shortestPathService,
                 mstService, maxCliqueService, pageRankService, graphColoringService,
-                louvainCommunityService, codeExecutionService);
+                louvainCommunityService, traversalService, codeExecutionService);
     }
 
     @Test
@@ -83,14 +86,14 @@ class AlgorithmExecutionDispatcherTest {
 
     @Test
     void unimplementedBuiltinReturnsError() {
-        AlgorithmDefinition def = builtin("bfs");
+        AlgorithmDefinition def = builtin("nonexistent");
         when(algorithmDefinitionRepository.findById(2L)).thenReturn(Optional.of(def));
 
         AlgorithmResult result = dispatcher.execute(
                 AlgorithmExecuteRequest.builder().algorithmId(2L).graphId(10L).build());
 
         assertFalse(result.isSuccess());
-        assertTrue(result.getErrorMessage().contains("not implemented"));
+        assertTrue(result.getErrorMessage().contains("Unknown builtin service"));
     }
 
     @Test

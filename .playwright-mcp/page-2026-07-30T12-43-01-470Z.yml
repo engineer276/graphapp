@@ -1,0 +1,15 @@
+- generic [ref=f1e3]:
+  - banner [ref=f1e4]:
+    - generic [ref=f1e5]:
+      - generic [ref=f1e6]: GraphGen
+      - navigation [ref=f1e13]:
+        - link "My Graphs" [ref=f1e14] [cursor=pointer]:
+          - /url: /user/graphs
+        - link "Create New" [ref=f1e20] [cursor=pointer]:
+          - /url: /user/graphs/new
+        - link "History" [ref=f1e23] [cursor=pointer]:
+          - /url: /user/history
+    - button "MT Mst Test" [ref=f1e29] [cursor=pointer]:
+      - generic [ref=f1e30]: MT
+      - generic [ref=f1e32]: Mst Test
+  - main [ref=f1e33]

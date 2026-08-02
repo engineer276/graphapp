@@ -25,5 +25,14 @@
     "react": {
       "version": "detect"
     }
-  }
+  },
+  "ignorePatterns": ["dist/", "node_modules/"],
+  "overrides": [
+    {
+      "files": ["*.config.js"],
+      "env": {
+        "node": true
+      }
+    }
+  ]
 }

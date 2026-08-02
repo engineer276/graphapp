@@ -44,9 +44,14 @@ public class GraphColoringServiceImpl implements GraphColoringService {
             stats.put("colorCount", new HashSet<>(coloring.values()).size());
             stats.put("vertexCount", coloring.size());
 
-            return $1
-                .source("BUILTIN")
-                .build();
+            return AlgorithmResult.builder()
+                    .algorithmName("Bounded-Degree Graph Coloring")
+                    .executionTimeMs(0L)
+                    .result(result)
+                    .statistics(stats)
+                    .success(true)
+                    .source("BUILTIN")
+                    .build();
         } catch (Exception e) {
             log.error("Error coloring graph {}", graphId, e);
             return AlgorithmResult.builder()

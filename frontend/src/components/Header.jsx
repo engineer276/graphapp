@@ -4,6 +4,7 @@ import { Network, LogOut, User as UserIcon, ChevronDown, ArrowUpCircle } from 'l
 import { useAuthStore } from '../store/authStore';
 import { profileAPI } from '../services/api';
 import toast from 'react-hot-toast';
+import NotificationBell from './NotificationBell';
 
 const ROLE_NAV = {
   admin: [
@@ -78,7 +79,9 @@ export default function Header() {
         </div>
 
         {user ? (
-          <div className="relative" ref={menuRef}>
+          <div className="flex items-center gap-2">
+            <NotificationBell />
+            <div className="relative" ref={menuRef}>
             <button
               type="button"
               onClick={() => setOpen((v) => !v)}
@@ -146,6 +149,7 @@ export default function Header() {
                 </button>
               </div>
             )}
+          </div>
           </div>
         ) : (
           <Link

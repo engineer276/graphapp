@@ -15,7 +15,6 @@ import java.util.UUID;
 
 @RestController
 @RequestMapping("/api/user")
-@CrossOrigin(origins = "${app.cors.allowed-origins}")
 @PreAuthorize("hasRole('USER')")
 public class UploadController {
 

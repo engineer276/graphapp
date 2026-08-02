@@ -1,0 +1,48 @@
+- generic [ref=e40]:
+  - banner [ref=e41]:
+    - generic [ref=e42]:
+      - generic [ref=e43]: GraphGen
+      - navigation [ref=e50]:
+        - link "My Graphs" [ref=e51] [cursor=pointer]:
+          - /url: /user/graphs
+        - link "Create New" [ref=e57] [cursor=pointer]:
+          - /url: /user/graphs/new
+        - link "History" [ref=e60] [cursor=pointer]:
+          - /url: /user/history
+    - button "MT Mst Test" [ref=e66] [cursor=pointer]:
+      - generic [ref=e67]: MT
+      - generic [ref=e69]: Mst Test
+  - main [ref=e70]:
+    - generic [ref=e71]:
+      - generic [ref=e72]:
+        - generic [ref=e73]:
+          - heading "My Graphs" [level=1] [ref=e74]
+          - paragraph [ref=e75]: Manage and view your created graphs
+        - generic [ref=e76]:
+          - button "Import" [ref=e77] [cursor=pointer]
+          - button "Create New" [ref=e81] [cursor=pointer]
+      - generic [ref=e83]:
+        - generic [ref=e84]:
+          - generic [ref=e86]:
+            - heading "Directed Test" [level=3] [ref=e87]
+            - generic [ref=e88]:
+              - paragraph [ref=e89]: 6 vertices • 9 edges
+              - paragraph [ref=e90]: Directed • Weighted
+          - generic [ref=e97]: "Created: 7/30/2026"
+          - generic [ref=e98]:
+            - button "View" [ref=e99] [cursor=pointer]
+            - button "Export JSON" [ref=e103] [cursor=pointer]
+            - button "Export CSV" [ref=e109] [cursor=pointer]
+            - button [ref=e113] [cursor=pointer]
+        - generic [ref=e117]:
+          - generic [ref=e119]:
+            - heading "MST Test" [level=3] [ref=e120]
+            - generic [ref=e121]:
+              - paragraph [ref=e122]: 6 vertices • 9 edges
+              - paragraph [ref=e123]: Undirected • Weighted
+          - generic [ref=e130]: "Created: 7/30/2026"
+          - generic [ref=e131]:
+            - button "View" [ref=e132] [cursor=pointer]
+            - button "Export JSON" [ref=e136] [cursor=pointer]
+            - button "Export CSV" [ref=e142] [cursor=pointer]
+            - button [ref=e146] [cursor=pointer]

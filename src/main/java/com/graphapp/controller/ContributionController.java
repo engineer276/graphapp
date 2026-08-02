@@ -2,14 +2,17 @@ package com.graphapp.controller;
 
 import com.graphapp.dto.AlgorithmDefinitionDTO;
 import com.graphapp.dto.AlgorithmSubmitRequest;
+import com.graphapp.model.Language;
+import com.graphapp.model.Role;
+import com.graphapp.repository.UserRepository;
 import com.graphapp.service.AlgorithmContributionService;
+import com.graphapp.service.NotificationService;
 import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
 import org.springframework.http.ResponseEntity;
 import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.web.bind.annotation.*;
 
-import com.graphapp.model.Language;
 import java.util.ArrayList;
 import java.util.LinkedHashMap;
 import java.util.List;
@@ -18,15 +21,29 @@ import java.util.Map;
 @RestController
 @RequestMapping("/api/contributor/algorithms")
 @RequiredArgsConstructor
-@CrossOrigin(origins = "${app.cors.allowed-origins}")
 @PreAuthorize("hasRole('CONTRIBUTOR')")
 public class ContributionController {
 
     private final AlgorithmContributionService contributionService;
+    private final NotificationService notificationService;
+    private final UserRepository userRepository;
 
     @PostMapping
     public ResponseEntity<AlgorithmDefinitionDTO> submit(@Valid @RequestBody AlgorithmSubmitRequest request) {
-        return ResponseEntity.ok(contributionService.submit(request));
+        AlgorithmDefinitionDTO dto = contributionService.submit(request);
+
+        // Notify all admin users about the new submission
+        userRepository.findByRole(Role.ADMIN).forEach(admin ->
+            notificationService.createNotification(
+                    admin.getId(),
+                    "NEW_ALGORITHM_SUBMITTED",
+                    "New Algorithm Submitted",
+                    "A new algorithm '" + dto.getName() + "' has been submitted for review",
+                    dto.getId()
+            )
+        );
+
+        return ResponseEntity.ok(dto);
     }
 
     @PostMapping("/draft")

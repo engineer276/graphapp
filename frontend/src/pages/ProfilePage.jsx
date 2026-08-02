@@ -18,7 +18,7 @@ const STATUS_ICONS = {
 };
 
 export default function ProfilePage() {
-  const { user, logout } = useAuthStore();
+  const { user } = useAuthStore();
   const navigate = useNavigate();
   const [displayName, setDisplayName] = useState(user?.name || '');
   const [saving, setSaving] = useState(false);
@@ -34,7 +34,7 @@ export default function ProfilePage() {
     }
     setSaving(true);
     try {
-      const res = await profileAPI.update({ displayName: displayName.trim() });
+      await profileAPI.update({ displayName: displayName.trim() });
       const updated = { ...user, name: displayName.trim() };
       useAuthStore.setState({ user: updated });
       localStorage.setItem('graphgen_user', JSON.stringify(updated));

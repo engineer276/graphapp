@@ -154,7 +154,10 @@ public class MaxCliqueService {
     }
 
     private AlgorithmResult buildErrorResult(String algorithmName, String errorMessage) {
-        return $1
+        return AlgorithmResult.builder()
+                .algorithmName(algorithmName)
+                .success(false)
+                .errorMessage(errorMessage)
                 .source("BUILTIN")
                 .build();
     }

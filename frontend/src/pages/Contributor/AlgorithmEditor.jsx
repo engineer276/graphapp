@@ -476,7 +476,7 @@ const AlgorithmEditor = () => {
           </details>
         )}
         <p className="text-xs text-gray-400">
-          Test execution runs the code in the Docker sandbox. The "Send to Admin" button
+          Test execution runs the code in the Docker sandbox. The &quot;Send to Admin&quot; button
           is enabled once all test cases pass.
         </p>
       </div>
