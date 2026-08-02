@@ -1,11 +1,11 @@
 package com.graphapp.service.algorithm;
 
 import com.graphapp.dto.AlgorithmResult;
-import com.graphapp.model.Graph;
 import com.graphapp.repository.GraphRepository;
 import com.graphapp.util.JGraphTConverter;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
+import org.jgrapht.Graph;
 import org.jgrapht.alg.scoring.PageRank;
 import org.jgrapht.graph.DefaultEdge;
 import org.springframework.stereotype.Service;
@@ -26,8 +26,8 @@ public class PageRankService {
      */
     public AlgorithmResult calculatePageRank(Long graphId, Double dampingFactor, Integer maxIterations) {
         try {
-            Graph graph = getGraph(graphId);
-            org.jgrapht.Graph<String, DefaultEdge> jgraph = converter.toSimpleGraph(graph);
+            com.graphapp.model.Graph graph = getGraph(graphId);
+            Graph<String, DefaultEdge> jgraph = converter.toSimpleGraph(graph);
 
             // Default parameters
             double damping = dampingFactor != null ? dampingFactor : 0.85;
@@ -35,8 +35,7 @@ public class PageRankService {
 
             long startTime = System.currentTimeMillis();
 
-            PageRank<String, DefaultEdge> pageRank = new PageRank<>(jgraph, damping, iterations);
-            Map<String, Double> scores = pageRank.getScores();
+            Map<String, Double> scores = calculatePageRankOnGraph(jgraph, damping, iterations);
 
             long executionTime = System.currentTimeMillis() - startTime;
 
@@ -94,6 +93,14 @@ public class PageRankService {
     }
 
     /**
+     * Calculate PageRank scores on a JGraphT graph (testable, no Spring deps)
+     */
+    Map<String, Double> calculatePageRankOnGraph(Graph<String, DefaultEdge> graph, double dampingFactor, int maxIterations) {
+        PageRank<String, DefaultEdge> pageRank = new PageRank<>(graph, dampingFactor, maxIterations);
+        return pageRank.getScores();
+    }
+
+    /**
      * Find most important vertices (top N by PageRank)
      */
     public AlgorithmResult findMostImportantVertices(Long graphId, Integer topN) {
@@ -132,7 +139,7 @@ public class PageRankService {
         }
     }
 
-    private Graph getGraph(Long graphId) {
+    private com.graphapp.model.Graph getGraph(Long graphId) {
         return graphRepository.findById(graphId)
                 .orElseThrow(() -> new RuntimeException("Graph not found with id: " + graphId));
     }
