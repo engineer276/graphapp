@@ -234,9 +234,16 @@ const GraphViewer = () => {
       algorithmResult?.algorithmName === 'Bron-Kerbosch Max Clique' &&
       Array.isArray(algorithmResult.result)
     ) {
+      const cliqueVertices = algorithmResult.result.map(String);
+      const cliqueEdges = [];
+      for (let i = 0; i < cliqueVertices.length; i++) {
+        for (let j = i + 1; j < cliqueVertices.length; j++) {
+          cliqueEdges.push(edgeKey(cliqueVertices[i], cliqueVertices[j], currentGraph?.type === 'DIRECTED'));
+        }
+      }
       return {
-        highlightPath: algorithmResult.result.map(String),
-        highlightEdges: [],
+        highlightPath: cliqueVertices,
+        highlightEdges: cliqueEdges,
         mstEdges: []
       };
     }
