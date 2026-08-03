@@ -229,8 +229,20 @@ const GraphViewer = () => {
       return { highlightPath: [], highlightEdges: [], mstEdges: mst.slice(0, currentStep + 1) };
     }
 
+    // Max Clique: static result (List<String> of vertex names) — highlight the clique vertices
+    if (
+      algorithmResult?.algorithmName === 'Bron-Kerbosch Max Clique' &&
+      Array.isArray(algorithmResult.result)
+    ) {
+      return {
+        highlightPath: algorithmResult.result.map(String),
+        highlightEdges: [],
+        mstEdges: []
+      };
+    }
+
     return { highlightPath: [], highlightEdges: [], mstEdges: [] };
-  }, [kind, path, mst, currentStep, currentGraph?.type]);
+  }, [kind, path, mst, currentStep, currentGraph?.type, algorithmResult]);
 
   /* =======================
       PageRank node scores (canvas coloring) — vertex labels are the ids
