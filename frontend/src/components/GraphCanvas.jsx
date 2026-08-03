@@ -4,6 +4,7 @@ import cytoscape from 'cytoscape';
 import cytoscapeDagre from 'cytoscape-dagre';
 import * as d3 from 'd3';
 import { ZoomIn, ZoomOut, Maximize, Hand } from 'lucide-react';
+import { pagerankColor, pagerankNodeSize, PAGERANK_NODE_MIN, PAGERANK_NODE_MAX } from '../utils/pagerank';
 
 /* =======================
    Algorithm Colors
@@ -14,6 +15,7 @@ const ALGORITHM_COLORS = {
   'A*': { primary: '#8b5cf6', light: '#c4b5fd', dark: '#6d28d9' },
   Kruskal: { primary: '#f59e0b', light: '#fde68a', dark: '#d97706' },
   Prim: { primary: '#ef4444', light: '#fca5a5', dark: '#dc2626' },
+  PageRank: { primary: '#ea580c', light: '#fdba74', dark: '#9a3412' },
   default: { primary: '#2563eb', light: '#93c5fd', dark: '#1e3a8a' }
 };
 
@@ -67,6 +69,7 @@ const GraphCanvas = forwardRef(({
   layout = 'cose',
   onCyReady,
   isPreview = false,
+  nodeScores,
 }, ref) => {
   const containerRef = useRef();
   const cyRef = useRef(null);
@@ -163,6 +166,18 @@ const GraphCanvas = forwardRef(({
   const cyLayout = useMemo(() => buildLayout(LAYOUTS.includes(layout) ? layout : 'cose'), [layout]);
 
   /* =======================
+      PageRank score domain (shared ramp)
+  ======================= */
+  const scoreDomain = useMemo(() => {
+    if (!nodeScores) return null;
+    const values = Object.values(nodeScores)
+      .map(s => s?.score)
+      .filter(v => typeof v === 'number');
+    if (values.length === 0) return null;
+    return { min: Math.min(...values), max: Math.max(...values) };
+  }, [nodeScores]);
+
+  /* =======================
       Highlight application
   ======================= */
   const applyHighlights = useCallback(() => {
@@ -244,7 +259,21 @@ const GraphCanvas = forwardRef(({
 
     cy.nodes().forEach(n => {
       const id = n.id();
-      if (backtrackNodes.has(id)) {
+      if (nodeScores && scoreDomain) {
+        const entry = nodeScores[id];
+        const score = typeof entry?.score === 'number'
+          ? entry.score
+          : (scoreDomain.min + scoreDomain.max) / 2; // missing entry → mid-ramp, never indigo
+        const size = pagerankNodeSize(score, scoreDomain.min, scoreDomain.max);
+        n.style({
+          'background-color': pagerankColor(score, scoreDomain.min, scoreDomain.max),
+          'border-color': '#9a3412',
+          'border-width': 2 + ((size - PAGERANK_NODE_MIN) / (PAGERANK_NODE_MAX - PAGERANK_NODE_MIN)) * 3,
+          'width': size,
+          'height': size,
+          'text-outline-color': '#7c2d12'
+        });
+      } else if (backtrackNodes.has(id)) {
         n.style({
           'background-color': BACKTRACK_COLOR.primary,
           'border-color': BACKTRACK_COLOR.dark,
@@ -283,7 +312,7 @@ const GraphCanvas = forwardRef(({
         e.style({ 'line-color': '#94a3b8', 'width': 2, 'opacity': 0.7 });
       }
     });
-  }, [highlightPath, highlightEdges, mstEdges, steps, currentStep, colors, algorithmName, graph]);
+  }, [highlightPath, highlightEdges, mstEdges, steps, currentStep, colors, algorithmName, graph, nodeScores, scoreDomain]);
 
   /* =======================
       D3 overlay (glow)
@@ -418,9 +447,14 @@ const GraphCanvas = forwardRef(({
     const onNodeOver = (evt) => {
       const node = evt.target;
       const label = node.data('label');
-      const degree = node.connectedEdges().length;
       const pos = node.renderedPosition();
-      setTooltip({ visible: true, content: `${label}  •  Degree: ${degree}`, x: pos.x, y: pos.y });
+      const entry = nodeScores && nodeScores[label];
+      if (entry && typeof entry.score === 'number') {
+        setTooltip({ visible: true, content: `${label}  •  Score: ${entry.score.toFixed(4)}  •  Rank: #${entry.rank}`, x: pos.x, y: pos.y });
+      } else {
+        const degree = node.connectedEdges().length;
+        setTooltip({ visible: true, content: `${label}  •  Degree: ${degree}`, x: pos.x, y: pos.y });
+      }
     };
     const onNodeOut = () => setTooltip(t => (t.visible ? { visible: false, content: '', x: 0, y: 0 } : t));
     const onEdgeOver = (evt) => {
@@ -444,7 +478,7 @@ const GraphCanvas = forwardRef(({
       cy.off('mouseover', 'edge', onEdgeOver);
       cy.off('mouseout', 'edge', onEdgeOut);
     };
-  }, [cyReady, applyHighlights]);
+  }, [cyReady, applyHighlights, nodeScores]);
 
   /* =======================
      Floating controls

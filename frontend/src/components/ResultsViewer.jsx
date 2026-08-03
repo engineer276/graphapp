@@ -9,6 +9,7 @@ import {
   BarChart, Bar, XAxis, YAxis,
   CartesianGrid, Tooltip, ResponsiveContainer
 } from 'recharts';
+import { pagerankColor, PAGERANK_LOW, PAGERANK_HIGH } from '../utils/pagerank';
 
 /* =======================
    Helpers – MST
@@ -17,6 +18,7 @@ const parseMSTEdges = (resultData) => {
   if (!Array.isArray(resultData)) return [];
   return resultData
     .map((edgeStr, index) => {
+      if (typeof edgeStr !== 'string') return null; // ponytail: non-MST results (PageRank/coloring/louvain) are object arrays — skip, don't crash
       const match = edgeStr.match(/^(.+?)-(.+?)\s*\((.+?)\)$/);
       if (!match) return null;
       return {
@@ -411,6 +413,13 @@ const PageRankResult = ({ data, statistics }) => {
 
   const highestScore = statistics?.highestScore ?? 0;
   const averageScore = statistics?.averageScore ?? 0;
+  const dampingFactor = statistics?.dampingFactor ?? 0.85;
+  const maxIterations = statistics?.maxIterations ?? 100;
+
+  const scores = data.map(item => item.score);
+  const minScore = Math.min(...scores);
+  const maxScore = Math.max(...scores);
+  const totalScore = scores.reduce((sum, s) => sum + s, 0);
 
   return (
     <div className="card">
@@ -419,15 +428,31 @@ const PageRankResult = ({ data, statistics }) => {
         PageRank
       </h4>
 
-      <div className="grid grid-cols-1 md:grid-cols-3 gap-4 mb-4">
+      <div className="grid grid-cols-2 md:grid-cols-5 gap-3 mb-4">
         <div className="card">Số đỉnh: {data.length}</div>
         <div className="card">Điểm cao nhất: {highestScore.toFixed(4)}</div>
         <div className="card">Điểm trung bình: {averageScore.toFixed(4)}</div>
+        <div className="card">Hệ số giảm dần: {dampingFactor.toFixed(2)}</div>
+        <div className="card">Số lần lặp: {maxIterations}</div>
+      </div>
+
+      <div className="flex items-center gap-2 text-xs font-semibold text-orange-700 mb-3">
+        <span>Thấp</span>
+        <div
+          className="w-32 h-2 rounded-full"
+          style={{ background: `linear-gradient(to right, ${PAGERANK_LOW}, ${PAGERANK_HIGH})` }}
+        />
+        <span>Cao</span>
       </div>
 
       <div className="space-y-2">
         {data.map((item) => (
           <div key={item.vertex} className="flex items-center gap-3 bg-orange-50 border-2 border-orange-200 rounded-lg p-3">
+            <div
+              className="w-3.5 h-3.5 rounded shrink-0"
+              style={{ backgroundColor: pagerankColor(item.score, minScore, maxScore) }}
+              title={`${item.vertex}: ${item.score.toFixed(4)}`}
+            />
             <div className="w-8 h-8 rounded-full bg-orange-600 text-white flex items-center justify-center font-bold text-sm">
               {item.rank}
             </div>
@@ -442,6 +467,9 @@ const PageRankResult = ({ data, statistics }) => {
             </div>
             <span className="text-orange-700 font-semibold text-sm w-20 text-right">
               {item.score.toFixed(4)}
+            </span>
+            <span className="text-orange-600 text-xs font-semibold w-16 text-right shrink-0">
+              {(totalScore > 0 ? (item.score / totalScore) * 100 : 0).toFixed(2)}%
             </span>
           </div>
         ))}

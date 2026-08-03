@@ -226,6 +226,25 @@ const GraphViewer = () => {
     return { highlightPath: [], highlightEdges: [], mstEdges: [] };
   }, [kind, path, mst, currentStep, currentGraph?.type]);
 
+  /* =======================
+      PageRank node scores (canvas coloring) — vertex labels are the ids
+  ======================= */
+  const nodeScores = useMemo(() => {
+    if (
+      algorithmResult?.algorithmName !== 'PageRank' ||
+      !Array.isArray(algorithmResult.result)
+    ) {
+      return undefined;
+    }
+    const map = {};
+    algorithmResult.result.forEach(item => {
+      if (item && item.vertex != null && typeof item.score === 'number') {
+        map[String(item.vertex)] = { score: item.score, rank: item.rank };
+      }
+    });
+    return Object.keys(map).length ? map : undefined;
+  }, [algorithmResult]);
+
   if (loading) {
     return (
       <div className="flex items-center justify-center h-64">
@@ -298,6 +317,7 @@ const GraphViewer = () => {
               currentStep={currentStep}
               algorithmName={algorithmResult?.algorithmName}
               layout={selectedLayout}
+              nodeScores={nodeScores}
               onCyReady={(cy) => { cyRef.current = cy; }}
             />
 
