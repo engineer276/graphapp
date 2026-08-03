@@ -16,6 +16,7 @@ import java.util.HashSet;
 import java.util.List;
 import java.util.Map;
 import java.util.Set;
+import java.util.TreeSet;
 
 @Service
 @RequiredArgsConstructor
@@ -126,6 +127,30 @@ public class LouvainCommunityServiceImpl implements LouvainCommunityService {
                                 .data(Map.of("community", best))
                                 .description("Gán đỉnh " + v + " vào cộng đồng " + best)
                                 .build());
+                    }
+                }
+            }
+        }
+        // Post-processing: remap raw labels to consecutive integers ascending by original value
+        Set<Integer> sortedLabels = new TreeSet<>(label.values());
+        Map<Integer, Integer> remap = new HashMap<>();
+        int newLabel = 0;
+        for (int oldLabel : sortedLabels) {
+            remap.put(oldLabel, newLabel++);
+        }
+        label.replaceAll((v, old) -> remap.get(old));
+        if (steps != null) {
+            for (AlgorithmStep s : steps) {
+                Map<String, Object> data = s.getData();
+                if (data != null && data.containsKey("community") && s.getNodeId() != null) {
+                    // Step labels are transient (can vanish from the final set), so use the
+                    // vertex's final remapped community for playback consistency.
+                    Integer finalCommunity = label.get(s.getNodeId());
+                    Map<String, Object> remappedData = new HashMap<>(data);
+                    remappedData.put("community", finalCommunity);
+                    s.setData(remappedData);
+                    if (s.getDescription() != null) {
+                        s.setDescription(s.getDescription().replaceAll("(cộng đồng )\\d+$", "$1" + finalCommunity));
                     }
                 }
             }
