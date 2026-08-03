@@ -317,7 +317,9 @@ const GraphCanvas = forwardRef(({
 
     cy.edges().forEach(e => {
       const id = e.id();
-      if (backtrackEdgeKeys.has(id)) {
+      if (algorithmName === 'Bron-Kerbosch Max Clique' && hlEdgeKeys.has(id)) {
+        e.style({ 'line-color': '#e11d48', 'width': 5, 'opacity': 1, 'line-style': 'solid' });
+      } else if (backtrackEdgeKeys.has(id)) {
         e.style({ 'line-color': BACKTRACK_COLOR.primary, 'width': 5, 'opacity': 1 });
       } else if (hlEdgeKeys.has(id)) {
         e.style({ 'line-color': colors.primary, 'width': 5, 'opacity': 1 });
