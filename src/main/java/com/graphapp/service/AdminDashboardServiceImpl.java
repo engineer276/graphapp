@@ -11,6 +11,7 @@ import com.graphapp.repository.AlgorithmDefinitionRepository;
 import com.graphapp.repository.GraphRepository;
 import com.graphapp.repository.UserRepository;
 import com.graphapp.service.execution.SandboxExecutionEngine;
+import com.graphapp.util.ComparisonUtils;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
 
@@ -86,7 +87,7 @@ public class AdminDashboardServiceImpl implements AdminDashboardService {
                     .executeInSandbox(sourceCode, language, input);
 
             String actual = sandboxResult.getOutput() != null ? sandboxResult.getOutput().trim() : "";
-            boolean passed = sandboxResult.isSuccess() && actual.equals(expected.trim());
+            boolean passed = sandboxResult.isSuccess() && ComparisonUtils.matches(actual, expected);
 
             results.add(TestCaseResult.builder()
                     .testCaseIndex(i)

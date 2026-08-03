@@ -6,8 +6,7 @@ import com.graphapp.dto.TestCaseRunResult;
 import com.graphapp.model.AlgorithmDefinition;
 import com.graphapp.model.Language;
 import com.graphapp.model.TestCase;
-import com.fasterxml.jackson.databind.JsonNode;
-import com.fasterxml.jackson.databind.ObjectMapper;
+import com.graphapp.util.ComparisonUtils;
 import org.springframework.stereotype.Service;
 
 import java.util.ArrayList;
@@ -67,17 +66,6 @@ public class TestCaseRunner {
     }
 
     private boolean matches(String actual, String expected) {
-        try {
-            ObjectMapper mapper = new ObjectMapper();
-            JsonNode actualNode = mapper.readTree(actual);
-            JsonNode expectedNode = mapper.readTree(expected);
-            return actualNode.equals(expectedNode);
-        } catch (Exception e) {
-            return normalize(actual).equals(normalize(expected));
-        }
-    }
-
-    private String normalize(String value) {
-        return value == null ? "" : value.trim().replaceAll("\\s+", " ");
+        return ComparisonUtils.matches(actual, expected);
     }
 }
