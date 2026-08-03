@@ -2,6 +2,7 @@ import React, { useState, useRef, useEffect } from 'react';
 import { NavLink, Outlet, useNavigate } from 'react-router-dom';
 import { ListChecks, PlusCircle, Code2, LogOut, User as UserIcon } from 'lucide-react';
 import { useAuthStore } from '../../store/authStore';
+import NotificationBell from '../../components/NotificationBell';
 
 const NAV = [
   { to: '/contributor/algorithms', label: 'My Algorithms', icon: ListChecks, end: false },
@@ -67,6 +68,7 @@ const ContributorLayout = () => {
         </div>
 
         <div className="flex items-center gap-3">
+          <NotificationBell />
           <span className="inline-flex items-center gap-1.5 rounded-full bg-green-100 px-3 py-1 text-xs font-medium text-green-700">
             <span className="h-2 w-2 rounded-full bg-green-500" />
             Contributor

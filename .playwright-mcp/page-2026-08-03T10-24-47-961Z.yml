@@ -1,0 +1,29 @@
+- generic [ref=e46]:
+  - banner [ref=e47]:
+    - generic [ref=e48]:
+      - generic [ref=e49]: GraphGen
+      - navigation [ref=e56]:
+        - link "My Graphs" [ref=e57] [cursor=pointer]:
+          - /url: /user/graphs
+        - link "Create New" [ref=e63] [cursor=pointer]:
+          - /url: /user/graphs/new
+        - link "History" [ref=e66] [cursor=pointer]:
+          - /url: /user/history
+    - generic [ref=e71]:
+      - button [ref=e73] [cursor=pointer]
+      - button "BT Bell Test" [ref=e78] [cursor=pointer]:
+        - generic [ref=e79]: BT
+        - generic [ref=e81]: Bell Test
+  - main [ref=e82]:
+    - generic [ref=e83]:
+      - generic [ref=e84]:
+        - generic [ref=e85]:
+          - heading "My Graphs" [level=1] [ref=e86]
+          - paragraph [ref=e87]: Manage and view your created graphs
+        - generic [ref=e88]:
+          - button "Import" [ref=e89] [cursor=pointer]
+          - button "Create New" [ref=e93] [cursor=pointer]
+      - generic [ref=e95]:
+        - heading "No graphs yet" [level=3] [ref=e101]
+        - paragraph [ref=e102]: Create your first graph to get started
+        - button "Create Graph" [ref=e103] [cursor=pointer]

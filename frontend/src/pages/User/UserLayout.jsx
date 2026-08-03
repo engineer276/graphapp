@@ -2,6 +2,7 @@ import React, { useState, useRef, useEffect } from 'react';
 import { NavLink, Outlet, useNavigate } from 'react-router-dom';
 import { LayoutDashboard, PlusCircle, History, Network, LogOut, User as UserIcon } from 'lucide-react';
 import { useAuthStore } from '../../store/authStore';
+import NotificationBell from '../../components/NotificationBell';
 
 const NAV = [
   { to: '/user/graphs', label: 'My Graphs', icon: LayoutDashboard, end: false },
@@ -67,7 +68,9 @@ const UserLayout = () => {
           </nav>
         </div>
 
-        <div className="relative" ref={menuRef}>
+        <div className="flex items-center gap-3">
+          <NotificationBell />
+          <div className="relative" ref={menuRef}>
           <button
             type="button"
             onClick={() => setOpen((v) => !v)}
@@ -114,6 +117,7 @@ const UserLayout = () => {
               </button>
             </div>
           )}
+          </div>
         </div>
       </header>
 

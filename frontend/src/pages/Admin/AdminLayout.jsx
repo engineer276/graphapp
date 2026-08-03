@@ -2,6 +2,7 @@ import React, { useState, useRef, useEffect } from 'react';
 import { NavLink, Outlet, useNavigate } from 'react-router-dom';
 import { LayoutDashboard, Users, CheckCircle, Shield, LogOut, User as UserIcon, ArrowUpCircle } from 'lucide-react';
 import { useAuthStore } from '../../store/authStore';
+import NotificationBell from '../../components/NotificationBell';
 
 const NAV = [
   { to: '/admin/dashboard', label: 'Dashboard', icon: LayoutDashboard },
@@ -73,7 +74,9 @@ const AdminLayout = () => {
         {/* Topbar */}
         <header className="h-16 bg-white border-b flex items-center justify-between px-8 sticky top-0 z-10">
           <span className="text-sm text-gray-500">Admin Console</span>
-          <div className="relative" ref={menuRef}>
+          <div className="flex items-center gap-3">
+            <NotificationBell />
+            <div className="relative" ref={menuRef}>
             <button
               type="button"
               onClick={() => setOpen((v) => !v)}
@@ -120,6 +123,7 @@ const AdminLayout = () => {
                 </button>
               </div>
             )}
+            </div>
           </div>
         </header>
 
