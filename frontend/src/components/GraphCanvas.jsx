@@ -200,7 +200,7 @@ const GraphCanvas = forwardRef(({
     const backtrackEdgeKeys = new Set();
 
     // BFS/DFS: accumulate visited trail + mark current/backtracking nodes distinctly
-    if ((isTraversal || algorithmName === 'M-Coloring (Backtracking)') && currentStep >= 0 && currentStep < steps.length) {
+    if ((isTraversal || algorithmName === 'M-Coloring (Backtracking)' || algorithmName === 'Bounded-Degree Graph Coloring' || algorithmName === 'Louvain Community Detection') && currentStep >= 0 && currentStep < steps.length) {
       for (let i = 0; i <= currentStep; i++) {
         const s = steps[i];
         if (!s) continue;
@@ -350,6 +350,28 @@ const GraphCanvas = forwardRef(({
 
     // BFS/DFS: keep the graph still — static highlighting only, no overlay animation
     if (algorithmName === 'BFS' || algorithmName === 'DFS') return;
+
+    // Graph Coloring / Louvain: pulse the vertex being assigned / backtracked at the current step
+    if ((algorithmName === 'M-Coloring (Backtracking)' || algorithmName === 'Bounded-Degree Graph Coloring' || algorithmName === 'Louvain Community Detection') && currentStep >= 0 && currentStep < steps.length) {
+      const step = steps[currentStep];
+      if (step?.nodeId) {
+        const n = cy.getElementById(String(step.nodeId));
+        if (n && n.length) {
+          const pos = n.renderedPosition();
+          const fill = step.type === 'BACKTRACK'
+            ? BACKTRACK_COLOR.primary
+            : (nodeColors && nodeColors[String(step.nodeId)]) || colors.primary;
+          svg.append('circle')
+            .attr('cx', pos.x).attr('cy', pos.y)
+            .attr('r', 22)
+            .attr('fill', fill)
+            .attr('fill-opacity', 0.35)
+            .transition().duration(400)
+            .attr('r', 30)
+            .attr('fill-opacity', 0.05);
+        }
+      }
+    }
 
     cy.edges().forEach(edge => {
       if (!hlEdgeKeys.has(edge.id())) return;

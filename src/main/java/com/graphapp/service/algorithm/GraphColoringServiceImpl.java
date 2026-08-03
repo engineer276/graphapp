@@ -59,7 +59,7 @@ public class GraphColoringServiceImpl implements GraphColoringService {
                             .build();
                 }
             } else {
-                coloring = colorGraph(g);
+                coloring = colorGraph(g, steps);
             }
 
             List<Map<String, Object>> result = new ArrayList<>();
@@ -85,7 +85,7 @@ public class GraphColoringServiceImpl implements GraphColoringService {
                     .executionTimeMs(0L)
                     .result(result)
                     .statistics(stats)
-                    .steps(useBacktracking ? steps : null)
+                    .steps(steps.isEmpty() ? null : steps)
                     .success(true)
                     .source("BUILTIN")
                     .build();
@@ -102,6 +102,12 @@ public class GraphColoringServiceImpl implements GraphColoringService {
     }
 
     Map<String, Integer> colorGraph(Graph<String, DefaultEdge> g) {
+        return colorGraph(g, null);
+    }
+
+    // Greedy (Welsh-Powell) coloring, optionally recording one ASSIGN_COLOR step per vertex
+    // so the frontend can animate the assignment sequence (steps == null = silent).
+    Map<String, Integer> colorGraph(Graph<String, DefaultEdge> g, List<AlgorithmStep> steps) {
         Map<String, Integer> color = new HashMap<>();
         List<String> order = new ArrayList<>(g.vertexSet());
         order.sort((a, b) -> Integer.compare(g.degreeOf(b), g.degreeOf(a)));
@@ -119,6 +125,14 @@ public class GraphColoringServiceImpl implements GraphColoringService {
                 c++;
             }
             color.put(v, c);
+            if (steps != null) {
+                steps.add(AlgorithmStep.builder()
+                        .type("ASSIGN_COLOR")
+                        .nodeId(v)
+                        .data(Map.of("color", c))
+                        .description("Gán màu " + c + " cho đỉnh " + v)
+                        .build());
+            }
         }
         return color;
     }

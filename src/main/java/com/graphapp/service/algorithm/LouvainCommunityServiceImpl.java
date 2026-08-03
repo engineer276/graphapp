@@ -1,6 +1,7 @@
 package com.graphapp.service.algorithm;
 
 import com.graphapp.dto.AlgorithmResult;
+import com.graphapp.dto.AlgorithmStep;
 import com.graphapp.repository.GraphRepository;
 import com.graphapp.util.JGraphTConverter;
 import lombok.RequiredArgsConstructor;
@@ -21,6 +22,8 @@ import java.util.Set;
 @Slf4j
 public class LouvainCommunityServiceImpl implements LouvainCommunityService {
 
+    private static final int STEPS_MAX_VERTICES = 64;
+
     private final GraphRepository graphRepository;
     private final JGraphTConverter converter;
 
@@ -30,7 +33,10 @@ public class LouvainCommunityServiceImpl implements LouvainCommunityService {
             com.graphapp.model.Graph graph = graphRepository.findById(graphId)
                     .orElseThrow(() -> new RuntimeException("Graph not found: " + graphId));
             Graph<String, DefaultEdge> g = converter.toSimpleGraph(graph);
-            Map<String, Integer> communities = detectCommunities(g);
+            List<AlgorithmStep> steps = new ArrayList<>();
+            Map<String, Integer> communities = g.vertexSet().size() <= STEPS_MAX_VERTICES
+                    ? detectCommunities(g, steps)
+                    : detectCommunities(g);
 
             List<Map<String, Object>> result = new ArrayList<>();
             for (Map.Entry<String, Integer> e : communities.entrySet()) {
@@ -49,6 +55,7 @@ public class LouvainCommunityServiceImpl implements LouvainCommunityService {
                     .executionTimeMs(0L)
                     .result(result)
                     .statistics(stats)
+                    .steps(steps.isEmpty() ? null : steps)
                     .success(true)
                     .source("BUILTIN")
                     .build();
@@ -65,6 +72,10 @@ public class LouvainCommunityServiceImpl implements LouvainCommunityService {
     }
 
     Map<String, Integer> detectCommunities(Graph<String, DefaultEdge> g) {
+        return detectCommunities(g, null);
+    }
+
+    Map<String, Integer> detectCommunities(Graph<String, DefaultEdge> g, List<AlgorithmStep> steps) {
         List<String> nodes = new ArrayList<>(g.vertexSet());
         Map<String, Integer> label = new HashMap<>();
         for (int i = 0; i < nodes.size(); i++) {
@@ -79,6 +90,13 @@ public class LouvainCommunityServiceImpl implements LouvainCommunityService {
         while (changed && iterations < 100) {
             changed = false;
             iterations++;
+            if (steps != null) {
+                steps.add(AlgorithmStep.builder()
+                        .type("ITERATION")
+                        .data(Map.of("iteration", iterations))
+                        .description("Vòng lặp " + iterations + ": cập nhật nhãn cộng đồng theo đa số hàng xóm")
+                        .build());
+            }
             for (String v : nodes) {
                 Map<Integer, Integer> counts = new HashMap<>();
                 for (DefaultEdge e : g.edgesOf(v)) {
@@ -101,6 +119,14 @@ public class LouvainCommunityServiceImpl implements LouvainCommunityService {
                 if (best != label.get(v)) {
                     label.put(v, best);
                     changed = true;
+                    if (steps != null) {
+                        steps.add(AlgorithmStep.builder()
+                                .type("ASSIGN_COMMUNITY")
+                                .nodeId(v)
+                                .data(Map.of("community", best))
+                                .description("Gán đỉnh " + v + " vào cộng đồng " + best)
+                                .build());
+                    }
                 }
             }
         }

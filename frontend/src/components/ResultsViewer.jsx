@@ -2,7 +2,7 @@ import React from 'react';
 import {
   Play, CheckCircle, XCircle, Clock, TrendingUp,
   Hash, Activity, GitBranch, Workflow, Palette, Boxes,
-  ArrowRight, Layers, ListOrdered, CornerDownRight, ArrowLeft,
+  ArrowRight, Layers, ListOrdered, CornerDownRight, ArrowLeft, RefreshCw,
   BarChart3, Award
 } from 'lucide-react';
 import {
@@ -215,10 +215,14 @@ const isTraversalResult = (result) =>
 
 const isColoringSteps = (result) =>
   result.steps && Array.isArray(result.steps) && result.steps.length > 0 &&
-  result.algorithmName === 'M-Coloring (Backtracking)';
+  (result.algorithmName === 'M-Coloring (Backtracking)' || result.algorithmName === 'Bounded-Degree Graph Coloring');
+
+const isCommunitySteps = (result) =>
+  result.steps && Array.isArray(result.steps) && result.steps.length > 0 &&
+  result.algorithmName === 'Louvain Community Detection';
 
 const TraversalStepsViewer = ({ result }) => {
-  if (!isTraversalResult(result) && !isColoringSteps(result)) return null;
+  if (!isTraversalResult(result) && !isColoringSteps(result) && !isCommunitySteps(result)) return null;
 
   const { steps, algorithmName, statistics } = result;
   const visitedCount = statistics?.visitedCount ?? 0;
@@ -236,6 +240,8 @@ const TraversalStepsViewer = ({ result }) => {
       case 'DISCOVER': return <Hash className="w-4 h-4" />;
       case 'BACKTRACK': return <ArrowLeft className="w-4 h-4" />;
       case 'ASSIGN_COLOR': return <Palette className="w-4 h-4" />;
+      case 'ASSIGN_COMMUNITY': return <Boxes className="w-4 h-4" />;
+      case 'ITERATION': return <RefreshCw className="w-4 h-4" />;
       case 'INIT': return <Layers className="w-4 h-4" />;
       default: return <ArrowRight className="w-4 h-4" />;
     }
@@ -248,6 +254,8 @@ const TraversalStepsViewer = ({ result }) => {
       case 'DISCOVER': return 'bg-amber-500';
       case 'BACKTRACK': return 'bg-purple-500';
       case 'ASSIGN_COLOR': return 'bg-purple-500';
+      case 'ASSIGN_COMMUNITY': return 'bg-indigo-500';
+      case 'ITERATION': return 'bg-slate-500';
       case 'INIT': return 'bg-slate-500';
       default: return 'bg-gray-400';
     }
@@ -260,6 +268,8 @@ const TraversalStepsViewer = ({ result }) => {
       case 'DISCOVER': return 'bg-amber-50 border-amber-200';
       case 'BACKTRACK': return 'bg-purple-50 border-purple-200';
       case 'ASSIGN_COLOR': return 'bg-purple-50 border-purple-200';
+      case 'ASSIGN_COMMUNITY': return 'bg-indigo-50 border-indigo-200';
+      case 'ITERATION': return 'bg-slate-50 border-slate-200';
       case 'INIT': return 'bg-slate-50 border-slate-200';
       default: return 'bg-gray-50 border-gray-200';
     }
@@ -272,6 +282,8 @@ const TraversalStepsViewer = ({ result }) => {
       case 'DISCOVER': return 'Phát hiện';
       case 'BACKTRACK': return 'Quay lui';
       case 'ASSIGN_COLOR': return 'Gán màu';
+      case 'ASSIGN_COMMUNITY': return 'Gán cộng đồng';
+      case 'ITERATION': return 'Vòng lặp';
       case 'INIT': return 'Khởi tạo';
       default: return type;
     }
@@ -295,7 +307,7 @@ const TraversalStepsViewer = ({ result }) => {
     <div className="card">
       <h4 className="font-bold text-lg mb-4 flex items-center gap-2">
         <ListOrdered className="w-5 h-5 text-indigo-600" />
-        {isColoringSteps(result) ? 'Quá Trình Tô Màu' : `Quá Trình Duyệt ${algorithmName}`}{' '}
+        {isColoringSteps(result) ? 'Quá Trình Tô Màu' : isCommunitySteps(result) ? 'Quá Trình Phát Hiện Cộng Đồng' : `Quá Trình Duyệt ${algorithmName}`}{' '}
         <span className="text-sm font-normal text-gray-500">
           ({steps.length} bước)
         </span>
@@ -379,7 +391,7 @@ const TraversalStepsViewer = ({ result }) => {
       <div className="mt-5 bg-indigo-50 border border-indigo-100 rounded-lg p-4">
         <h5 className="font-semibold text-sm text-indigo-800 mb-2 flex items-center gap-2">
           <Layers className="w-4 h-4" />
-          {isColoringSteps(result) ? 'Thống kê tô màu' : `Thống kê duyệt ${algorithmName}`}
+          {isColoringSteps(result) ? 'Thống kê tô màu' : isCommunitySteps(result) ? 'Thống kê cộng đồng' : `Thống kê duyệt ${algorithmName}`}
         </h5>
         <div className="grid grid-cols-2 md:grid-cols-4 gap-3 text-sm">
           {isColoringSteps(result) ? (
@@ -395,6 +407,21 @@ const TraversalStepsViewer = ({ result }) => {
               <div className="bg-white rounded p-2 text-center">
                 <div className="text-lg font-bold text-indigo-700">{statistics?.colorCount ?? 0}</div>
                 <div className="text-xs text-gray-500">Màu sử dụng</div>
+              </div>
+              <div className="bg-white rounded p-2 text-center">
+                <div className="text-lg font-bold text-indigo-700">{steps.length}</div>
+                <div className="text-xs text-gray-500">Tổng bước</div>
+              </div>
+            </>
+          ) : isCommunitySteps(result) ? (
+            <>
+              <div className="bg-white rounded p-2 text-center">
+                <div className="text-lg font-bold text-indigo-700">{statistics?.communityCount ?? '-'}</div>
+                <div className="text-xs text-gray-500">Số cộng đồng</div>
+              </div>
+              <div className="bg-white rounded p-2 text-center">
+                <div className="text-lg font-bold text-indigo-700">{statistics?.vertexCount ?? 0}</div>
+                <div className="text-xs text-gray-500">Tổng đỉnh</div>
               </div>
               <div className="bg-white rounded p-2 text-center">
                 <div className="text-lg font-bold text-indigo-700">{steps.length}</div>

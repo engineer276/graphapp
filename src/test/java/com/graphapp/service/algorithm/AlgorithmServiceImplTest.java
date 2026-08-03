@@ -10,6 +10,7 @@ import java.util.Map;
 import java.util.Set;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertNotEquals;
 
 import com.graphapp.dto.AlgorithmStep;
@@ -191,5 +192,16 @@ class LouvainCommunityServiceImplTest {
         Map<String, Integer> comm = new LouvainCommunityServiceImpl(null, null).detectCommunities(g);
         assertEquals(comm.get("A"), comm.get("B"));
         assertEquals(comm.get("B"), comm.get("C"));
+    }
+
+    @Test
+    void recordsCommunityAssignmentSteps() {
+        LouvainCommunityServiceImpl svc = new LouvainCommunityServiceImpl(null, null);
+        List<AlgorithmStep> steps = new ArrayList<>();
+        svc.detectCommunities(twoTriangles(), steps);
+        assertFalse(steps.isEmpty());
+        assertTrue(steps.stream().anyMatch(s ->
+                "ASSIGN_COMMUNITY".equals(s.getType()) && s.getNodeId() != null && s.getData().containsKey("community")));
+        assertTrue(steps.stream().anyMatch(s -> "ITERATION".equals(s.getType())));
     }
 }

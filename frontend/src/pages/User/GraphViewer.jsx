@@ -15,7 +15,7 @@ const COMPLEXITY = {
   'Kruskal': 'O(E log E)',
   'Prim': 'O(E log V)',
   'PageRank': 'O(V + E) · iters',
-  'Bounded-Degree Coloring': 'O(V + E)',
+  'Bounded-Degree Graph Coloring': 'O(V + E)',
   'Louvain Community Detection': 'O(E log V)',
 };
 
@@ -110,6 +110,7 @@ const GraphViewer = () => {
       return {
         totalSteps: normalizedSteps.length,
         traversalOrder: normalizedSteps
+          .filter(s => s.type !== 'ITERATION')
           .map(s => s.nodeId || s.toNodeId || s.fromNodeId || s.description || '')
           .filter(Boolean),
         kind: 'steps',
@@ -171,9 +172,11 @@ const GraphViewer = () => {
       Reset playback on new result
   ======================= */
   useEffect(() => {
-    setIsPlaying(false);
-    setCurrentStep(totalSteps > 0 ? totalSteps - 1 : 0);
-  }, [totalSteps]);
+    // Graph Coloring (backtracking or greedy): auto-play the step-by-step coloring animation
+    const isColoring = (algorithmResult?.algorithmName === 'M-Coloring (Backtracking)' || algorithmResult?.algorithmName === 'Bounded-Degree Graph Coloring' || algorithmResult?.algorithmName === 'Louvain Community Detection') && totalSteps > 0;
+    setIsPlaying(isColoring);
+    setCurrentStep(isColoring ? 0 : totalSteps > 0 ? totalSteps - 1 : 0);
+  }, [totalSteps, algorithmResult]);
 
   /* =======================
       Auto-advance playback (speed-aware)
@@ -254,7 +257,7 @@ const GraphViewer = () => {
   ======================= */
   const nodeColors = useMemo(() => {
     const name = algorithmResult?.algorithmName;
-    const isColoring = name === 'M-Coloring (Backtracking)' || name === 'Bounded-Degree Graph Coloring';
+    const isColoring = name === 'M-Coloring (Backtracking)' || name === 'Bounded-Degree Graph Coloring' || name === 'Louvain Community Detection';
     if (!isColoring || !Array.isArray(algorithmResult.result)) return undefined;
     const map = {};
     if (kind === 'steps' && steps.length) {
@@ -264,14 +267,28 @@ const GraphViewer = () => {
         if (s.type === 'ASSIGN_COLOR') {
           const c = Number(s.data?.color);
           map[String(s.nodeId)] = COLORING_PALETTE[Number.isInteger(c) ? c % COLORING_PALETTE.length : 0];
+        } else if (s.type === 'ASSIGN_COMMUNITY') {
+          const c = Number(s.data?.community);
+          map[String(s.nodeId)] = COLORING_PALETTE[Number.isInteger(c) ? c % COLORING_PALETTE.length : 0];
         } else if (s.type === 'BACKTRACK') {
           delete map[String(s.nodeId)];
         }
       }
+      // Louvain: vertices that kept their initial label never get an
+      // ASSIGN_COMMUNITY step — reveal them from the final result at the end
+      // so the last frame matches the static community coloring.
+      if (currentStep >= steps.length - 1) {
+        algorithmResult.result.forEach(item => {
+          if (item?.vertex != null && typeof item.community === 'number' && !map[String(item.vertex)]) {
+            map[String(item.vertex)] = COLORING_PALETTE[item.community % COLORING_PALETTE.length];
+          }
+        });
+      }
     } else {
       algorithmResult.result.forEach(item => {
-        if (item?.vertex != null && typeof item.color === 'number') {
-          map[String(item.vertex)] = COLORING_PALETTE[item.color % COLORING_PALETTE.length];
+        const key = name === 'Louvain Community Detection' ? item.community : item.color;
+        if (item?.vertex != null && typeof key === 'number') {
+          map[String(item.vertex)] = COLORING_PALETTE[key % COLORING_PALETTE.length];
         }
       });
     }
