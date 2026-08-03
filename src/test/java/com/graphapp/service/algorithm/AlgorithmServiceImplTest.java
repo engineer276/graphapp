@@ -177,6 +177,7 @@ class LouvainCommunityServiceImplTest {
         assertEquals(comm.get("A"), comm.get("B"));
         assertEquals(comm.get("D"), comm.get("E"));
         assertNotEquals(comm.get("A"), comm.get("D"));
+        assertEquals(Set.of(0, 1), communities);
     }
 
     @Test
@@ -192,6 +193,11 @@ class LouvainCommunityServiceImplTest {
         Map<String, Integer> comm = new LouvainCommunityServiceImpl(null, null).detectCommunities(g);
         assertEquals(comm.get("A"), comm.get("B"));
         assertEquals(comm.get("B"), comm.get("C"));
+        // Fixture converges to a SINGLE community ({0}); assert the consecutive-ID
+        // invariant that holds for any fixture instead of a hardcoded set.
+        Set<Integer> communities = new HashSet<>(comm.values());
+        assertEquals(communities.size(), communities.stream().max(Integer::compare).orElse(-1) + 1);
+        assertTrue(communities.contains(0));
     }
 
     @Test
@@ -203,5 +209,43 @@ class LouvainCommunityServiceImplTest {
         assertTrue(steps.stream().anyMatch(s ->
                 "ASSIGN_COMMUNITY".equals(s.getType()) && s.getNodeId() != null && s.getData().containsKey("community")));
         assertTrue(steps.stream().anyMatch(s -> "ITERATION".equals(s.getType())));
+    }
+
+    @Test
+    void nonContiguousLabelsAreRemapped() {
+        Map<String, Integer> comm = new LouvainCommunityServiceImpl(null, null).detectCommunities(twoTriangles());
+        Set<Integer> communities = new HashSet<>(comm.values());
+        assertEquals(2, communities.size());
+        assertEquals(Set.of(0, 1), communities);
+    }
+
+    @Test
+    void stepCommunitiesMatchFinalResult() {
+        Graph<String, DefaultEdge> g = new DefaultUndirectedGraph<>(DefaultEdge.class);
+        // Path A-B-C-...-K-L, but vertices inserted in scrambled order so positional
+        // labels don't follow the path: propagation needs multiple sweeps and
+        // transient labels disappear from the final set.
+        String[] path = {"A", "B", "C", "D", "E", "F", "G", "H", "I", "J", "K", "L"};
+        String[] insertion = {"A", "C", "E", "G", "I", "K", "L", "J", "H", "F", "D", "B"};
+        for (String v : insertion) {
+            g.addVertex(v);
+        }
+        for (int i = 0; i < path.length - 1; i++) {
+            g.addEdge(path[i], path[i + 1]);
+        }
+        LouvainCommunityServiceImpl svc = new LouvainCommunityServiceImpl(null, null);
+        List<AlgorithmStep> steps = new ArrayList<>();
+        Map<String, Integer> comm = svc.detectCommunities(g, steps);
+        List<AlgorithmStep> assignSteps = steps.stream()
+                .filter(s -> "ASSIGN_COMMUNITY".equals(s.getType()))
+                .toList();
+        assertFalse(assignSteps.isEmpty());
+        for (AlgorithmStep s : assignSteps) {
+            Object c = s.getData().get("community");
+            assertNotNull(c);
+            assertTrue(c instanceof Integer);
+            assertEquals(comm.get(s.getNodeId()), c);
+            assertFalse(s.getDescription().contains("null"));
+        }
     }
 }
