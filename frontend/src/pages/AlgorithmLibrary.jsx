@@ -1,5 +1,6 @@
 import React, { useMemo, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
+import NotificationBell from '../components/NotificationBell';
 import { Toaster, toast } from 'react-hot-toast';
 import {
   Network,
@@ -8,7 +9,6 @@ import {
   History,
   Settings,
   Search,
-  Bell,
   HelpCircle,
   Menu,
   Route,
@@ -324,9 +324,9 @@ const AlgorithmLibrary = () => {
             </div>
           </div>
           <div className="flex items-center gap-2 md:gap-4">
-            <button className="rounded-full p-2 text-ink-soft transition-colors hover:bg-night-elevated hover:text-accent">
-              <Bell className="h-5 w-5" />
-            </button>
+            <div className="[&_button]:text-ink-soft [&_button]:hover:text-accent [&_button]:hover:bg-night-elevated">
+              <NotificationBell />
+            </div>
             <button className="rounded-full p-2 text-ink-soft transition-colors hover:bg-night-elevated hover:text-accent">
               <HelpCircle className="h-5 w-5" />
             </button>

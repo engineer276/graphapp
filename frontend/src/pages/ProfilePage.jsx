@@ -4,6 +4,7 @@ import { User, Mail, Shield, Circle, ArrowUpCircle, Code, Save, Loader2, CheckCi
 import toast from 'react-hot-toast';
 import { useAuthStore } from '../store/authStore';
 import { profileAPI } from '../services/api';
+import NotificationBell from '../components/NotificationBell';
 
 const ROLE_STYLES = {
   admin: 'bg-purple-900/40 text-purple-300 border-purple-700/50',
@@ -51,6 +52,9 @@ export default function ProfilePage() {
       <header className="border-b border-[#1E2330] bg-[#0B0E14]/95 backdrop-blur">
         <div className="mx-auto flex h-16 max-w-2xl items-center justify-between px-4">
           <h1 className="text-lg font-semibold text-[#E8EDF5]">Profile</h1>
+          <div className="[&_button]:text-gray-400 [&_button]:hover:text-gray-100 [&_button]:hover:bg-white/10">
+            <NotificationBell />
+          </div>
         </div>
       </header>
 

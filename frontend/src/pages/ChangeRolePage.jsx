@@ -5,6 +5,7 @@ import toast from 'react-hot-toast';
 import { useAuthStore } from '../store/authStore';
 import { profileAPI } from '../services/api';
 import api from '../services/api';
+import NotificationBell from '../components/NotificationBell';
 
 const MAX_FILE_SIZE = 5 * 1024 * 1024; // 5MB
 
@@ -121,7 +122,9 @@ export default function ChangeRolePage() {
             Back
           </button>
           <h1 className="text-lg font-semibold text-[#E8EDF5]">Change Role</h1>
-          <div className="w-16" />
+          <div className="[&_button]:text-gray-400 [&_button]:hover:text-gray-100 [&_button]:hover:bg-white/10">
+            <NotificationBell />
+          </div>
         </div>
       </header>
 
