@@ -275,6 +275,12 @@ const GraphCanvas = forwardRef(({
           'height': size,
           'text-outline-color': '#7c2d12'
         });
+      } else if (algorithmName === 'Bron-Kerbosch Max Clique' && hlNodes.has(id)) {
+        n.style({
+          'background-color': '#e11d48',
+          'border-color': '#9f1239',
+          'border-width': 5
+        });
       } else if (backtrackNodes.has(id)) {
         n.style({
           'background-color': BACKTRACK_COLOR.primary,
