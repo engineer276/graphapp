@@ -34,6 +34,7 @@ const AlgorithmPanel = ({ graphId, vertices }) => {
   const [selectedSlug, setSelectedSlug] = useState('');
   const [sourceVertex, setSourceVertex] = useState('');
   const [targetVertex, setTargetVertex] = useState('');
+  const [mColors, setMColors] = useState('');
 
   const grouped = algorithms.reduce((acc, algo) => {
     const cat = algo.category;
@@ -62,6 +63,10 @@ const AlgorithmPanel = ({ graphId, vertices }) => {
 
     if (currentAlgo.slug === 'pagerank') {
       params.parameters = { dampingFactor: 0.85, maxIterations: 100 };
+    }
+
+    if (currentAlgo.slug === 'graph-coloring' && mColors !== '') {
+      params.parameters = { m: Number(mColors) };
     }
 
     await runAlgorithm(currentAlgo.slug, params);
@@ -173,6 +178,20 @@ const AlgorithmPanel = ({ graphId, vertices }) => {
                 </option>
               ))}
             </select>
+          </div>
+        )}
+
+        {currentAlgo?.slug === 'graph-coloring' && (
+          <div>
+            <label className="block text-sm font-medium mb-1">Số màu (m)</label>
+            <input
+              type="number"
+              min="1"
+              value={mColors}
+              onChange={(e) => setMColors(e.target.value)}
+              placeholder="Để trống: greedy + chromatic number"
+              className="input-field"
+            />
           </div>
         )}
 

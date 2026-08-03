@@ -100,7 +100,10 @@ public class AlgorithmExecutionDispatcher {
                 result = pageRankService.calculatePageRank(graphId, damping, iterations);
             }
             case "maxclique" -> result = maxCliqueService.findMaxClique(graphId);
-            case "graphcoloring" -> result = graphColoringService.color(graphId);
+            case "graphcoloring" -> {
+                int m = getInt(request.getParameters(), "m", 0);
+                result = graphColoringService.color(graphId, m > 0 ? m : null);
+            }
             case "louvain" -> result = louvainCommunityService.detect(graphId);
             case "bfs" ->
                     result = traversalService.bfs(graphId, request.getSourceVertex());

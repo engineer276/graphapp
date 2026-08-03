@@ -163,9 +163,13 @@ public class AlgorithmController {
     // ============== Graph Coloring & Community Detection ==============
 
     @PostMapping("/graph-coloring")
-    @Operation(summary = "Bounded-Degree Graph Coloring", description = "Color graph vertices using greedy bounded-degree coloring")
+    @Operation(summary = "Graph Coloring", description = "Color graph vertices. Pass parameter m to run M-coloring (backtracking); omit m for greedy coloring + chromatic number")
     public ResponseEntity<AlgorithmResult> color(@Valid @RequestBody AlgorithmRequest request) {
-        AlgorithmResult result = graphColoringService.color(request.getGraphId());
+        Integer m = null;
+        if (request.getParameters() != null && request.getParameters().get("m") instanceof Number n) {
+            m = n.intValue();
+        }
+        AlgorithmResult result = graphColoringService.color(request.getGraphId(), m);
         return ResponseEntity.ok(result);
     }
 

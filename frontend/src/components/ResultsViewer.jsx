@@ -116,8 +116,9 @@ const isColoringResult = (data) =>
   data.every(item => item && typeof item === 'object' && 'vertex' in item && 'color' in item);
 
 const GraphColoringResult = ({ data, statistics }) => {
-  if (!isColoringResult(data)) return null;
+  if (!isColoringResult(data) && statistics?.colorable !== false) return null;
   const colorCount = statistics?.colorCount ?? new Set(data.map(d => d.color)).size;
+  const vertexCount = statistics?.vertexCount ?? data.length;
 
   return (
     <div className="card">
@@ -126,9 +127,17 @@ const GraphColoringResult = ({ data, statistics }) => {
         Tô Màu Đồ Thị (Graph Coloring)
       </h4>
 
+      {statistics?.colorable === false && (
+        <div className="mb-4 p-3 bg-red-50 text-red-700 rounded-lg text-sm">
+          Không thể tô màu đồ thị với {statistics.m} màu — kết quả trống. Xem các bước quay lui bên dưới.
+        </div>
+      )}
+
       <div className="grid grid-cols-1 md:grid-cols-3 gap-4 mb-4">
         <div className="card">⏱ {colorCount} màu sử dụng</div>
-        <div className="card">Số đỉnh: {data.length}</div>
+        <div className="card">Số đỉnh: {vertexCount}</div>
+        {statistics?.m != null && <div className="card">Giới hạn (m): {statistics.m}</div>}
+        {statistics?.chromaticNumber != null && <div className="card">Số màu tối thiểu (χ): {statistics.chromaticNumber}</div>}
       </div>
 
       <div className="space-y-2">
@@ -204,8 +213,12 @@ const isTraversalResult = (result) =>
   result.steps && Array.isArray(result.steps) && result.steps.length > 0 &&
   (result.algorithmName === 'BFS' || result.algorithmName === 'DFS');
 
+const isColoringSteps = (result) =>
+  result.steps && Array.isArray(result.steps) && result.steps.length > 0 &&
+  result.algorithmName === 'M-Coloring (Backtracking)';
+
 const TraversalStepsViewer = ({ result }) => {
-  if (!isTraversalResult(result)) return null;
+  if (!isTraversalResult(result) && !isColoringSteps(result)) return null;
 
   const { steps, algorithmName, statistics } = result;
   const visitedCount = statistics?.visitedCount ?? 0;
@@ -222,6 +235,7 @@ const TraversalStepsViewer = ({ result }) => {
       case 'VISIT': return <CornerDownRight className="w-4 h-4" />;
       case 'DISCOVER': return <Hash className="w-4 h-4" />;
       case 'BACKTRACK': return <ArrowLeft className="w-4 h-4" />;
+      case 'ASSIGN_COLOR': return <Palette className="w-4 h-4" />;
       case 'INIT': return <Layers className="w-4 h-4" />;
       default: return <ArrowRight className="w-4 h-4" />;
     }
@@ -233,6 +247,7 @@ const TraversalStepsViewer = ({ result }) => {
       case 'VISIT': return 'bg-blue-500';
       case 'DISCOVER': return 'bg-amber-500';
       case 'BACKTRACK': return 'bg-purple-500';
+      case 'ASSIGN_COLOR': return 'bg-purple-500';
       case 'INIT': return 'bg-slate-500';
       default: return 'bg-gray-400';
     }
@@ -244,6 +259,7 @@ const TraversalStepsViewer = ({ result }) => {
       case 'VISIT': return 'bg-blue-50 border-blue-200';
       case 'DISCOVER': return 'bg-amber-50 border-amber-200';
       case 'BACKTRACK': return 'bg-purple-50 border-purple-200';
+      case 'ASSIGN_COLOR': return 'bg-purple-50 border-purple-200';
       case 'INIT': return 'bg-slate-50 border-slate-200';
       default: return 'bg-gray-50 border-gray-200';
     }
@@ -255,6 +271,7 @@ const TraversalStepsViewer = ({ result }) => {
       case 'VISIT': return 'Duyệt';
       case 'DISCOVER': return 'Phát hiện';
       case 'BACKTRACK': return 'Quay lui';
+      case 'ASSIGN_COLOR': return 'Gán màu';
       case 'INIT': return 'Khởi tạo';
       default: return type;
     }
@@ -278,7 +295,7 @@ const TraversalStepsViewer = ({ result }) => {
     <div className="card">
       <h4 className="font-bold text-lg mb-4 flex items-center gap-2">
         <ListOrdered className="w-5 h-5 text-indigo-600" />
-        Quá Trình Duyệt {algorithmName}{' '}
+        {isColoringSteps(result) ? 'Quá Trình Tô Màu' : `Quá Trình Duyệt ${algorithmName}`}{' '}
         <span className="text-sm font-normal text-gray-500">
           ({steps.length} bước)
         </span>
@@ -319,11 +336,15 @@ const TraversalStepsViewer = ({ result }) => {
                       {/* Main description */}
                       <p className="text-sm font-medium text-gray-800 mt-1">
                         {step.type === 'BACKTRACK' ? (
-                          <>
-                            <span className="text-purple-700 font-bold">{step.fromNodeId}</span>
-                            <span className="text-purple-500 mx-1.5">← quay lui →</span>
-                            <span className="text-purple-700 font-bold">{step.toNodeId}</span>
-                          </>
+                          step.fromNodeId ? (
+                            <>
+                              <span className="text-purple-700 font-bold">{step.fromNodeId}</span>
+                              <span className="text-purple-500 mx-1.5">← quay lui →</span>
+                              <span className="text-purple-700 font-bold">{step.toNodeId}</span>
+                            </>
+                          ) : (
+                            <span className="text-purple-700 font-bold">{step.nodeId}</span>
+                          )
                         ) : step.fromNodeId && step.toNodeId ? (
                           <>
                             <span className="text-blue-700 font-bold">{step.fromNodeId}</span>
@@ -358,28 +379,51 @@ const TraversalStepsViewer = ({ result }) => {
       <div className="mt-5 bg-indigo-50 border border-indigo-100 rounded-lg p-4">
         <h5 className="font-semibold text-sm text-indigo-800 mb-2 flex items-center gap-2">
           <Layers className="w-4 h-4" />
-          Thống kê duyệt {algorithmName}
+          {isColoringSteps(result) ? 'Thống kê tô màu' : `Thống kê duyệt ${algorithmName}`}
         </h5>
         <div className="grid grid-cols-2 md:grid-cols-4 gap-3 text-sm">
-          <div className="bg-white rounded p-2 text-center">
-            <div className="text-lg font-bold text-indigo-700">{visitedCount}</div>
-            <div className="text-xs text-gray-500">Đã duyệt</div>
-          </div>
-          <div className="bg-white rounded p-2 text-center">
-            <div className="text-lg font-bold text-indigo-700">{totalVertices}</div>
-            <div className="text-xs text-gray-500">Tổng đỉnh</div>
-          </div>
-          <div className="bg-white rounded p-2 text-center">
-            <div className="text-lg font-bold text-indigo-700">{steps.length}</div>
-            <div className="text-xs text-gray-500">Tổng bước</div>
-          </div>
-          <div className="bg-white rounded p-2 text-center">
-            <div className="text-sm font-bold text-indigo-700 truncate" title={startVertex}>{startVertex}</div>
-            <div className="text-xs text-gray-500">Bắt đầu</div>
-          </div>
+          {isColoringSteps(result) ? (
+            <>
+              <div className="bg-white rounded p-2 text-center">
+                <div className="text-lg font-bold text-indigo-700">{statistics?.m ?? '-'}</div>
+                <div className="text-xs text-gray-500">Giới hạn màu (m)</div>
+              </div>
+              <div className="bg-white rounded p-2 text-center">
+                <div className="text-lg font-bold text-indigo-700">{statistics?.colorable === false ? 'Không' : 'Có'}</div>
+                <div className="text-xs text-gray-500">Tô màu được</div>
+              </div>
+              <div className="bg-white rounded p-2 text-center">
+                <div className="text-lg font-bold text-indigo-700">{statistics?.colorCount ?? 0}</div>
+                <div className="text-xs text-gray-500">Màu sử dụng</div>
+              </div>
+              <div className="bg-white rounded p-2 text-center">
+                <div className="text-lg font-bold text-indigo-700">{steps.length}</div>
+                <div className="text-xs text-gray-500">Tổng bước</div>
+              </div>
+            </>
+          ) : (
+            <>
+              <div className="bg-white rounded p-2 text-center">
+                <div className="text-lg font-bold text-indigo-700">{visitedCount}</div>
+                <div className="text-xs text-gray-500">Đã duyệt</div>
+              </div>
+              <div className="bg-white rounded p-2 text-center">
+                <div className="text-lg font-bold text-indigo-700">{totalVertices}</div>
+                <div className="text-xs text-gray-500">Tổng đỉnh</div>
+              </div>
+              <div className="bg-white rounded p-2 text-center">
+                <div className="text-lg font-bold text-indigo-700">{steps.length}</div>
+                <div className="text-xs text-gray-500">Tổng bước</div>
+              </div>
+              <div className="bg-white rounded p-2 text-center">
+                <div className="text-sm font-bold text-indigo-700 truncate" title={startVertex}>{startVertex}</div>
+                <div className="text-xs text-gray-500">Bắt đầu</div>
+              </div>
+            </>
+          )}
         </div>
 
-        {traversalOrder.length > 1 && (
+        {!isColoringSteps(result) && traversalOrder.length > 1 && (
           <div className="mt-3 bg-white rounded p-3">
             <div className="text-xs text-gray-500 mb-1">Thứ tự duyệt:</div>
             <div className="flex gap-1.5 flex-wrap">

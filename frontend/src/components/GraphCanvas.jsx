@@ -70,6 +70,7 @@ const GraphCanvas = forwardRef(({
   onCyReady,
   isPreview = false,
   nodeScores,
+  nodeColors,
 }, ref) => {
   const containerRef = useRef();
   const cyRef = useRef(null);
@@ -199,7 +200,7 @@ const GraphCanvas = forwardRef(({
     const backtrackEdgeKeys = new Set();
 
     // BFS/DFS: accumulate visited trail + mark current/backtracking nodes distinctly
-    if (isTraversal && currentStep >= 0 && currentStep < steps.length) {
+    if ((isTraversal || algorithmName === 'M-Coloring (Backtracking)') && currentStep >= 0 && currentStep < steps.length) {
       for (let i = 0; i <= currentStep; i++) {
         const s = steps[i];
         if (!s) continue;
@@ -207,6 +208,7 @@ const GraphCanvas = forwardRef(({
         const toId = s.toNodeId ? String(s.toNodeId) : null;
         if (s.type === 'BACKTRACK') {
           if (i === currentStep) {
+            if (s.nodeId) backtrackNodes.add(String(s.nodeId));
             if (fromId) backtrackNodes.add(fromId);
             if (toId) backtrackNodes.add(toId);
             if (fromId && toId) {
@@ -279,6 +281,13 @@ const GraphCanvas = forwardRef(({
           'border-color': BACKTRACK_COLOR.dark,
           'border-width': 4
         });
+      } else if (nodeColors && nodeColors[id]) {
+        // Graph Coloring: fill with assigned color; thicker border on the step being applied now
+        n.style({
+          'background-color': nodeColors[id],
+          'border-color': currentNodeIds.has(id) ? '#111827' : '#374151',
+          'border-width': currentNodeIds.has(id) ? 5 : 3
+        });
       } else if (currentNodeIds.has(id) || hlNodes.has(id)) {
         n.style({
           'background-color': colors.primary,
@@ -312,7 +321,7 @@ const GraphCanvas = forwardRef(({
         e.style({ 'line-color': '#94a3b8', 'width': 2, 'opacity': 0.7 });
       }
     });
-  }, [highlightPath, highlightEdges, mstEdges, steps, currentStep, colors, algorithmName, graph, nodeScores, scoreDomain]);
+  }, [highlightPath, highlightEdges, mstEdges, steps, currentStep, colors, algorithmName, graph, nodeScores, nodeColors, scoreDomain]);
 
   /* =======================
       D3 overlay (glow)

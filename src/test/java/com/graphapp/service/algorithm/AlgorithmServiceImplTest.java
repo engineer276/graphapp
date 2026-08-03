@@ -12,6 +12,15 @@ import java.util.Set;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertNotEquals;
 
+import com.graphapp.dto.AlgorithmStep;
+
+import java.util.ArrayList;
+import java.util.List;
+
+import static org.junit.jupiter.api.Assertions.assertNotNull;
+import static org.junit.jupiter.api.Assertions.assertNull;
+import static org.junit.jupiter.api.Assertions.assertTrue;
+
 class GraphColoringServiceImplTest {
 
     private Graph<String, DefaultEdge> triangle() {
@@ -46,6 +55,101 @@ class GraphColoringServiceImplTest {
         Map<String, Integer> c = new GraphColoringServiceImpl(null, null).colorGraph(g);
         assertEquals(2, new HashSet<>(c.values()).size());
     }
+
+    // ===== M-Coloring (Backtracking) — GFG: https://www.geeksforgeeks.org/m-coloring-problem-backtracking-5/ =====
+
+    private Graph<String, DefaultEdge> gfgSampleOne() {
+        Graph<String, DefaultEdge> g = new DefaultUndirectedGraph<>(DefaultEdge.class);
+        for (String v : new String[]{"0", "1", "2", "3"}) {
+            g.addVertex(v);
+        }
+        g.addEdge("0", "1");
+        g.addEdge("0", "2");
+        g.addEdge("0", "3");
+        g.addEdge("1", "3");
+        g.addEdge("2", "3");
+        return g;
+    }
+
+
+
+    private Graph<String, DefaultEdge> k4() {
+        Graph<String, DefaultEdge> g = new DefaultUndirectedGraph<>(DefaultEdge.class);
+        for (String v : new String[]{"A", "B", "C", "D"}) {
+            g.addVertex(v);
+        }
+        g.addEdge("A", "B");
+        g.addEdge("A", "C");
+        g.addEdge("A", "D");
+        g.addEdge("B", "C");
+        g.addEdge("B", "D");
+        g.addEdge("C", "D");
+        return g;
+    }
+
+    private Graph<String, DefaultEdge> path4() {
+        Graph<String, DefaultEdge> g = new DefaultUndirectedGraph<>(DefaultEdge.class);
+        for (String v : new String[]{"A", "B", "C", "D"}) {
+            g.addVertex(v);
+        }
+        g.addEdge("A", "B");
+        g.addEdge("B", "C");
+        g.addEdge("C", "D");
+        return g;
+    }
+
+    private Graph<String, DefaultEdge> cycle5() {
+        Graph<String, DefaultEdge> g = new DefaultUndirectedGraph<>(DefaultEdge.class);
+        for (String v : new String[]{"A", "B", "C", "D", "E"}) {
+            g.addVertex(v);
+        }
+        g.addEdge("A", "B");
+        g.addEdge("B", "C");
+        g.addEdge("C", "D");
+        g.addEdge("D", "E");
+        g.addEdge("E", "A");
+        return g;
+    }
+
+    @Test
+    void rejectsColoringTriangleWithTwoColors() {
+        assertNull(new GraphColoringServiceImpl(null, null).colorGraph(triangle(), 2));
+    }
+
+    @Test
+    void colorsGfgSampleWithThreeColors() {
+        Map<String, Integer> c = new GraphColoringServiceImpl(null, null).colorGraph(gfgSampleOne(), 3);
+        assertNotNull(c);
+        assertEquals(3, new HashSet<>(c.values()).size());
+        assertNotEquals(c.get("0"), c.get("1"));
+    }
+
+    @Test
+    void rejectsColoringK4WithThreeColors() {
+        assertNull(new GraphColoringServiceImpl(null, null).colorGraph(k4(), 3));
+    }
+
+    @Test
+    void computesChromaticNumber() {
+        GraphColoringServiceImpl svc = new GraphColoringServiceImpl(null, null);
+        assertEquals(3, svc.chromaticNumber(triangle()));
+        assertEquals(3, svc.chromaticNumber(gfgSampleOne()));
+        assertEquals(4, svc.chromaticNumber(k4()));
+        assertEquals(2, svc.chromaticNumber(path4()));
+    }
+
+    @Test
+    void recordsAssignAndBacktrackSteps() {
+        GraphColoringServiceImpl svc = new GraphColoringServiceImpl(null, null);
+        List<AlgorithmStep> steps = new ArrayList<>();
+        assertNotNull(svc.colorGraph(triangle(), 3, steps));
+        assertEquals(3, steps.stream().filter(s -> "ASSIGN_COLOR".equals(s.getType())).count());
+
+        List<AlgorithmStep> backtrackSteps = new ArrayList<>();
+        assertNull(svc.colorGraph(cycle5(), 2, backtrackSteps));
+        assertTrue(backtrackSteps.stream().anyMatch(s -> "BACKTRACK".equals(s.getType())));
+    }
+
 }
 
 class LouvainCommunityServiceImplTest {

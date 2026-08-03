@@ -23,6 +23,9 @@ const edgeKey = (a, b, directed = false) => directed
   ? `${String(a)}-->${String(b)}`
   : [String(a), String(b)].sort().join('--');
 
+// Vertex-color palette for Graph Coloring results (600-level hues, indigo excluded — node default)
+const COLORING_PALETTE = ['#e11d48', '#059669', '#d97706', '#0284c7', '#7c3aed', '#65a30d', '#ea580c', '#0d9488', '#c026d3', '#2563eb'];
+
 const GraphViewer = () => {
   const { id } = useParams();
   const navigate = useNavigate();
@@ -245,6 +248,36 @@ const GraphViewer = () => {
     return Object.keys(map).length ? map : undefined;
   }, [algorithmResult]);
 
+  /* =======================
+      Graph Coloring node colors (canvas fill) — progressive from steps,
+      static from result when no steps (greedy path)
+  ======================= */
+  const nodeColors = useMemo(() => {
+    const name = algorithmResult?.algorithmName;
+    const isColoring = name === 'M-Coloring (Backtracking)' || name === 'Bounded-Degree Graph Coloring';
+    if (!isColoring || !Array.isArray(algorithmResult.result)) return undefined;
+    const map = {};
+    if (kind === 'steps' && steps.length) {
+      for (let i = 0; i <= currentStep; i++) {
+        const s = steps[i];
+        if (!s?.nodeId) continue;
+        if (s.type === 'ASSIGN_COLOR') {
+          const c = Number(s.data?.color);
+          map[String(s.nodeId)] = COLORING_PALETTE[Number.isInteger(c) ? c % COLORING_PALETTE.length : 0];
+        } else if (s.type === 'BACKTRACK') {
+          delete map[String(s.nodeId)];
+        }
+      }
+    } else {
+      algorithmResult.result.forEach(item => {
+        if (item?.vertex != null && typeof item.color === 'number') {
+          map[String(item.vertex)] = COLORING_PALETTE[item.color % COLORING_PALETTE.length];
+        }
+      });
+    }
+    return Object.keys(map).length ? map : undefined;
+  }, [algorithmResult, kind, steps, currentStep]);
+
   if (loading) {
     return (
       <div className="flex items-center justify-center h-64">
@@ -318,6 +351,7 @@ const GraphViewer = () => {
               algorithmName={algorithmResult?.algorithmName}
               layout={selectedLayout}
               nodeScores={nodeScores}
+              nodeColors={nodeColors}
               onCyReady={(cy) => { cyRef.current = cy; }}
             />
 
