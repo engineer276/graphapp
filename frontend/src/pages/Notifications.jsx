@@ -1,4 +1,4 @@
-import React, { useEffect } from 'react';
+import React, { useEffect, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { Bell, CheckCheck, ArrowLeft } from 'lucide-react';
 import { useNotificationStore } from '../store/notificationStore';
@@ -24,6 +24,13 @@ export default function Notifications() {
   useEffect(() => {
     fetchNotifications();
   }, [fetchNotifications]);
+
+  const [activeTab, setActiveTab] = useState('all');
+  const filtered = notifications.filter((n) => {
+    if (activeTab === 'approved') return n.type === 'ALGORITHM_APPROVED';
+    if (activeTab === 'unread') return !n.read;
+    return true;
+  });
 
   const handleClick = (notification) => {
     markAsRead(notification.id);
@@ -56,16 +63,36 @@ export default function Notifications() {
           </div>
         </div>
 
+        <div className="flex gap-2 mb-6">
+          {[
+            { key: 'all', label: 'Tất cả' },
+            { key: 'approved', label: 'Algorithm đã approve' },
+            { key: 'unread', label: 'Chưa đọc' },
+          ].map((tab) => (
+            <button
+              key={tab.key}
+              onClick={() => setActiveTab(tab.key)}
+              className={`px-4 py-2 rounded-lg text-sm font-medium transition-colors ${
+                activeTab === tab.key
+                  ? 'bg-primary-600 text-white'
+                  : 'bg-gray-100 text-gray-600'
+              }`}
+            >
+              {tab.label}
+            </button>
+          ))}
+        </div>
+
         {loading ? (
           <p className="text-gray-500">Loading...</p>
-        ) : notifications.length === 0 ? (
+        ) : filtered.length === 0 ? (
           <div className="text-center py-12">
             <Bell className="w-12 h-12 mx-auto text-gray-300 mb-4" />
             <p className="text-gray-500">No notifications yet</p>
           </div>
         ) : (
           <div className="space-y-2">
-            {notifications.map((n) => (
+            {filtered.map((n) => (
               <div
                 key={n.id}
                 onClick={() => handleClick(n)}
