@@ -2,6 +2,8 @@ package com.graphapp.service.execution;
 
 import com.graphapp.dto.AlgorithmExecuteRequest;
 import com.graphapp.dto.AlgorithmResult;
+import com.graphapp.dto.CodeExecutionResult;
+import com.graphapp.model.Language;
 import com.graphapp.model.AlgorithmDefinition;
 import com.graphapp.model.AlgorithmSource;
 import com.graphapp.repository.AlgorithmDefinitionRepository;
@@ -105,6 +107,70 @@ class AlgorithmExecutionDispatcherTest {
 
         assertFalse(result.isSuccess());
         assertTrue(result.getErrorMessage().contains("not found"));
+    }
+
+    // -- contributed path extraction tests --
+
+    private AlgorithmDefinition contributed(Language lang) {
+        AlgorithmDefinition def = new AlgorithmDefinition();
+        def.setSource(AlgorithmSource.CONTRIBUTED);
+        def.setLanguage(lang);
+        def.setSourceCode("print(1)");
+        return def;
+    }
+
+    @Test
+    void contributedStdoutWithPathExtractsPath() {
+        AlgorithmDefinition def = contributed(Language.PYTHON);
+        when(algorithmDefinitionRepository.findById(10L)).thenReturn(Optional.of(def));
+        when(graphRepository.findById(10L)).thenReturn(Optional.empty());
+        when(codeExecutionService.execute(eq(Language.PYTHON), any(), any()))
+                .thenReturn(CodeExecutionResult.builder()
+                        .success(true)
+                        .stdout("{\"distances\":{\"A\":0,\"B\":1},\"path\":[\"A\",\"B\"]}")
+                        .build());
+
+        AlgorithmResult result = dispatcher.execute(
+                AlgorithmExecuteRequest.builder().algorithmId(10L).graphId(10L).build());
+
+        assertTrue(result.isSuccess());
+        assertEquals(List.of("A", "B"), result.getPath());
+    }
+
+    @Test
+    void contributedNonJsonStdoutDoesNotCrash() {
+        AlgorithmDefinition def = contributed(Language.PYTHON);
+        when(algorithmDefinitionRepository.findById(11L)).thenReturn(Optional.of(def));
+        when(graphRepository.findById(11L)).thenReturn(Optional.empty());
+        when(codeExecutionService.execute(eq(Language.PYTHON), any(), any()))
+                .thenReturn(CodeExecutionResult.builder()
+                        .success(true)
+                        .stdout("some raw text output\n")
+                        .build());
+
+        AlgorithmResult result = dispatcher.execute(
+                AlgorithmExecuteRequest.builder().algorithmId(11L).graphId(11L).build());
+
+        assertTrue(result.isSuccess());
+        assertTrue(result.getPath() == null);
+    }
+
+    @Test
+    void contributedJsonWithoutPathLeavesPathNull() {
+        AlgorithmDefinition def = contributed(Language.PYTHON);
+        when(algorithmDefinitionRepository.findById(12L)).thenReturn(Optional.of(def));
+        when(graphRepository.findById(12L)).thenReturn(Optional.empty());
+        when(codeExecutionService.execute(eq(Language.PYTHON), any(), any()))
+                .thenReturn(CodeExecutionResult.builder()
+                        .success(true)
+                        .stdout("{\"distances\":{\"A\":0,\"B\":1}}")
+                        .build());
+
+        AlgorithmResult result = dispatcher.execute(
+                AlgorithmExecuteRequest.builder().algorithmId(12L).graphId(12L).build());
+
+        assertTrue(result.isSuccess());
+        assertTrue(result.getPath() == null);
     }
 
     private AlgorithmDefinition builtin(String name) {

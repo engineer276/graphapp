@@ -1,0 +1,50 @@
+- generic [ref=f2e3]:
+  - banner [ref=f2e4]:
+    - generic [ref=f2e5]:
+      - generic [ref=f2e6]: GraphGen
+      - navigation [ref=f2e13]:
+        - link "My Graphs" [ref=f2e14] [cursor=pointer]:
+          - /url: /user/graphs
+        - link "Create New" [ref=f2e20] [cursor=pointer]:
+          - /url: /user/graphs/new
+        - link "History" [ref=f2e23] [cursor=pointer]:
+          - /url: /user/history
+    - generic [ref=f2e28]:
+      - button [ref=f2e30] [cursor=pointer]
+      - button "FT F3 Tester" [ref=f2e35] [cursor=pointer]:
+        - generic [ref=f2e36]: FT
+        - generic [ref=f2e38]: F3 Tester
+  - main [ref=f2e39]:
+    - generic [ref=f2e40]:
+      - generic [ref=f2e41]:
+        - generic [ref=f2e42]:
+          - heading "Graph Workspace" [level=2] [ref=f2e43]
+          - paragraph [ref=f2e44]: F3 Test Graph
+        - generic [ref=f2e45]:
+          - combobox [ref=f2e46]:
+            - option "Cose" [selected]
+            - option "Breadthfirst"
+            - option "Circle"
+            - option "Concentric"
+            - option "Grid"
+            - option "Dagre"
+          - generic [ref=f2e47]:
+            - button "JSON" [ref=f2e48] [cursor=pointer]
+            - button "CSV" [ref=f2e54] [cursor=pointer]
+            - button "PNG" [ref=f2e58] [cursor=pointer]
+            - button "SVG" [ref=f2e63] [cursor=pointer]
+      - generic [ref=f2e69]:
+        - generic [ref=f2e70]:
+          - generic [ref=f2e79]:
+            - button "Zoom in" [ref=f2e80] [cursor=pointer]
+            - button "Zoom out" [ref=f2e84] [cursor=pointer]
+            - button "Reset view" [ref=f2e88] [cursor=pointer]
+            - button "Toggle drag mode" [ref=f2e94] [cursor=pointer]
+          - paragraph [ref=f2e101]: No algorithm result yet
+        - generic [ref=f2e103]:
+          - generic [ref=f2e104]:
+            - heading "Run Algorithm" [level=3] [ref=f2e105]
+            - button "Refresh algorithm list" [disabled] [ref=f2e108]
+          - generic [ref=f2e114]:
+            - generic [ref=f2e115]: Loading algorithms...
+            - button "Running..." [disabled] [ref=f2e121]

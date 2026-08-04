@@ -2,11 +2,13 @@ import React, { useState } from 'react';
 import { useGraphStore } from '../store/graphStore';
 import useAlgorithmCompatibility from '../hooks/useAlgorithmCompatibility';
 import AlgorithmCategorySection from './RunAlgorithmPanel/AlgorithmCategorySection';
+import CategoryParameterUI from './RunAlgorithmPanel/CategoryParameterUI';
 import { Play, TrendingUp, Network, Users, BarChart3, Palette, Boxes, AlertCircle, Loader, RefreshCw, WifiOff } from 'lucide-react';
 
 const CATEGORY_ICONS = {
   SHORTEST_PATH: TrendingUp,
   MST: Network,
+  MINIMUM_SPANNING_TREE: Network,
   TRAVERSAL: Users,
   CENTRALITY: BarChart3,
   CLIQUE: Users,
@@ -19,6 +21,7 @@ const CATEGORY_ICONS = {
 const CATEGORY_LABELS = {
   SHORTEST_PATH: 'Shortest Path',
   MST: 'Minimum Spanning Tree',
+  MINIMUM_SPANNING_TREE: 'Minimum Spanning Tree',
   TRAVERSAL: 'Traversal',
   CENTRALITY: 'Centrality',
   CLIQUE: 'Clique',
@@ -32,12 +35,10 @@ const AlgorithmPanel = ({ graphId, vertices }) => {
   const { runAlgorithm, loading: storeLoading } = useGraphStore();
   const { algorithms, loading: compatLoading, error, isOffline, retry } = useAlgorithmCompatibility(graphId);
   const [selectedSlug, setSelectedSlug] = useState('');
-  const [sourceVertex, setSourceVertex] = useState('');
-  const [targetVertex, setTargetVertex] = useState('');
-  const [mColors, setMColors] = useState('');
+  const [paramValues, setParamValues] = useState({});
 
   const grouped = algorithms.reduce((acc, algo) => {
-    const cat = algo.category;
+    const cat = algo.category || 'OTHER';
     if (!acc[cat]) acc[cat] = [];
     acc[cat].push(algo);
     return acc;
@@ -53,23 +54,30 @@ const AlgorithmPanel = ({ graphId, vertices }) => {
     if (!currentAlgo) return;
 
     const params = { graphId };
+    const inputParams = currentAlgo.inputParameters || [];
 
-    if (currentAlgo.needsSourceVertex && sourceVertex) {
-      params.sourceVertex = sourceVertex;
-    }
-    if (currentAlgo.needsTargetVertex && targetVertex) {
-      params.targetVertex = targetVertex;
-    }
+    inputParams.forEach((p) => {
+      const val = paramValues[p.name];
+      if (val === undefined || val === '') return;
 
-    if (currentAlgo.slug === 'pagerank') {
-      params.parameters = { dampingFactor: 0.85, maxIterations: 100 };
-    }
+      if (p.type === 'vertex') {
+        if (p.name === 'source' || p.name === 'sourceVertex') params.sourceVertex = val;
+        else if (p.name === 'target' || p.name === 'targetVertex') params.targetVertex = val;
+      } else if (p.type === 'number') {
+        if (!params.parameters) params.parameters = {};
+        params.parameters[p.name] = Number(val);
+      } else if (p.type === 'boolean') {
+        if (val === true) {
+          if (!params.parameters) params.parameters = {};
+          params.parameters[p.name] = true;
+        }
+      } else {
+        if (!params.parameters) params.parameters = {};
+        params.parameters[p.name] = val;
+      }
+    });
 
-    if (currentAlgo.slug === 'graph-coloring' && mColors !== '') {
-      params.parameters = { m: Number(mColors) };
-    }
-
-    await runAlgorithm(currentAlgo.slug, params);
+    await runAlgorithm(currentAlgo, params);
   };
 
   const loading = storeLoading || compatLoading;
@@ -140,64 +148,31 @@ const AlgorithmPanel = ({ graphId, vertices }) => {
               icon={IconComponent}
               algorithms={algos}
               selectedSlug={selectedSlug}
-              onSelect={(slug) => setSelectedSlug(slug)}
+              onSelect={(slug) => {
+              setSelectedSlug(slug);
+              const algo = algorithms.find(a => a.slug === slug);
+              const defaults = {};
+              (algo?.inputParameters || []).forEach((p) => {
+                if (p.defaultValue !== undefined && p.defaultValue !== null && p.defaultValue !== '') {
+                  defaults[p.name] = p.defaultValue;
+                }
+              });
+              setParamValues(defaults);
+            }}
             />
           );
         })}
 
-        {currentAlgo?.needsSourceVertex && (
-          <div>
-            <label className="block text-sm font-medium mb-1">Source Vertex</label>
-            <select
-              value={sourceVertex}
-              onChange={(e) => setSourceVertex(e.target.value)}
-              className="input-field"
-            >
-              <option value="">Select source</option>
-              {vertices.map((v) => (
-                <option key={v.label} value={v.label}>
-                  {v.label}
-                </option>
-              ))}
-            </select>
-          </div>
-        )}
-
-        {currentAlgo?.needsTargetVertex && (
-          <div>
-            <label className="block text-sm font-medium mb-1">Target Vertex</label>
-            <select
-              value={targetVertex}
-              onChange={(e) => setTargetVertex(e.target.value)}
-              className="input-field"
-            >
-              <option value="">Select target</option>
-              {vertices.map((v) => (
-                <option key={v.label} value={v.label}>
-                  {v.label}
-                </option>
-              ))}
-            </select>
-          </div>
-        )}
-
-        {currentAlgo?.slug === 'graph-coloring' && (
-          <div>
-            <label className="block text-sm font-medium mb-1">Số màu (m)</label>
-            <input
-              type="number"
-              min="1"
-              value={mColors}
-              onChange={(e) => setMColors(e.target.value)}
-              placeholder="Để trống: greedy + chromatic number"
-              className="input-field"
-            />
-          </div>
-        )}
+        <CategoryParameterUI
+          inputParameters={currentAlgo?.inputParameters || []}
+          vertices={vertices}
+          values={paramValues}
+          onChange={(name, value) => setParamValues((prev) => ({ ...prev, [name]: value }))}
+        />
 
         <button
           onClick={handleRun}
-          disabled={loading || (currentAlgo?.needsSourceVertex && !sourceVertex) || (currentAlgo?.needsTargetVertex && !targetVertex)}
+          disabled={loading}
           className="btn-primary w-full flex items-center justify-center gap-2"
         >
           <Play className="w-4 h-4" />

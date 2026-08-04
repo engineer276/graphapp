@@ -3,6 +3,8 @@ package com.graphapp.service.execution;
 import com.graphapp.dto.AlgorithmExecuteRequest;
 import com.graphapp.dto.AlgorithmResult;
 import com.graphapp.dto.AlgorithmStep;
+import com.fasterxml.jackson.databind.JsonNode;
+import com.fasterxml.jackson.databind.ObjectMapper;
 import com.graphapp.dto.CodeExecutionResult;
 import com.graphapp.model.AlgorithmDefinition;
 import com.graphapp.model.AlgorithmSource;
@@ -70,7 +72,7 @@ public class AlgorithmExecutionDispatcher {
             if (definition.getSource() == AlgorithmSource.BUILTIN) {
                 return executeBuiltin(definition, request);
             }
-            return executeContributed(definition, request.getGraphId());
+            return executeContributed(definition, request);
 
         } catch (Exception e) {
             return AlgorithmResult.builder()
@@ -128,16 +130,52 @@ public class AlgorithmExecutionDispatcher {
         return result;
     }
 
-    private AlgorithmResult executeContributed(AlgorithmDefinition definition, Long graphId) {
-        Optional<Graph> graphOpt = graphRepository.findById(graphId);
-        String input = graphOpt.map(this::serializeGraph).orElse("");
+    private AlgorithmResult executeContributed(AlgorithmDefinition definition, AlgorithmExecuteRequest request) {
+        Optional<Graph> graphOpt = graphRepository.findById(request.getGraphId());
+        String input = graphOpt
+                .map(g -> serializeGraph(g, request.getSourceVertex(), request.getTargetVertex()))
+                .orElse("");
+
+        // Contributed submissions store code in source_code, but legacy rows may only
+        // have processing_logic — fall back like runTests does, and fail cleanly if neither.
+        String source = definition.getSourceCode();
+        if (source == null || source.isBlank()) {
+            source = definition.getProcessingLogic();
+        }
+        if (source == null || source.isBlank()) {
+            return AlgorithmResult.builder()
+                    .success(false)
+                    .errorMessage("No implementation code provided for algorithm '" + definition.getName() + "'")
+                    .steps(new ArrayList<>())
+                    .build();
+        }
 
         CodeExecutionResult exec = codeExecutionService.execute(
-                definition.getLanguage(), definition.getSourceCode(), input);
+                definition.getLanguage(), source, input);
+
+        // ponytail: parse path from contributed stdout JSON; missing/non-JSON = null
+        List<String> extractedPath = null;
+        try {
+            String stdout = exec.getStdout();
+            if (stdout != null && !stdout.isBlank()) {
+                ObjectMapper mapper = new ObjectMapper();
+                JsonNode root = mapper.readTree(stdout);
+                JsonNode pathNode = root.get("path");
+                if (pathNode != null && pathNode.isArray() && pathNode.size() > 0) {
+                    extractedPath = new ArrayList<>();
+                    for (JsonNode n : pathNode) {
+                        extractedPath.add(n.asText());
+                    }
+                }
+            }
+        } catch (Exception ignored) {
+            // non-JSON stdout or parse error → path stays null
+        }
 
         return AlgorithmResult.builder()
                 .success(exec.isSuccess())
                 .result(exec.getStdout())
+                .path(extractedPath)
                 .errorMessage(exec.isSuccess() ? null : exec.getStderr())
                 .steps(new ArrayList<>())
                 .build();
@@ -210,7 +248,7 @@ public class AlgorithmExecutionDispatcher {
         };
     }
 
-    private String serializeGraph(Graph graph) {
+    private String serializeGraph(Graph graph, String sourceVertex, String targetVertex) {
         StringBuilder sb = new StringBuilder();
         sb.append("{\"vertices\":[");
         List<Vertex> vertices = graph.getVertices();
@@ -235,7 +273,14 @@ public class AlgorithmExecutionDispatcher {
                     .append(e.getWeight())
                     .append("}");
         }
-        sb.append("]}");
+        sb.append("]");
+        if (sourceVertex != null && !sourceVertex.isBlank()) {
+            sb.append(",\"source\":\"").append(sourceVertex).append("\"");
+        }
+        if (targetVertex != null && !targetVertex.isBlank()) {
+            sb.append(",\"target\":\"").append(targetVertex).append("\"");
+        }
+        sb.append("}");
         return sb.toString();
     }
 

@@ -63,6 +63,7 @@ Local (non-Docker) runs need a running MySQL 8.0 with DB `graph_db`, user `graph
 - Chỉ dùng `replace_symbol_body`/`insert_after_symbol`/`insert_before_symbol` của Serena trực tiếp khi thay đổi mang tính cấu trúc phức tạp (đổi tên symbol xuyên nhiều file, di chuyển method, chèn method mới vào đúng vị trí trong class...) mà `edit` khó xử lý chính xác bằng string match.
 - LUÔN gọi `initial_instructions` của Serena đầu phiên trước khi bắt đầu task code đầu tiên.
 - Cuối phiên làm việc lớn, hoặc khi phát hiện quy ước/kiến trúc mới của project, dùng `write_memory` để lưu lại cho các phiên sau.
+- File không phải dạng text (ảnh, PDF, binary, media, font, archive...) → KHÔNG dùng Serena (`get_symbols_overview`/`find_symbol`/...) để định vị hay đọc, vì Serena chỉ hiểu được symbol trong source code text. Đọc trực tiếp file đó bằng model qua tool `read`/`view`.
 
 ## GitNexus + CodeGraph — chia vai bổ trợ
 
@@ -84,6 +85,7 @@ Hai tool không thay thế nhau — chúng thay thế hai thao tác khác nhau:
 1. **Khám phá / thiết kế / review / audit kiến trúc** (đọc nhiều, không sửa code) → ưu tiên **GitNexus** (`query`, `context`, `explain`, và Cypher tự do qua CLI/MCP). Rẻ hơn đáng kể và là nguồn duy nhất thấy được `.md`, `.sql`, migration — CodeGraph mù hoàn toàn với các loại file này.
 2. **Implement / sửa bug** (đang ghi file liên tục) → chuyển sang **CodeGraph** (`codegraph_explore`). GitNexus không có watcher nên ngay sau khi một file vừa được ghi, `context`/`query` của nó có thể vẫn trả về nội dung cũ — nguy hiểm nhất đúng lúc đang sửa code. CodeGraph theo kịp nhịp ghi file.
 3. **Phạm vi nhỏ (dưới ~5 file) và đã biết chính xác path** → đọc thẳng bằng `read` (hoặc Serena `find_symbol`), đừng gọi index. Ở scope nhỏ, metadata và over-fetch của cả hai index đắt hơn Read thẳng khoảng 30%.
+4. **File không phải dạng text** (ảnh, PDF, file binary, media, font, archive...) → KHÔNG đưa qua CodeGraph/GitNexus để index/query. Cả hai chỉ xử lý được nội dung text (source code, `.md`, `.sql`...); đọc trực tiếp file đó bằng model qua tool `read`/`view` (model tự đọc/xem nội dung, kể cả ảnh) thay vì cố index.
 
 **Trình tự áp dụng cho một task điển hình:**
 1. Trước khi lên kế hoạch/hiểu bối cảnh: dùng GitNexus `query({search_query: ...})` hoặc `context({name: ...})` để nắm kiến trúc, execution flow liên quan, và mọi `.md`/`.sql`/migration liên quan — không đọc nguyên file bằng CodeGraph ở bước này.

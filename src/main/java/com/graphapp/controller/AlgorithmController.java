@@ -214,38 +214,46 @@ public class AlgorithmController {
         try {
             List<AlgorithmDefinition> contributed = algorithmDefinitionRepository.findByStatus(ApprovalStatus.APPROVED);
             for (AlgorithmDefinition def : contributed) {
-                // Only include CONTRIBUTED entries (BUILTIN rows may still exist in DB from legacy seeding)
-                if (def.getSource() != AlgorithmSource.CONTRIBUTED) {
-                    continue;
-                }
-                Map<String, Object> item = new LinkedHashMap<>();
-                String slug = def.getName().toLowerCase().replaceAll("\\s+", "-");
-                item.put("slug", slug);
-                item.put("name", def.getName());
-                item.put("category", def.getCategory());
-                item.put("timeComplexity", def.getTimeComplexity());
-                item.put("spaceComplexity", def.getSpaceComplexity());
-                item.put("source", "CONTRIBUTED");
+                try {
+                    // Only include CONTRIBUTED entries (BUILTIN rows may still exist in DB from legacy seeding)
+                    if (def.getSource() != AlgorithmSource.CONTRIBUTED) {
+                        continue;
+                    }
+                    Map<String, Object> item = new LinkedHashMap<>();
+                    String slug = def.getName().toLowerCase().replaceAll("\\s+", "-");
+                    item.put("slug", slug);
+                    item.put("id", def.getId());
+                    item.put("name", def.getName());
+                    String normalizedCategory = def.getCategory() == null ? "OTHER" : def.getCategory().toUpperCase().replace(" ", "_");
+                    item.put("category", normalizedCategory);
+                    item.put("timeComplexity", def.getTimeComplexity());
+                    item.put("spaceComplexity", def.getSpaceComplexity());
+                    item.put("source", "CONTRIBUTED");
 
-                boolean needsSource = false;
-                boolean needsTarget = false;
-                if (def.getInputParameters() != null) {
-                    for (InputParameter p : def.getInputParameters()) {
-                        if ("sourceVertex".equals(p.getName()) || "source".equals(p.getName())) {
-                            needsSource = true;
-                        }
-                        if ("targetVertex".equals(p.getName()) || "target".equals(p.getName())) {
-                            needsTarget = true;
+                    boolean needsSource = false;
+                    boolean needsTarget = false;
+                    if (def.getInputParameters() != null) {
+                        for (InputParameter p : def.getInputParameters()) {
+                            if ("sourceVertex".equals(p.getName()) || "source".equals(p.getName())) {
+                                needsSource = true;
+                            }
+                            if ("targetVertex".equals(p.getName()) || "target".equals(p.getName())) {
+                                needsTarget = true;
+                            }
                         }
                     }
+                    item.put("needsSourceVertex", needsSource);
+                    item.put("needsTargetVertex", needsTarget);
+                    item.put("inputParameters", def.getInputParameters() != null ? def.getInputParameters() : List.of());
+                    result.add(item);
+                } catch (Exception e) {
+                    // Skip only this algorithm (e.g. malformed JSON column) — keep the others
+                    log.warn("Skipping contributed algorithm '{}' (id={}): {}", def.getName(), def.getId(), e.getMessage());
                 }
-                item.put("needsSourceVertex", needsSource);
-                item.put("needsTargetVertex", needsTarget);
-                result.add(item);
             }
         } catch (Exception e) {
             // Graceful degradation: DB unavailable — still return built-ins
-            log.warn("Could not fetch contributed algorithms from DB, returning built-ins only: {}", e.getMessage());
+            log.warn("Could not fetch contributed algorithms list from DB: {}", e.getMessage());
         }
 
         return ResponseEntity.ok(result);
@@ -289,6 +297,7 @@ public class AlgorithmController {
     }
 
     @PostMapping("/execute")
+    @PreAuthorize("hasAnyRole('USER', 'CONTRIBUTOR')")
     @Operation(summary = "Execute an algorithm", description = "Run any algorithm (builtin or contributed) on a graph, with step-by-step results")
     public ResponseEntity<AlgorithmResult> executeAlgorithm(@Valid @RequestBody AlgorithmExecuteRequest request) {
         AlgorithmResult result = algorithmExecutionDispatcher.execute(request);

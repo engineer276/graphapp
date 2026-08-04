@@ -1,0 +1,29 @@
+- generic [ref=f1e46]:
+  - banner [ref=f1e47]:
+    - generic [ref=f1e48]:
+      - generic [ref=f1e49]: GraphGen
+      - navigation [ref=f1e56]:
+        - link "My Graphs" [ref=f1e57] [cursor=pointer]:
+          - /url: /user/graphs
+        - link "Create New" [ref=f1e63] [cursor=pointer]:
+          - /url: /user/graphs/new
+        - link "History" [ref=f1e66] [cursor=pointer]:
+          - /url: /user/history
+    - generic [ref=f1e71]:
+      - button [ref=f1e73] [cursor=pointer]
+      - button "EU E2E User" [ref=f1e78] [cursor=pointer]:
+        - generic [ref=f1e79]: EU
+        - generic [ref=f1e81]: E2E User
+  - main [ref=f1e82]:
+    - generic [ref=f1e83]:
+      - generic [ref=f1e84]:
+        - generic [ref=f1e85]:
+          - heading "My Graphs" [level=1] [ref=f1e86]
+          - paragraph [ref=f1e87]: Manage and view your created graphs
+        - generic [ref=f1e88]:
+          - button "Import" [ref=f1e89] [cursor=pointer]
+          - button "Create New" [ref=f1e93] [cursor=pointer]
+      - generic [ref=f1e95]:
+        - heading "No graphs yet" [level=3] [ref=f1e101]
+        - paragraph [ref=f1e102]: Create your first graph to get started
+        - button "Create Graph" [ref=f1e103] [cursor=pointer]

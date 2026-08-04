@@ -91,7 +91,7 @@ export const useGraphStore = create((set, get) => ({
     }
   },
   
-  runAlgorithm: async (algorithmType, params) => {
+  runAlgorithm: async (algorithm, params) => {
     const { currentGraph } = get();
     if (!currentGraph) {
       toast.error('No graph loaded');
@@ -105,7 +105,7 @@ export const useGraphStore = create((set, get) => ({
     try {
       let response;
       
-      switch (algorithmType) {
+      switch (algorithm.slug) {
         case 'dijkstra':
           response = await algorithmAPI.dijkstra(requestParams);
           break;
@@ -146,7 +146,15 @@ export const useGraphStore = create((set, get) => ({
           response = await algorithmAPI.dfs(requestParams);
           break;
         default:
-          throw new Error('Unknown algorithm type');
+          // Contributed algorithm — use /execute endpoint
+          response = await algorithmAPI.execute({
+            algorithmId: algorithm.id,
+            graphId: params.graphId,
+            sourceVertex: params.sourceVertex,
+            targetVertex: params.targetVertex,
+            parameters: params.parameters,
+          });
+          break;
       }
       // All 9 builtin algorithm slugs covered
 

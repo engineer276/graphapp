@@ -2,7 +2,7 @@ import React from 'react';
 import {
   Play, CheckCircle, XCircle, Clock, TrendingUp,
   Hash, Activity, GitBranch, Workflow, Palette, Boxes,
-  ArrowRight, Layers, ListOrdered, CornerDownRight, ArrowLeft, RefreshCw,
+  ArrowRight, Route, Layers, ListOrdered, CornerDownRight, ArrowLeft, RefreshCw,
   BarChart3, Award
 } from 'lucide-react';
 import {
@@ -635,6 +635,76 @@ const CliquesListResult = ({ data, statistics, algorithmName }) => {
 };
 
 /* =======================
+   Path Result (contributed algorithms)
+======================= */
+const isHandledBuiltin = (result) =>
+  result.steps && Array.isArray(result.steps) && result.steps.length > 0;
+
+const PathResult = ({ result }) => {
+  if (!result.path || !Array.isArray(result.path) || result.path.length === 0) return null;
+  if (isHandledBuiltin(result)) return null;
+
+  let parsed = null;
+  if (typeof result.result === 'string') {
+    try { parsed = JSON.parse(result.result); } catch { /* not JSON */ } // ponytail: swallow parse error silently
+  }
+
+  const hasWeight = parsed && typeof parsed === 'object' && typeof parsed.totalWeight === 'number';
+  const hasDistances = parsed && typeof parsed === 'object' && parsed.distances && typeof parsed.distances === 'object';
+
+  return (
+    <div className="card">
+      <h4 className="font-bold text-lg mb-4 flex items-center gap-2">
+        <Route className="w-5 h-5 text-cyan-600" />
+        Đường đi
+      </h4>
+
+      <div className="flex items-center gap-1.5 flex-wrap">
+        {result.path.map((v, i) => (
+          <React.Fragment key={i}>
+            <span className="px-3 py-1 bg-cyan-100 text-cyan-700 rounded font-medium text-sm">
+              {v}
+            </span>
+            {i < result.path.length - 1 && (
+              <ArrowRight className="w-4 h-4 text-cyan-400 flex-shrink-0" />
+            )}
+          </React.Fragment>
+        ))}
+      </div>
+
+      {hasWeight && (
+        <div className="mt-4 bg-cyan-600 text-white rounded-lg p-3 flex justify-between text-sm">
+          <span>Tổng trọng số</span>
+          <span className="font-bold">{parsed.totalWeight}</span>
+        </div>
+      )}
+
+      {hasDistances && (
+        <div className="mt-4">
+          <h5 className="font-semibold text-sm mb-2">Khoảng cách từ đỉnh nguồn</h5>
+          <table className="w-full text-sm">
+            <thead>
+              <tr className="border-b border-gray-200">
+                <th className="text-left py-1.5 px-2 font-medium text-gray-600">Đỉnh</th>
+                <th className="text-right py-1.5 px-2 font-medium text-gray-600">Khoảng cách</th>
+              </tr>
+            </thead>
+            <tbody>
+              {Object.entries(parsed.distances).map(([vertex, dist]) => (
+                <tr key={vertex} className="border-b border-gray-100">
+                  <td className="py-1.5 px-2 font-medium">{vertex}</td>
+                  <td className="py-1.5 px-2 text-right">{dist}</td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        </div>
+      )}
+    </div>
+  );
+};
+
+/* =======================
    Main Component
 ======================= */
 const ResultsViewer = ({ result }) => {
@@ -748,7 +818,9 @@ const ResultsViewer = ({ result }) => {
 
           <TraversalStepsViewer result={result} />
 
-          {result.path && !isTraversalResult(result) && (
+          <PathResult result={result} />
+
+          {result.path && isHandledBuiltin(result) && !isTraversalResult(result) && (
             <div className="card">
               <h4 className="font-bold mb-2">Đường đi</h4>
               <div className="flex gap-2 flex-wrap">

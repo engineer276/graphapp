@@ -53,3 +53,17 @@
 - MINOR 2: onClose inline arrow = new identity per parent render -> effect re-subscribes during dialog-open state churn. Harmless; could useCallback.
 - NITPICK: no focus trap/aria-labelledby (matches ImportGraphModal); VN tab labels vs EN page headers (plan-mandated strings, app-wide bilingual); ?algorithm=undefined edge unreachable (ALGORITHM_APPROVED always has relatedId, verified in learnings).
 - Size: 160 lines in 1 file (now ~253). Larger than plan estimate (~120 across 4 files) but page+dialog in one file is within codebase norms (AlgorithmEditor 500+). Not egregious.
+
+## 2026-08-03 Follow-up fix: notification bell missing on dark standalone page headers (DONE)
+- Bug: user report "header has no notification icon to click". Root cause (evidence, no browser loop possible - auth wall; diagnosis used route structure + header rendering + contrast judgment):
+  - NotificationBell (only functional bell: unread badge + dropdown + 'View All Notifications' -> /notifications) is rendered ONLY in the 3 light layouts (User/Contributor/AdminLayout, pattern: <div class='flex items-center gap-3'><NotificationBell />...).
+  - 3 standalone dark pages each own an inline <header> and had NO functional bell:
+    - ProfilePage.jsx:51-55 (/user/profile, standalone route in App.jsx - NOT under UserLayout): right slot empty.
+    - ChangeRolePage.jsx:113-126 (/user/change-role, standalone): right slot was empty <div class='w-16' /> spacer.
+    - AlgorithmLibrary.jsx:312-333: had a DECORATIVE static <button><Bell/></button> (no onClick/dropdown/unread - clicking did nothing). NOTE: AlgorithmLibrary is NOT imported in App.jsx = dead/unrouted page; fixed anyway for consistency (same-size fix), flagged for future.
+- Contrast judgment: default bell text-gray-600 on #0B0E14 ~2.5:1 (poor); hover:bg-gray-100 flashes light square on dark. Fix = wrapper div w/ Tailwind arbitrary variant (NotificationBell takes NO className prop - do not redesign it):
+  - ProfilePage/ChangeRolePage (raw-hex palette): [&_button]:text-gray-400 [&_button]:hover:text-gray-100 [&_button]:hover:bg-white/10 (gray-400 == page's muted label #9CA3AF).
+  - AlgorithmLibrary (token palette): [&_button]:text-ink-soft [&_button]:hover:text-accent [&_button]:hover:bg-night-elevated (mirrors adjacent HelpCircle button).
+- Also removed now-unused lucide Bell import in AlgorithmLibrary (ESLint --max-warnings 0).
+- Verification: npm run build exit 0 (7.16s, chunk-size warning is pre-existing noise); npx eslint on the 3 files clean. Commit 96abf56 (3 files, +12/-5). Left .omo/ + screenshot untracked per rules.
+- Pattern for future: dark headers with justify-between -> put bell in the right slot wrapped in [&_button] variant for contrast; light headers just <NotificationBell /> directly.

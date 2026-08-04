@@ -1,0 +1,37 @@
+- generic [ref=e40]:
+  - banner [ref=e41]:
+    - generic [ref=e42]:
+      - generic [ref=e43]: GraphGen
+      - navigation [ref=e50]:
+        - link "My Graphs" [ref=e51] [cursor=pointer]:
+          - /url: /user/graphs
+        - link "Create New" [ref=e57] [cursor=pointer]:
+          - /url: /user/graphs/new
+        - link "History" [ref=e60] [cursor=pointer]:
+          - /url: /user/history
+    - generic [ref=e65]:
+      - button [ref=e67] [cursor=pointer]
+      - button "EU E2E User" [ref=e72] [cursor=pointer]:
+        - generic [ref=e73]: EU
+        - generic [ref=e75]: E2E User
+  - main [ref=e76]:
+    - generic [ref=e77]:
+      - generic [ref=e78]:
+        - generic [ref=e79]:
+          - heading "My Graphs" [level=1] [ref=e80]
+          - paragraph [ref=e81]: Manage and view your created graphs
+        - generic [ref=e82]:
+          - button "Import" [ref=e83] [cursor=pointer]
+          - button "Create New" [ref=e87] [cursor=pointer]
+      - generic [ref=e90]:
+        - generic [ref=e92]:
+          - heading "E2E Random Graph" [level=3] [ref=e93]
+          - generic [ref=e94]:
+            - paragraph [ref=e95]: 10 vertices • 15 edges
+            - paragraph [ref=e96]: Undirected • Weighted
+        - generic [ref=e103]: "Created: 8/4/2026"
+        - generic [ref=e104]:
+          - button "View" [ref=e105] [cursor=pointer]
+          - button "Export JSON" [ref=e109] [cursor=pointer]
+          - button "Export CSV" [ref=e115] [cursor=pointer]
+          - button [ref=e119] [cursor=pointer]

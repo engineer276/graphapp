@@ -1,0 +1,36 @@
+Task 2: Frontend PathResult component — Evidence
+=============================================
+Date: 2026-08-04
+
+## What was done
+Added PathResult component to ResultsViewer.jsx that renders when result.path is non-empty
+and the algorithm is NOT a handled builtin (BFS/DFS/MST/coloring/community/PageRank).
+
+## Changes
+- frontend/src/components/ResultsViewer.jsx:
+  - Added `Route` to lucide-react imports
+  - Added `isHandledBuiltin(result)` helper: returns true when result has a non-empty steps array (builtins return steps, contributed algorithms don't)
+  - Added `PathResult` component: renders path vertices as horizontal chain with cyan arrow separators, optional totalWeight display, optional distances table
+  - Wired PathResult into the single-result render after TraversalStepsViewer
+
+## Design decisions
+- isHandledBuiltin uses `result.steps` presence: builtins (BFS/DFS/coloring/community/MST) return steps arrays; contributed algorithms return path+result fields instead
+- PathResult renders AFTER TraversalStepsViewer but BEFORE existing blue-pill path display
+- Existing blue-pill path display left unchanged (backwards compatible)
+- No try/catch wrapper needed: JSON.parse in a bare catch block is valid modern JS (ES2019 optional catch binding)
+- Used cyan color tokens to visually distinguish from builtins' green (MST), blue (traversal), purple (coloring), indigo (community)
+
+## Verification
+- LINT: `npm run lint` exited 0 with zero warnings
+- BUILD: `npm run build` succeeded (exit 0, 5.09s, chunk-size warning is pre-existing)
+
+## Double-display fix (2026-08-04)
+- Bug: legacy blue-pill block had no isHandledBuiltin guard → contributed path rendered twice (PathResult + blue pills).
+- Fix: legacy guard changed to `result.path && isHandledBuiltin(result) && !isTraversalResult(result)`.
+- Post-fix lint: 0 warnings. Post-fix build: exit 0.
+
+## Component behavior
+- result.path undefined/null/empty → renders nothing
+- result.path non-empty + isHandledBuiltin (has steps) → renders nothing
+- result.path non-empty + NOT builtin → renders path chain + optional weight/distances
+- result.result unparseable → no totalWeight/distances shown, no crash

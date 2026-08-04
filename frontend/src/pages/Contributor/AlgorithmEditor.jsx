@@ -20,6 +20,11 @@ const CATEGORIES = [
   'Other',
 ];
 
+// Backend stores categories enum-style (e.g. 'SHORTEST_PATH'); form options are human-readable.
+const CATEGORY_REVERSE_MAP = Object.fromEntries(
+  CATEGORIES.map(c => [c.toUpperCase().replace(/ /g, '_'), c])
+);
+
 const GRAPH_TYPES = ['DIRECTED', 'UNDIRECTED'];
 
 const LANGUAGES = [
@@ -63,7 +68,7 @@ const AlgorithmEditor = () => {
         setForm({
           name: a.name || '',
           description: a.description || '',
-          category: a.category || CATEGORIES[0],
+          category: CATEGORY_REVERSE_MAP[a.category] || a.category || CATEGORIES[0],
           timeComplexity: a.timeComplexity || '',
           spaceComplexity: a.spaceComplexity || '',
           supportedGraphTypes: a.supportedGraphTypes || ['UNDIRECTED'],

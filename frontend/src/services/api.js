@@ -57,6 +57,7 @@ export const algorithmAPI = {
   louvainCommunity: (data) => api.post('/user/algorithms/louvain-community', data),
   bfs: (data) => api.post('/user/algorithms/traversal/bfs', data),
   dfs: (data) => api.post('/user/algorithms/traversal/dfs', data),
+  execute: (data) => api.post('/user/algorithms/execute', data),
 };
 
 export const userAPI = {

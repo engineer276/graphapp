@@ -4,6 +4,7 @@ import com.graphapp.dto.AlgorithmDefinitionDTO;
 import com.graphapp.dto.AlgorithmSubmitRequest;
 import com.graphapp.dto.ReviewRequest;
 import com.graphapp.dto.TestCaseRunResult;
+import com.graphapp.dto.CodeExecutionResult;
 import com.graphapp.model.AlgorithmDefinition;
 import com.graphapp.model.AlgorithmSource;
 import com.graphapp.model.ApprovalStatus;
@@ -13,6 +14,7 @@ import com.graphapp.model.TestCase;
 import com.graphapp.repository.AlgorithmDefinitionRepository;
 import com.graphapp.repository.UserRepository;
 import com.graphapp.service.execution.TestCaseRunner;
+import com.graphapp.service.execution.CodeExecutionService;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import lombok.RequiredArgsConstructor;
 import org.springframework.data.domain.Page;
@@ -37,6 +39,7 @@ public class AlgorithmContributionServiceImpl implements AlgorithmContributionSe
     private final NotificationService notificationService;
     private final UserRepository userRepository;
     private final BuiltinAlgorithmRegistry builtinAlgorithmRegistry;
+    private final CodeExecutionService codeExecutionService;
 
     private Long currentUserId() {
         String email = SecurityContextHolder.getContext().getAuthentication().getName();
@@ -216,8 +219,17 @@ public class AlgorithmContributionServiceImpl implements AlgorithmContributionSe
         String actionLabel;
         switch (request.getAction() == null ? "" : request.getAction().toUpperCase()) {
             case "APPROVE" -> {
-                status = ApprovalStatus.APPROVED;
-                actionLabel = "approved";
+                String smokeError = smokeTestCode(def);
+                if (smokeError != null) {
+                    status = ApprovalStatus.REJECTED;
+                    actionLabel = "rejected";
+                    String existing = request.getFeedback();
+                    String autoFeedback = "Auto-rejected: the algorithm failed an execution smoke test against the real graph input format. Error: " + smokeError;
+                    request.setFeedback(existing == null || existing.isBlank() ? autoFeedback : existing + " | " + autoFeedback);
+                } else {
+                    status = ApprovalStatus.APPROVED;
+                    actionLabel = "approved";
+                }
             }
             case "REJECT" -> {
                 status = ApprovalStatus.REJECTED;
@@ -252,12 +264,48 @@ public class AlgorithmContributionServiceImpl implements AlgorithmContributionSe
         return dto;
     }
 
+
+    /**
+     * Runs the submitted code against a real-format serialized graph (the same JSON
+     * shape the User-page executor feeds it) before approving, so "approved" implies
+     * "runs on the User page". Sandbox-infrastructure failures (Docker unavailable /
+     * image not built) are environment issues, not code issues, so they do not block.
+     */
+    private String smokeTestCode(AlgorithmDefinition def) {
+        String source = def.getSourceCode();
+        if (source == null || source.isBlank()) {
+            source = def.getProcessingLogic();
+        }
+        if (source == null || source.isBlank()) {
+            return "no implementation code provided";
+        }
+        Language lang = def.getLanguage() != null ? def.getLanguage() : Language.JAVA;
+        CodeExecutionResult exec = codeExecutionService.execute(lang, source, SMOKE_INPUT);
+        if (exec == null || exec.isSuccess()) {
+            return null;
+        }
+        String stderr = exec.getStderr() == null ? "" : exec.getStderr().strip();
+        if (stderr.contains("Docker is not available") || stderr.contains("not built")) {
+            return null;
+        }
+        if (stderr.length() > 2000) {
+            stderr = stderr.substring(0, 2000) + "...";
+        }
+        return stderr.isBlank() ? "sandbox execution failed (exit code " + exec.getExitCode() + ")" : stderr;
+    }
+
+    private static final String SMOKE_INPUT =
+            "{\"vertices\":[\"A\",\"B\",\"C\"],"
+            + "\"edges\":[{\"from\":\"A\",\"to\":\"B\",\"weight\":1.0},"
+            + "{\"from\":\"B\",\"to\":\"C\",\"weight\":2.0}],"
+            + "\"source\":\"A\",\"target\":\"C\"}";
+
     private AlgorithmDefinition toEntity(AlgorithmSubmitRequest request) {
         return AlgorithmDefinition.builder()
                 .source(AlgorithmSource.CONTRIBUTED)
                 .name(request.getName())
                 .description(request.getDescription())
-                .category(request.getCategory())
+                .category(request.getCategory() == null ? null : request.getCategory().toUpperCase().replace(" ", "_"))
                 .timeComplexity(request.getTimeComplexity())
                 .spaceComplexity(request.getSpaceComplexity())
                 .supportedGraphTypes(request.getSupportedGraphTypes())

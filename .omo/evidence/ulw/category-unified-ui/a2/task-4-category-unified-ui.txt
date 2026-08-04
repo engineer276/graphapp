@@ -1,0 +1,107 @@
+Task 4: Replace hardcoded blocks in AlgorithmPanel with CategoryParameterUI
+=========================================================================
+Date: 2026-08-04
+
+CHANGES MADE:
+- frontend/src/components/AlgorithmPanel.jsx:
+  - Added import for CategoryParameterUI from ./RunAlgorithmPanel/CategoryParameterUI
+  - Replaced 3 individual state vars (sourceVertex, targetVertex, mColors) with single paramValues object
+  - Replaced handleRun to dynamically build params from inputParameters + paramValues
+  - Replaced 3 hardcoded blocks (source vertex select, target vertex select, mColors input) with <CategoryParameterUI>
+  - Reset paramValues on algorithm selection change
+  - Removed hardcoded needsSourceVertex/needsTargetVertex checks from button disabled prop
+
+LINT: exit 0 (zero warnings)
+BUILD: exit 0
+
+SIMULATION (RED old vs GREEN new):
+=== TASK 4: RED (old hardcoded) vs GREEN (new dynamic) ===
+
+--- dijkstra (source=A, target=B) ---
+RED   (old): {"graphId":1,"sourceVertex":"A","targetVertex":"B"}
+GREEN (new): {"graphId":1,"sourceVertex":"A","targetVertex":"B"}
+MATCH: YES
+
+--- pagerank (user sets dampingFactor=0.9) ---
+RED   (old): {"graphId":1,"parameters":{"dampingFactor":0.85,"maxIterations":100}}
+GREEN (new): {"graphId":1,"parameters":{"dampingFactor":0.9}}
+NOTE: OLD hardcodes 0.85; NEW uses user value 0.9
+
+--- pagerank (both defaults) ---
+RED   (old): {"graphId":1,"parameters":{"dampingFactor":0.85,"maxIterations":100}}
+GREEN (new): {"graphId":1,"parameters":{"dampingFactor":0.85,"maxIterations":100}}
+MATCH: YES
+
+--- kruskal (no params) ---
+RED   (old): {"graphId":1}
+GREEN (new): {"graphId":1}
+MATCH: YES
+
+--- test-bool (directed=true) ---
+GREEN (new): {"graphId":1,"parameters":{"directed":true}}
+OLD: no boolean support (not possible)
+
+BEHAVIOR VERIFICATION:
+- dijkstra selected: CategoryParameterUI renders sourceVertex + targetVertex selects (from inputParameters)
+- pagerank selected: CategoryParameterUI renders dampingFactor + maxIterations number inputs
+- kruskal selected: inputParameters=[], CategoryParameterUI renders null (no extra inputs)
+- null inputParameters: CategoryParameterUI renders null (no crash)
+- runAlgorithm call signature UNCHANGED: params.graphId + params.sourceVertex + params.targetVertex + params.parameters
+
+FIX VERIFICATION (2026-08-04):
+ISSUE 1 FIX: Vertex param names now accept "source"/"sourceVertex" and "target"/"targetVertex"
+ISSUE 2 FIX: Boolean params only added when val===true (false skipped)
+ISSUE 3 FIX: paramValues seeded with inputParameter defaultValue on slug change
+
+Simulation with REAL registry names (source, target):
+--- dijkstra (source=A, target=B) ---
+RED   (old): {"graphId":1,"sourceVertex":"A","targetVertex":"B"}
+GREEN (new): {"graphId":1,"sourceVertex":"A","targetVertex":"B"}
+MATCH: YES
+
+--- bfs (source=A) ---
+RED   (old): {"graphId":1}
+GREEN (new): {"graphId":1,"sourceVertex":"A"}
+MATCH: NO — OLD code only sent source for specific slugs (dijkstra etc), not bfs
+NEW code correctly sends sourceVertex for bfs (traversalParams with name="source")
+
+--- pagerank (defaults seeded) ---
+RED   (old): {"graphId":1,"parameters":{"dampingFactor":0.85,"maxIterations":100}}
+GREEN (new): {"graphId":1,"parameters":{"dampingFactor":0.85,"maxIterations":100}}
+MATCH: YES
+
+--- pagerank (user sets dampingFactor=0.9) ---
+GREEN (new): {"graphId":1,"parameters":{"dampingFactor":0.9,"maxIterations":100}}
+NOTE: OLD hardcodes 0.85; NEW uses user-set 0.9
+
+--- graph-coloring (default m=0 seeded) ---
+RED   (old): {"graphId":1}
+GREEN (new): {"graphId":1,"parameters":{"m":0}}
+NOTE: m=0 sent; backend greedy mode (same behavior as omitted)
+
+--- kruskal (no params) ---
+RED   (old): {"graphId":1}
+GREEN (new): {"graphId":1}
+MATCH: YES
+
+--- boolean (directed=false) ---
+GREEN (new): {"graphId":1}
+false NOT sent: CORRECT
+
+--- boolean (directed=true) ---
+GREEN (new): {"graphId":1,"parameters":{"directed":true}}
+true sent: CORRECT
+
+FINAL VERIFICATION (post-fix)
+============================
+Timestamp: 2026-08-04 (session)
+Gate 1: npm run lint (workdir: frontend)
+  Command: eslint . --ext .js,.jsx --report-unused-disable-directives --max-warnings 0
+  Exit code: 0
+  Output: (clean - no warnings, no output)
+Gate 2: npm run build (workdir: frontend)
+  Command: vite build (vite v5.4.21)
+  Exit code: 0
+  Output: 2992 modules transformed; dist/index.html 0.90 kB, dist/assets/index-CgnuxvZt.css 44.21 kB, dist/assets/index-CbS76IqT.js 1,332.42 kB; "? built in 5.11s"
+  Note: Chunk-size warning (>500 kB) is pre-existing and informational; build exits 0.
+Result: PASS - lint exit 0 (zero warnings), build exit 0

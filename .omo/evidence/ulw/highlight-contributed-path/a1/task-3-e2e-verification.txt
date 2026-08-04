@@ -1,0 +1,75 @@
+## Task 3: Full-Stack E2E Verification — 2026-08-04 16:41 UTC+7
+
+### Step A: DB Update
+- Inspected: id=47 "Dijkstra Python" — source_code=0 chars, processing_logic=777 chars
+- Updated processing_logic with new sample Dijkstra code (1354 chars after update)
+- Code reads input JSON from stdin, computes Dijkstra, prints {"distances":..., "path":[...], "source":..., "target":..., "totalWeight":...}
+- Verification: SELECT shows code starts with "import json, sys\nfrom heapq..."
+
+### Step B: Backend Rebuild
+- docker compose build backend → Image graphapp-backend Built
+- docker compose up -d backend → Container graph-backend Recreated + Started
+- Health check: http://localhost:8080/api-docs returned 200 immediately
+
+### Step C: Frontend Rebuild
+- docker compose build frontend → Image graphapp-frontend Built
+- docker compose up -d frontend → Container graph-frontend Recreated + Started
+- Health check: http://localhost:3000 returned 200, text/html, 1077 bytes
+
+### Step D: API Verification
+- Login: POST /api/auth/login → 200, token length=245, user=e2e1785831806@test.local
+- Execute contributed: POST /api/user/algorithms/execute {algorithmId:47, graphId:47, sourceVertex:A, targetVertex:J}
+- Response:
+  {
+    "result": "{\"distances\": {\"A\": 0, \"B\": 6.68, \"C\": 4.96, \"D\": 3.54, \"E\": 9.77, \"F\": 9.83, \"G\": 6.18, \"H\": 10.93, \"I\": 7.83, \"J\": 11.58}, \"path\": [\"A\", \"D\", \"J\"], \"source\": \"A\", \"target\": \"J\", \"totalWeight\": 11.58}",
+    "path": ["A", "D", "J"],
+    "success": true,
+    "steps": []
+  }
+- ✅ path field present, non-null, starts at A ends at J
+- ✅ success: true
+- ✅ steps: [] (contributed algorithms get empty steps)
+
+- Builtin comparison: POST /api/user/algorithms/execute {algorithmId:40, graphId:47, sourceVertex:A, targetVertex:J}
+- Builtin response: path=["A","D","J"], totalWeight=11.58
+- ✅ Contributed and builtin results MATCH exactly
+
+### Step E: Browser E2E (Playwright)
+- Login: e2e1785831806@test.local / E2ePass123! → redirected to /user/graphs
+- Graph 47 "E2E Random Graph" (10 vertices, 15 edges) → View → /user/graphs/47
+- Selected "Dijkstra Python" algorithm, clicked "Run Algorithm"
+- Waited 5s for execution
+
+**Results verified:**
+1. PathResult panel appeared with:
+   - "Đường đi" heading (h4)
+   - Path chain: A → D → J (cyan-100 vertex badges)
+   - "Tổng trọng số" bar: 11.58
+   - "Khoảng cách từ đỉnh nguồn" distances table (10 rows: A=0, B=6.68, C=4.96, D=3.54, E=9.77, F=9.83, G=6.18, H=10.93, I=7.83, J=11.58)
+
+2. Cytoscape edge highlighting:
+   - Edge A--D: line-color=rgb(37,99,235) (blue), width=5px (highlighted)
+   - Edge D--J: line-color=rgb(37,99,235) (blue), width=5px (highlighted)
+   - All other 13 edges: line-color=rgb(148,163,184) (gray), width=2px (normal)
+   - ✅ Path edges distinctly highlighted with blue color + thicker width
+
+3. No duplicate display:
+   - "Đường đi" text appears exactly 1 time in the page
+   - 0 blue-pill elements found
+   - ✅ Legacy blue-pill card suppressed (gated by isHandledBuiltin)
+
+4. Console: 0 errors, 2 warnings (pre-existing)
+
+**Screenshot:** e2e-path-highlight.png (210KB) saved in repo root
+
+### Conclusion
+ALL verification checks PASS:
+- ✅ DB algorithm id=47 updated with correct sample Dijkstra code
+- ✅ Backend rebuilt and restarted with path extraction from contributed stdout
+- ✅ Frontend rebuilt and restarted with PathResult component
+- ✅ API returns path=["A","D","J"] with totalWeight=11.58 (matches builtin)
+- ✅ Browser shows highlighted edges on Cytoscape (A→D→J in blue, 5px)
+- ✅ Browser shows PathResult panel with path chain, totalWeight, distances table
+- ✅ No duplicate path display (legacy blue-pill suppressed)
+- ✅ No console errors
+- ✅ Screenshot evidence captured

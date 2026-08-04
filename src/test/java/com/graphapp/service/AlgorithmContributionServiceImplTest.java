@@ -1,6 +1,8 @@
 package com.graphapp.service;
 
 import com.graphapp.dto.AlgorithmDefinitionDTO;
+import com.graphapp.dto.CodeExecutionResult;
+import com.graphapp.dto.ReviewRequest;
 import com.graphapp.dto.TestCaseResult;
 import com.graphapp.dto.TestCaseRunResult;
 import com.graphapp.model.AlgorithmDefinition;
@@ -9,6 +11,7 @@ import com.graphapp.model.ApprovalStatus;
 import com.graphapp.model.Language;
 import com.graphapp.repository.AlgorithmDefinitionRepository;
 import com.graphapp.service.execution.TestCaseRunner;
+import com.graphapp.service.execution.CodeExecutionService;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
@@ -45,6 +48,8 @@ class AlgorithmContributionServiceImplTest {
     private com.graphapp.repository.UserRepository userRepository;
     @Mock
     private BuiltinAlgorithmRegistry builtinAlgorithmRegistry;
+    @Mock
+    private CodeExecutionService codeExecutionService;
 
     private AlgorithmContributionServiceImpl service;
 
@@ -55,7 +60,7 @@ class AlgorithmContributionServiceImplTest {
         lenient().when(authService.userIdFromEmail(any())).thenReturn(Optional.of(5L));
         service = new AlgorithmContributionServiceImpl(
                 algorithmDefinitionRepository, testCaseRunner, new ObjectMapper(), authService,
-                notificationService, userRepository, builtinAlgorithmRegistry);
+                notificationService, userRepository, builtinAlgorithmRegistry, codeExecutionService);
     }
 
     @AfterEach
@@ -271,5 +276,55 @@ class AlgorithmContributionServiceImplTest {
         assertTrue(json.contains("expectedOutput"));
         assertTrue(json.contains("log"));
         assertTrue(json.contains("stderr output"));
+    }
+
+    @Test
+    void reviewApprovesWhenSmokeTestPasses() {
+        AlgorithmDefinition def = AlgorithmDefinition.builder()
+                .id(1L).name("Test").source(AlgorithmSource.CONTRIBUTED).submittedBy(5L)
+                .status(ApprovalStatus.PENDING_REVIEW).processingLogic("print(1)")
+                .language(Language.PYTHON).build();
+        when(algorithmDefinitionRepository.findById(1L)).thenReturn(Optional.of(def));
+        when(algorithmDefinitionRepository.save(any())).thenAnswer(inv -> inv.getArgument(0));
+        when(codeExecutionService.execute(any(), any(), any()))
+                .thenReturn(CodeExecutionResult.builder().success(true).build());
+
+        AlgorithmDefinitionDTO dto = service.review(1L, ReviewRequest.builder().action("APPROVE").build());
+
+        assertEquals("APPROVED", dto.getStatus());
+    }
+
+    @Test
+    void reviewAutoRejectsWhenSmokeTestFails() {
+        AlgorithmDefinition def = AlgorithmDefinition.builder()
+                .id(1L).name("Test").source(AlgorithmSource.CONTRIBUTED).submittedBy(5L)
+                .status(ApprovalStatus.PENDING_REVIEW).processingLogic("for u,v,w in data['edges']: pass")
+                .language(Language.PYTHON).build();
+        when(algorithmDefinitionRepository.findById(1L)).thenReturn(Optional.of(def));
+        when(algorithmDefinitionRepository.save(any())).thenAnswer(inv -> inv.getArgument(0));
+        when(codeExecutionService.execute(any(), any(), any()))
+                .thenReturn(CodeExecutionResult.builder().success(false).stderr("KeyError: 'from'").build());
+
+        AlgorithmDefinitionDTO dto = service.review(1L, ReviewRequest.builder().action("APPROVE").build());
+
+        assertEquals("REJECTED", dto.getStatus());
+        assertTrue(dto.getReviewFeedback().contains("Auto-rejected"));
+    }
+
+    @Test
+    void reviewDoesNotBlockWhenSmokeInfraMissing() {
+        AlgorithmDefinition def = AlgorithmDefinition.builder()
+                .id(1L).name("Test").source(AlgorithmSource.CONTRIBUTED).submittedBy(5L)
+                .status(ApprovalStatus.PENDING_REVIEW).processingLogic("print(1)")
+                .language(Language.PYTHON).build();
+        when(algorithmDefinitionRepository.findById(1L)).thenReturn(Optional.of(def));
+        when(algorithmDefinitionRepository.save(any())).thenAnswer(inv -> inv.getArgument(0));
+        when(codeExecutionService.execute(any(), any(), any()))
+                .thenReturn(CodeExecutionResult.builder().success(false)
+                        .stderr("Docker is not available on this host. Sandbox execution is disabled.").build());
+
+        AlgorithmDefinitionDTO dto = service.review(1L, ReviewRequest.builder().action("APPROVE").build());
+
+        assertEquals("APPROVED", dto.getStatus());
     }
 }

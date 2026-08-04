@@ -1,0 +1,30 @@
+F3 API QA - Algorithm Execution Round-Trip
+Date: 2026-08-04
+
+=== TEST 1: Create graph ===
+Endpoint: POST /api/user/graphs/generate
+Request: {name:'F3 Test Graph', type:'UNDIRECTED', vertexCount:5, edgeCount:8}
+Response: STATUS 201
+- GRAPH_ID: 48
+- VERTICES: 5 (A, B, C, D, E)
+- EDGES: 8
+RESULT: ✅ PASS
+
+=== TEST 2: Dijkstra shortest path (A → E) ===
+Endpoint: POST /api/user/algorithms/shortest-path/dijkstra
+Request: {graphId: 48, sourceVertex: 'A', targetVertex: 'E'}
+Response: STATUS 200
+- Shortest path: ["A", "B", "E"]
+RESULT: ✅ PASS — Round-trip execution works
+
+=== TEST 3: Kruskal MST (no params) ===
+Endpoint: POST /api/user/algorithms/mst/kruskal
+Request: {graphId: 48}
+Response: STATUS 200
+- totalWeight: 4
+- success: true
+RESULT: ✅ PASS — No-params algorithm works
+
+=== SUMMARY ===
+Both algorithms with params (dijkstra) and without params (kruskal) execute correctly.
+Full round-trip: create graph → run algorithm → get result.

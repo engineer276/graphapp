@@ -1,0 +1,39 @@
+- generic [ref=e96]:
+  - banner [ref=e97]:
+    - generic [ref=e98]:
+      - generic [ref=e99]: GraphGen Contributor
+      - navigation [ref=e105]:
+        - link "My Algorithms" [ref=e106] [cursor=pointer]:
+          - /url: /contributor/algorithms
+        - link "Submit New" [ref=e110] [cursor=pointer]:
+          - /url: /contributor/algorithms/new
+    - generic [ref=e113]:
+      - button [ref=e115] [cursor=pointer]
+      - generic [ref=e119]: Contributor
+      - button "P Probe" [ref=e122] [cursor=pointer]:
+        - generic [ref=e123]: P
+        - generic [ref=e125]: Probe
+  - main [ref=e126]:
+    - generic [ref=e127]:
+      - generic [ref=e128]:
+        - generic [ref=e129]:
+          - heading "My Algorithms" [level=1] [ref=e130]
+          - paragraph [ref=e131]: Algorithms you have submitted for review
+        - button "Submit New Algorithm" [ref=e132] [cursor=pointer]
+      - generic [ref=e134]:
+        - button "All" [ref=e135] [cursor=pointer]
+        - button "Draft" [ref=e136] [cursor=pointer]
+        - button "Pending" [ref=e137] [cursor=pointer]
+        - button "Approved" [ref=e138] [cursor=pointer]
+        - button "Rejected" [ref=e139] [cursor=pointer]
+      - table [ref=e141]:
+        - rowgroup [ref=e142]:
+          - row [ref=e143]:
+            - columnheader "Name" [ref=e144]
+            - columnheader "Category" [ref=e145]
+            - columnheader "Status" [ref=e146]
+            - columnheader "Date" [ref=e147]
+            - columnheader [ref=e148]
+        - rowgroup [ref=e149]:
+          - row [ref=e150]:
+            - cell "Không có thuật toán ở mục này." [ref=e151]
