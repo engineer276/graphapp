@@ -48,4 +48,10 @@ class ComparisonUtilsTest {
     void bothNullMatch() {
         assertTrue(ComparisonUtils.matches(null, null));
     }
+
+    @Test
+    void adminReviewReportedCasesPass() {
+        assertTrue(ComparisonUtils.matches("{\"A\": 0, \"B\": 1, \"C\": 3}", "{ \"A\": 0, \"B\": 1, \"C\": 3 }"));
+        assertTrue(ComparisonUtils.matches("{\"S\": 0, \"A\": 4, \"B\": 2, \"C\": 9, \"D\": 11}", "{ \"S\": 0, \"A\": 4, \"B\": 2, \"C\": 9, \"D\": 11 }"));
+    }
 }
