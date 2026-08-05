@@ -7,6 +7,7 @@ import { contributionAPI } from '../../services/api';
 import { useAuthStore } from '../../store/authStore';
 import JsonEditor from '../../components/JsonEditor';
 import TestCaseVisualizer from '../../components/TestCaseVisualizer';
+import { TEMPLATES, EXAMPLE_TEST_CASES, CATEGORY_TEMPLATE_KEY } from '../../data/algorithmTemplates';
 
 const CATEGORIES = [
   'Shortest Path',
@@ -96,6 +97,21 @@ const AlgorithmEditor = () => {
 
   const addTest = () => setTestCases((prev) => [...prev, { ...EMPTY_TEST }]);
   const removeTest = (i) => setTestCases((prev) => prev.filter((_, idx) => idx !== i));
+
+  const loadExample = () => {
+    const templateKey = CATEGORY_TEMPLATE_KEY[form.category];
+    const template = templateKey ? TEMPLATES[templateKey]?.[language] : null;
+    const exampleTest = EXAMPLE_TEST_CASES[form.category];
+    if (!template || !exampleTest) {
+      toast.error('No example template for this category');
+      return;
+    }
+    setCode(template);
+    setTestCases([{ input: exampleTest.input, expectedOutput: exampleTest.expectedOutput }]);
+    setTestResults(null);
+    setAllTestsPassed(false);
+    toast.success(`Example loaded for ${form.category} (${language})`);
+  };
 
   const buildPayload = () => ({
     name: form.name,
@@ -320,15 +336,24 @@ const AlgorithmEditor = () => {
       <div className="card space-y-3">
         <div className="flex items-center justify-between">
           <h2 className="font-bold text-lg">Implementation</h2>
-          <select
-            className="input-field w-auto"
-            value={language}
-            onChange={(e) => setLanguage(e.target.value)}
-          >
-            {LANGUAGES.map((l) => (
-              <option key={l.value} value={l.value}>{l.label}</option>
-            ))}
-          </select>
+          <div className="flex items-center gap-2">
+            <button
+              onClick={loadExample}
+              className="flex items-center gap-1 text-sm text-primary-600 font-medium"
+              title="Fill the code editor and test cases with a verified example for this category and language"
+            >
+              <Send className="w-4 h-4" /> Load Example
+            </button>
+            <select
+              className="input-field w-auto"
+              value={language}
+              onChange={(e) => setLanguage(e.target.value)}
+            >
+              {LANGUAGES.map((l) => (
+                <option key={l.value} value={l.value}>{l.label}</option>
+              ))}
+            </select>
+          </div>
         </div>
         <div className="border rounded-lg overflow-hidden">
           <Editor

@@ -12,6 +12,7 @@ Huong dan day du cach dien form tao moi thuat toan trong he thong Graph Algorith
 4. [Test Cases mau](#4-test-cases-mau)
 5. [API Endpoints tham khao](#5-api-endpoints-tham-khao)
 6. [Quy tac + Template nhanh](#6-quy-tac--template-nhanh)
+7. [Nut "Load Example" + contract stdin/stdout](#7-nut-load-example--contract-stdinstdout)
 
 ---
 
@@ -763,3 +764,49 @@ if __name__ == "__main__":
 | `nodeSize` | Integer | Kich thuoc dinh | `30` |
 
 Cac gia tri nay duoc su dung boi frontend de hien thi, khong anh huong den logic thuat toan.
+
+---
+
+## 7. Nut "Load Example" + contract stdin/stdout
+
+Trong **AlgorithmEditor.jsx** (page tao/sua thuoc tinh cua Contributor), co nut **"Load Example"**
+canh dropdown chon ngon ngu. Nut nay tu dien san **source code mau** va **1 test case mau** theo
+`category` + `language` dang chon, de Contributor chi can bam **Run test** cho pass ngay, khong phai
+go code tay.
+
+### Noi dung example lay tu dau
+
+| Thanh phan | Vi tri |
+|------------|--------|
+| 27 file template (9 category x 3 language) | `frontend/src/data/templates/{python,java,cpp}/*.{py,java,cpp}` |
+| Map category -> key template + testcase mau | `frontend/src/data/algorithmTemplates.js` (`TEMPLATES`, `EXAMPLE_TEST_CASES`, `CATEGORY_TEMPLATE_KEY`) |
+
+- Key category: `shortestPath`, `mst`, `traversal`, `centrality`, `clique`, `graphColoring`,
+  `community`, `clustering`, `other`.
+- File template duoc import static qua Vite `?raw` nen di kem bundle build; khong can fetch runtime.
+
+### Contract stdin/stdout (quan trong de template pass)
+
+Moi template doc **1 doi tuong graph JSON** tu stdin va in **exactly 1 dong JSON** ra stdout:
+
+```
+stdin:  {"vertices":["A","B","C"],"edges":[{"from":"A","to":"B","weight":1},...],"source":"A"?,"target":"C"?}
+stdout: {"..."}   <- 1 dong duy nhat, parse duoc bang JSON lib/parser cua ngon ngu do
+```
+
+- **Khong duoc in gi khac** (status, log, debug) ra stdout — se lam hong parse.
+- **Weight nguyen phai in KHONG co hau to `.0`** (vi du `3` chu khong `3.0`). Backend so sanh
+  ket qua bang Jackson `JsonNode.equals`, nen `3.0` va `3` bi coi la khac nhau -> test fail.
+- Sanbox image (python:3.11-slim / temurin:21-jdk-alpine / gcc:13) **khong co** thu vien JSON cho
+  Java/C++, nen template Java/Cpp tu phan tach + tu in JSON; rieng Python co san `json`.
+
+### Test case mau (smoke) cho shortest_path
+
+`EXAMPLE_TEST_CASES` khóa theo category, vi du `shortest_path`:
+
+```
+input:  {"vertices":["A","B","C"],"edges":[{"from":"A","to":"B","weight":1},{"from":"B","to":"C","weight":2}],"source":"A","target":"C"}
+output: {"distances":{"A":0,"B":1,"C":3},"path":["A","B","C"],"source":"A","target":"C","totalWeight":3}
+```
+
+Test case mau dung **weight int** de khôi phuc loi hien thi ve `float/.0` neu template in sai.
