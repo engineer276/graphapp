@@ -172,11 +172,11 @@ const GraphViewer = () => {
       Reset playback on new result
   ======================= */
   useEffect(() => {
-    // Graph Coloring (backtracking or greedy): auto-play the step-by-step coloring animation
-    const isColoring = (algorithmResult?.algorithmName === 'M-Coloring (Backtracking)' || algorithmResult?.algorithmName === 'Bounded-Degree Graph Coloring' || algorithmResult?.algorithmName === 'Louvain Community Detection') && totalSteps > 0;
+    // Coloring/community results auto-play when their steps assign colors (shape-based, works for contributed too)
+    const isColoring = steps.some(s => s.type === 'ASSIGN_COLOR' || s.type === 'ASSIGN_COMMUNITY') && totalSteps > 0;
     setIsPlaying(isColoring);
     setCurrentStep(isColoring ? 0 : totalSteps > 0 ? totalSteps - 1 : 0);
-  }, [totalSteps, algorithmResult]);
+  }, [totalSteps, algorithmResult, steps]);
 
   /* =======================
       Auto-advance playback (speed-aware)
@@ -229,6 +229,37 @@ const GraphViewer = () => {
       return { highlightPath: [], highlightEdges: [], mstEdges: mst.slice(0, currentStep + 1) };
     }
 
+    // Step-walk results (builtin + contributed): progressive path highlight.
+    // BFS/DFS/coloring/Louvain excluded — GraphCanvas renders those with dedicated visuals.
+    const walkExcluded = ['BFS', 'DFS', 'M-Coloring (Backtracking)', 'Bounded-Degree Graph Coloring', 'Louvain Community Detection'];
+    if (kind === 'steps' && !walkExcluded.includes(algorithmResult?.algorithmName)) {
+      const visitedNodes = [];
+      const seenNodes = new Set();
+      const visitedEdges = [];
+      const seenEdges = new Set();
+      const pushNode = (n) => {
+        if (n == null) return;
+        const s = String(n);
+        if (!seenNodes.has(s)) { seenNodes.add(s); visitedNodes.push(s); }
+      };
+      const pushEdge = (a, b) => {
+        if (a == null || b == null) return;
+        const k = edgeKey(String(a), String(b), currentGraph?.type === 'DIRECTED');
+        if (!seenEdges.has(k)) { seenEdges.add(k); visitedEdges.push(k); }
+      };
+      for (let i = 0; i <= currentStep && i < steps.length; i++) {
+        const s = steps[i];
+        if (!s) continue;
+        pushNode(s.nodeId);
+        pushNode(s.fromNodeId);
+        pushNode(s.toNodeId);
+        if (s.fromNodeId != null && s.toNodeId != null) {
+          pushEdge(s.fromNodeId, s.toNodeId);
+        }
+      }
+      return { highlightPath: visitedNodes, highlightEdges: visitedEdges, mstEdges: [] };
+    }
+
     // Max Clique: static result (List<String> of vertex names) — highlight the clique vertices
     if (
       algorithmResult?.algorithmName === 'Bron-Kerbosch Max Clique' &&
@@ -249,7 +280,7 @@ const GraphViewer = () => {
     }
 
     return { highlightPath: [], highlightEdges: [], mstEdges: [] };
-  }, [kind, path, mst, currentStep, currentGraph?.type, algorithmResult]);
+  }, [kind, path, mst, steps, currentStep, currentGraph?.type, algorithmResult]);
 
   /* =======================
       PageRank node scores (canvas coloring) — vertex labels are the ids
@@ -275,11 +306,12 @@ const GraphViewer = () => {
       static from result when no steps (greedy path)
   ======================= */
   const nodeColors = useMemo(() => {
-    const name = algorithmResult?.algorithmName;
-    const isColoring = name === 'M-Coloring (Backtracking)' || name === 'Bounded-Degree Graph Coloring' || name === 'Louvain Community Detection';
-    if (!isColoring || !Array.isArray(algorithmResult.result)) return undefined;
+    if (!Array.isArray(algorithmResult?.result)) return undefined;
+    const hasAssignSteps = steps.some(s => s.type === 'ASSIGN_COLOR' || s.type === 'ASSIGN_COMMUNITY');
+    const hasColorData = algorithmResult.result.some(item => item?.vertex != null && (typeof item.color === 'number' || typeof item.community === 'number'));
+    if (!hasAssignSteps && !hasColorData) return undefined;
     const map = {};
-    if (kind === 'steps' && steps.length) {
+    if (hasAssignSteps && steps.length) {
       for (let i = 0; i <= currentStep; i++) {
         const s = steps[i];
         if (!s?.nodeId) continue;
@@ -293,9 +325,8 @@ const GraphViewer = () => {
           delete map[String(s.nodeId)];
         }
       }
-      // Louvain: vertices that kept their initial label never get an
-      // ASSIGN_COMMUNITY step — reveal them from the final result at the end
-      // so the last frame matches the static community coloring.
+      // Communities that kept their initial label never get an ASSIGN_COMMUNITY step —
+      // reveal them from the final result so the last frame matches the static coloring.
       if (currentStep >= steps.length - 1) {
         algorithmResult.result.forEach(item => {
           if (item?.vertex != null && typeof item.community === 'number' && !map[String(item.vertex)]) {
@@ -305,14 +336,14 @@ const GraphViewer = () => {
       }
     } else {
       algorithmResult.result.forEach(item => {
-        const key = name === 'Louvain Community Detection' ? item.community : item.color;
+        const key = typeof item.color === 'number' ? item.color : item.community;
         if (item?.vertex != null && typeof key === 'number') {
           map[String(item.vertex)] = COLORING_PALETTE[key % COLORING_PALETTE.length];
         }
       });
     }
     return Object.keys(map).length ? map : undefined;
-  }, [algorithmResult, kind, steps, currentStep]);
+  }, [algorithmResult, steps, currentStep]);
 
   if (loading) {
     return (
@@ -391,7 +422,7 @@ const GraphViewer = () => {
               onCyReady={(cy) => { cyRef.current = cy; }}
             />
 
-            {algorithmResult && algorithmResult.source === 'BUILTIN' && (
+            {algorithmResult && totalSteps > 0 && (
               <div className="absolute bottom-4 left-1/2 -translate-x-1/2 w-[min(92%,680px)] z-20">
                 <PlaybackControlPanel
                   isPlaying={isPlaying}

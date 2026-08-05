@@ -1,0 +1,79 @@
+- generic [ref=e102]:
+  - banner [ref=e103]:
+    - generic [ref=e104]:
+      - generic [ref=e105]: GraphGen
+      - navigation [ref=e112]:
+        - link "My Graphs" [ref=e113] [cursor=pointer]:
+          - /url: /user/graphs
+        - link "Create New" [ref=e119] [cursor=pointer]:
+          - /url: /user/graphs/new
+        - link "History" [ref=e122] [cursor=pointer]:
+          - /url: /user/history
+    - generic [ref=e127]:
+      - button [ref=e129] [cursor=pointer]
+      - button "VH Verify HL Fix" [ref=e134] [cursor=pointer]:
+        - generic [ref=e135]: VH
+        - generic [ref=e137]: Verify HL Fix
+  - main [ref=e138]:
+    - generic [ref=e161]:
+      - generic [ref=e162]:
+        - button [ref=e163] [cursor=pointer]
+        - generic [ref=e166]:
+          - heading "Create New Graph" [level=1] [ref=e167]
+          - paragraph [ref=e168]: Generate a random graph with custom parameters
+      - generic [ref=e170]:
+        - heading "Graph Parameters" [level=2] [ref=e171]
+        - generic [ref=e172]:
+          - generic [ref=e173]:
+            - generic [ref=e174]: Template
+            - generic [ref=e175]:
+              - button "🔀 Random" [ref=e176] [cursor=pointer]:
+                - generic [ref=e177]: 🔀
+                - generic [ref=e178]: Random
+              - button "⬡ Complete" [ref=e179] [cursor=pointer]:
+                - generic [ref=e180]: ⬡
+                - generic [ref=e181]: Complete
+              - button "⊞ Grid" [ref=e182] [cursor=pointer]:
+                - generic [ref=e183]: ⊞
+                - generic [ref=e184]: Grid
+              - button "🌳 Tree" [ref=e185] [cursor=pointer]:
+                - generic [ref=e186]: 🌳
+                - generic [ref=e187]: Tree
+              - button "⚡ Barabási" [ref=e188] [cursor=pointer]:
+                - generic [ref=e189]: ⚡
+                - generic [ref=e190]: Barabási
+              - button "🔄 Watts-Strogatz" [ref=e191] [cursor=pointer]:
+                - generic [ref=e192]: 🔄
+                - generic [ref=e193]: Watts-Strogatz
+              - button "⟷ Bipartite" [ref=e194] [cursor=pointer]:
+                - generic [ref=e195]: ⟷
+                - generic [ref=e196]: Bipartite
+          - generic [ref=e197]:
+            - generic [ref=e198]: Graph Name
+            - textbox "My Graph" [ref=e199]
+          - generic [ref=e200]:
+            - generic [ref=e201]: Graph Type
+            - combobox [ref=e202]:
+              - option "Undirected" [selected]
+              - option "Directed"
+          - generic [ref=e203]:
+            - generic [ref=e204]:
+              - generic [ref=e205]: Vertices (10)
+              - slider [ref=e206]: "10"
+            - generic [ref=e207]:
+              - generic [ref=e208]: Edges (15)
+              - slider [ref=e209]: "15"
+          - generic [ref=e210]:
+            - checkbox "Weighted Graph" [checked] [ref=e211]
+            - generic [ref=e212]: Weighted Graph
+          - generic [ref=e213]:
+            - generic [ref=e214]:
+              - generic [ref=e215]: Min Weight
+              - spinbutton [ref=e216]: "1"
+            - generic [ref=e217]:
+              - generic [ref=e218]: Max Weight
+              - spinbutton [ref=e219]: "10"
+          - generic [ref=e220]:
+            - checkbox "Ensure Connected Graph" [checked] [ref=e221]
+            - generic [ref=e222]: Ensure Connected Graph
+          - button "Generate Graph" [ref=e223] [cursor=pointer]

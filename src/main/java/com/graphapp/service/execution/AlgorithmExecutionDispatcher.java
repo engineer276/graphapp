@@ -153,31 +153,56 @@ public class AlgorithmExecutionDispatcher {
         CodeExecutionResult exec = codeExecutionService.execute(
                 definition.getLanguage(), source, input);
 
-        // ponytail: parse path from contributed stdout JSON; missing/non-JSON = null
-        List<String> extractedPath = null;
+        // ponytail: derive playback steps from contributed stdout JSON (mirrors executeBuiltin).
+        // Priority: path → START/VISIT/END; edges|mst → ADD_EDGE; both absent → empty steps.
+        JsonNode root = null;
         try {
             String stdout = exec.getStdout();
             if (stdout != null && !stdout.isBlank()) {
-                ObjectMapper mapper = new ObjectMapper();
-                JsonNode root = mapper.readTree(stdout);
-                JsonNode pathNode = root.get("path");
-                if (pathNode != null && pathNode.isArray() && pathNode.size() > 0) {
-                    extractedPath = new ArrayList<>();
-                    for (JsonNode n : pathNode) {
-                        extractedPath.add(n.asText());
+                root = new ObjectMapper().readTree(stdout);
+            }
+        } catch (Exception ignored) {
+            // non-JSON stdout → root stays null; steps/path below degrade to empty
+        }
+
+        List<String> extractedPath = null;
+        List<String> extractedEdges = new ArrayList<>();
+        if (root != null) {
+            JsonNode pathNode = root.get("path");
+            if (pathNode != null && pathNode.isArray() && pathNode.size() > 0) {
+                extractedPath = new ArrayList<>();
+                for (JsonNode n : pathNode) {
+                    extractedPath.add(n.asText());
+                }
+            }
+            JsonNode edgesNode = root.has("edges") ? root.get("edges") : root.get("mst");
+            if (edgesNode != null && edgesNode.isArray()) {
+                for (JsonNode e : edgesNode) {
+                    if (e.isTextual()) {
+                        extractedEdges.add(e.asText());
+                    } else if (e.isObject() && e.has("from") && e.has("to")) {
+                        long w = Math.round(e.path("weight").asDouble(1.0));
+                        extractedEdges.add(e.get("from").asText() + "-" + e.get("to").asText() + " (" + w + ")");
                     }
                 }
             }
-        } catch (Exception ignored) {
-            // non-JSON stdout or parse error → path stays null
+        }
+
+        List<AlgorithmStep> steps = new ArrayList<>();
+        if (extractedPath != null && !extractedPath.isEmpty()) {
+            steps = buildStepsFromPath(extractedPath);
+        } else if (!extractedEdges.isEmpty()) {
+            steps = buildStepsFromEdgeList(extractedEdges);
         }
 
         return AlgorithmResult.builder()
                 .success(exec.isSuccess())
+                .algorithmName(definition.getName())
                 .result(exec.getStdout())
                 .path(extractedPath)
                 .errorMessage(exec.isSuccess() ? null : exec.getStderr())
-                .steps(new ArrayList<>())
+                .steps(steps)
+                .source(exec.isSuccess() ? AlgorithmSource.CONTRIBUTED.name() : null)
                 .build();
     }
 

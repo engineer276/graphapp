@@ -143,4 +143,56 @@ class BuiltinAlgorithmRegistryTest {
     void totalBuiltinCount() {
         assertEquals(11, registry.getBuiltins().size());
     }
+
+    @Test
+    void shortestPathCategoryHasSourceAndTarget() {
+        List<InputParameter> params = registry.getCategoryInputParameters("SHORTEST_PATH");
+        assertEquals(2, params.size());
+        assertEquals("source", params.get(0).getName());
+        assertEquals("target", params.get(1).getName());
+        assertEquals("vertex", params.get(0).getType());
+    }
+
+    @Test
+    void traversalCategoryHasSingleSource() {
+        List<InputParameter> params = registry.getCategoryInputParameters("TRAVERSAL");
+        assertEquals(1, params.size());
+        assertEquals("source", params.get(0).getName());
+    }
+
+    @Test
+    void unknownCategoryHasNoStandardParams() {
+        assertTrue(registry.getCategoryInputParameters("CLIQUE").isEmpty());
+    }
+
+    @Test
+    void mergeAddsMissingStandardVertexParamsToContributed() {
+        List<InputParameter> merged = registry.mergeCategoryInputParameters("SHORTEST_PATH", List.of());
+        assertEquals(2, merged.size());
+        assertEquals("source", merged.get(0).getName());
+        assertEquals("target", merged.get(1).getName());
+    }
+
+    @Test
+    void mergeNullDeclaredReturnsStandardOnly() {
+        List<InputParameter> merged = registry.mergeCategoryInputParameters("SHORTEST_PATH", null);
+        assertEquals(2, merged.size());
+    }
+
+    @Test
+    void mergeAppendsDeclaredExtras() {
+        InputParameter extra = InputParameter.builder().name("heuristic").type("number").build();
+        List<InputParameter> merged = registry.mergeCategoryInputParameters("SHORTEST_PATH", List.of(extra));
+        assertEquals(3, merged.size());
+        assertEquals("source", merged.get(0).getName());
+        assertEquals("heuristic", merged.get(2).getName());
+    }
+
+    @Test
+    void mergeStandardWinsOnNameCollision() {
+        InputParameter customSource = InputParameter.builder().name("source").label("Custom Source").build();
+        List<InputParameter> merged = registry.mergeCategoryInputParameters("SHORTEST_PATH", List.of(customSource));
+        assertEquals(2, merged.size());
+        assertEquals("Source Vertex", merged.get(0).getLabel());
+    }
 }

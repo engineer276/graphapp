@@ -1,6 +1,7 @@
 package com.graphapp.controller;
 
 import com.graphapp.dto.NotificationDTO;
+import com.graphapp.model.Role;
 import com.graphapp.service.AuthService;
 import com.graphapp.service.NotificationService;
 import lombok.RequiredArgsConstructor;
@@ -21,13 +22,15 @@ public class NotificationController {
     @GetMapping
     public ResponseEntity<List<NotificationDTO>> getNotifications() {
         Long userId = currentUserId();
-        return ResponseEntity.ok(notificationService.getUserNotifications(userId));
+        Role role = currentRole();
+        return ResponseEntity.ok(notificationService.getUserNotifications(userId, role));
     }
 
     @GetMapping("/unread-count")
     public ResponseEntity<Map<String, Long>> getUnreadCount() {
         Long userId = currentUserId();
-        return ResponseEntity.ok(Map.of("count", notificationService.getUnreadCount(userId)));
+        Role role = currentRole();
+        return ResponseEntity.ok(Map.of("count", notificationService.getUnreadCount(userId, role)));
     }
 
     @PostMapping("/{id}/read")
@@ -39,12 +42,18 @@ public class NotificationController {
     @PostMapping("/read-all")
     public ResponseEntity<Void> markAllAsRead() {
         Long userId = currentUserId();
-        notificationService.markAllAsRead(userId);
+        Role role = currentRole();
+        notificationService.markAllAsRead(userId, role);
         return ResponseEntity.ok().build();
     }
 
     private Long currentUserId() {
         String email = SecurityContextHolder.getContext().getAuthentication().getName();
         return authService.userIdFromEmail(email).orElse(null);
+    }
+
+    private Role currentRole() {
+        String email = SecurityContextHolder.getContext().getAuthentication().getName();
+        return authService.roleFromEmail(email).orElse(null);
     }
 }

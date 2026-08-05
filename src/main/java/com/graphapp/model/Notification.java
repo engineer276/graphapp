@@ -19,6 +19,11 @@ public class Notification {
     @Column(nullable = false)
     private Long userId;
 
+    /** Null for personal notifications; set for a role-wide broadcast. */
+    @Enumerated(EnumType.STRING)
+    @Column(name = "target_role")
+    private Role targetRole;
+
     @Column(nullable = false)
     private String type;
 

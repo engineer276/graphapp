@@ -4,7 +4,6 @@ import com.graphapp.dto.AlgorithmDefinitionDTO;
 import com.graphapp.dto.AlgorithmSubmitRequest;
 import com.graphapp.model.Language;
 import com.graphapp.model.Role;
-import com.graphapp.repository.UserRepository;
 import com.graphapp.service.AlgorithmContributionService;
 import com.graphapp.service.NotificationService;
 import jakarta.validation.Valid;
@@ -26,21 +25,18 @@ public class ContributionController {
 
     private final AlgorithmContributionService contributionService;
     private final NotificationService notificationService;
-    private final UserRepository userRepository;
 
     @PostMapping
     public ResponseEntity<AlgorithmDefinitionDTO> submit(@Valid @RequestBody AlgorithmSubmitRequest request) {
         AlgorithmDefinitionDTO dto = contributionService.submit(request);
 
-        // Notify all admin users about the new submission
-        userRepository.findByRole(Role.ADMIN).forEach(admin ->
-            notificationService.createNotification(
-                    admin.getId(),
-                    "NEW_ALGORITHM_SUBMITTED",
-                    "New Algorithm Submitted",
-                    "A new algorithm '" + dto.getName() + "' has been submitted for review",
-                    dto.getId()
-            )
+        // Notify the admin role about the new submission
+        notificationService.createRoleNotification(
+                Role.ADMIN,
+                "NEW_ALGORITHM_SUBMITTED",
+                "New Algorithm Submitted",
+                "A new algorithm '" + dto.getName() + "' has been submitted for review",
+                dto.getId()
         );
 
         return ResponseEntity.ok(dto);

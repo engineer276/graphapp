@@ -96,6 +96,9 @@ class AlgorithmControllerTest {
 
         when(algorithmDefinitionRepository.findByStatus(ApprovalStatus.APPROVED))
                 .thenReturn(List.of(def));
+        // Registry mock has no category-standard params; merge must pass declared params through
+        when(builtinAlgorithmRegistry.mergeCategoryInputParameters("PATH_FINDING", def.getInputParameters()))
+                .thenReturn(def.getInputParameters());
 
         List<Map<String, Object>> body = controller.getAvailableAlgorithms().getBody();
         assertEquals(1, body.size());

@@ -90,6 +90,10 @@ public class AuthService {
         return userRepository.findByEmail(email).map(User::getId);
     }
 
+    public Optional<Role> roleFromEmail(String email) {
+        return userRepository.findByEmail(email).map(User::getRole);
+    }
+
     private UserDTO toDto(User user) {
         return UserDTO.builder()
                 .id(user.getId())

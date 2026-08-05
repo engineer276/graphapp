@@ -5,9 +5,11 @@ import jakarta.annotation.PostConstruct;
 import org.springframework.stereotype.Component;
 
 import java.util.ArrayList;
+import java.util.HashSet;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
+import java.util.Set;
 
 /**
  * Central registry of all built-in (system) algorithm metadata.
@@ -23,48 +25,84 @@ public class BuiltinAlgorithmRegistry {
 
     private final List<Map<String, Object>> builtins = new ArrayList<>();
 
+    /**
+     * Category-standard input parameters, shared by ALL algorithms in a category
+     * (built-in and contributed). This is the single source of truth so algorithms
+     * in the same category always expose the same UI inputs.
+     */
+    private final Map<String, List<InputParameter>> categoryParams = new LinkedHashMap<>();
+
     @PostConstruct
     void init() {
         // SHORTEST_PATH — source + target vertex
-        List<InputParameter> shortestPathParams = List.of(
+        categoryParams.put("SHORTEST_PATH", List.of(
                 InputParameter.builder().name("source").type("vertex").label("Source Vertex").build(),
-                InputParameter.builder().name("target").type("vertex").label("Target Vertex").build());
+                InputParameter.builder().name("target").type("vertex").label("Target Vertex").build()));
 
         // TRAVERSAL — source vertex only
-        List<InputParameter> traversalParams = List.of(
-                InputParameter.builder().name("source").type("vertex").label("Source Vertex").build());
+        categoryParams.put("TRAVERSAL", List.of(
+                InputParameter.builder().name("source").type("vertex").label("Source Vertex").build()));
 
         // CENTRALITY — dampingFactor + maxIterations
-        List<InputParameter> centralityParams = List.of(
+        categoryParams.put("CENTRALITY", List.of(
                 InputParameter.builder().name("dampingFactor").type("number").label("Damping Factor").defaultValue("0.85").build(),
-                InputParameter.builder().name("maxIterations").type("number").label("Max Iterations").defaultValue("100").build());
+                InputParameter.builder().name("maxIterations").type("number").label("Max Iterations").defaultValue("100").build()));
 
         // GRAPH_COLORING — number of colors (m)
-        List<InputParameter> coloringParams = List.of(
-                InputParameter.builder().name("m").type("number").label("Number of Colors (m)").defaultValue("0").build());
+        categoryParams.put("GRAPH_COLORING", List.of(
+                InputParameter.builder().name("m").type("number").label("Number of Colors (m)").defaultValue("0").build()));
 
         builtins.add(entry("dijkstra", "Dijkstra Shortest Path", "SHORTEST_PATH",
-                "O((V+E) log V)", "O(V)", true, true, shortestPathParams));
+                "O((V+E) log V)", "O(V)", true, true, categoryParams.get("SHORTEST_PATH")));
         builtins.add(entry("bellman-ford", "Bellman-Ford", "SHORTEST_PATH",
-                "O(VE)", "O(V)", true, true, shortestPathParams));
+                "O(VE)", "O(V)", true, true, categoryParams.get("SHORTEST_PATH")));
         builtins.add(entry("a-star", "A* Search", "SHORTEST_PATH",
-                "O(E)", "O(V)", true, true, shortestPathParams));
+                "O(E)", "O(V)", true, true, categoryParams.get("SHORTEST_PATH")));
         builtins.add(entry("kruskal", "Kruskal MST", "MINIMUM_SPANNING_TREE",
                 "O(E log E)", "O(V)", false, false, List.of()));
         builtins.add(entry("prim", "Prim MST", "MINIMUM_SPANNING_TREE",
                 "O((V+E) log V)", "O(V)", false, false, List.of()));
         builtins.add(entry("bfs", "Breadth-First Search", "TRAVERSAL",
-                "O(V+E)", "O(V)", false, false, traversalParams));
+                "O(V+E)", "O(V)", false, false, categoryParams.get("TRAVERSAL")));
         builtins.add(entry("dfs", "Depth-First Search", "TRAVERSAL",
-                "O(V+E)", "O(V)", false, false, traversalParams));
+                "O(V+E)", "O(V)", false, false, categoryParams.get("TRAVERSAL")));
         builtins.add(entry("pagerank", "PageRank", "CENTRALITY",
-                "O(E k)", "O(V)", false, false, centralityParams));
+                "O(E k)", "O(V)", false, false, categoryParams.get("CENTRALITY")));
         builtins.add(entry("max-clique", "Max Clique", "CLIQUE",
                 "O(2^V) (worst case)", "O(2^V)", false, false, List.of()));
         builtins.add(entry("graph-coloring", "Graph Coloring", "GRAPH_COLORING",
-                "O(V²+VE)", "O(V)", false, false, coloringParams));
+                "O(V²+VE)", "O(V)", false, false, categoryParams.get("GRAPH_COLORING")));
         builtins.add(entry("louvain-community", "Louvain Community Detection", "COMMUNITY_DETECTION",
                 "O(E) per iteration", "O(V)", false, false, List.of()));
+    }
+
+    /**
+     * Returns the standard input parameters shared by every algorithm in the given
+     * category, or an empty list for categories with no standard inputs.
+     */
+    public List<InputParameter> getCategoryInputParameters(String category) {
+        return categoryParams.getOrDefault(category, List.of());
+    }
+
+    /**
+     * Merges category-standard params (first, win on name collision) with an
+     * algorithm's own declared extras. A null {@code declared} means no extras.
+     */
+    public List<InputParameter> mergeCategoryInputParameters(String category, List<InputParameter> declared) {
+        List<InputParameter> merged = new ArrayList<>(getCategoryInputParameters(category));
+        if (declared == null) {
+            return merged;
+        }
+        Set<String> present = new HashSet<>();
+        for (InputParameter p : merged) {
+            present.add(p.getName());
+        }
+        for (InputParameter p : declared) {
+            if (present.add(p.getName())) {
+                merged.add(p);
+            }
+        }
+        return merged;
     }
 
     private static Map<String, Object> entry(String slug, String name, String category,

@@ -120,6 +120,72 @@ class AlgorithmExecutionDispatcherTest {
     }
 
     @Test
+    void contributedStdoutWithPathBuildsPlaybackSteps() {
+        AlgorithmDefinition def = contributed(Language.PYTHON);
+        def.setName("Dijkstra (Python)");
+        when(algorithmDefinitionRepository.findById(10L)).thenReturn(Optional.of(def));
+        when(graphRepository.findById(10L)).thenReturn(Optional.empty());
+        when(codeExecutionService.execute(eq(Language.PYTHON), any(), any()))
+                .thenReturn(CodeExecutionResult.builder()
+                        .success(true)
+                        .stdout("{\"path\":[\"A\",\"B\",\"C\",\"D\",\"E\"]}")
+                        .build());
+
+        AlgorithmResult result = dispatcher.execute(
+                AlgorithmExecuteRequest.builder().algorithmId(10L).graphId(10L).build());
+
+        assertTrue(result.isSuccess());
+        assertEquals("Dijkstra (Python)", result.getAlgorithmName());
+        assertEquals("CONTRIBUTED", result.getSource());
+        assertFalse(result.getSteps().isEmpty());
+        assertEquals("START", result.getSteps().get(0).getType());
+        assertEquals("A", result.getSteps().get(0).getNodeId());
+        assertEquals("END", result.getSteps().get(result.getSteps().size() - 1).getType());
+        assertEquals("E", result.getSteps().get(result.getSteps().size() - 1).getNodeId());
+    }
+
+    @Test
+    void contributedStdoutWithMstEdgesBuildsAddEdgeSteps() {
+        AlgorithmDefinition def = contributed(Language.PYTHON);
+        when(algorithmDefinitionRepository.findById(13L)).thenReturn(Optional.of(def));
+        when(graphRepository.findById(13L)).thenReturn(Optional.empty());
+        when(codeExecutionService.execute(eq(Language.PYTHON), any(), any()))
+                .thenReturn(CodeExecutionResult.builder()
+                        .success(true)
+                        .stdout("{\"mst\":[\"A-B (1.00)\",\"B-C (2.00)\"]}")
+                        .build());
+
+        AlgorithmResult result = dispatcher.execute(
+                AlgorithmExecuteRequest.builder().algorithmId(13L).graphId(13L).build());
+
+        assertTrue(result.isSuccess());
+        assertFalse(result.getSteps().isEmpty());
+        assertEquals("ADD_EDGE", result.getSteps().get(0).getType());
+        assertEquals("A", result.getSteps().get(0).getFromNodeId());
+        assertEquals("B", result.getSteps().get(0).getToNodeId());
+        assertEquals(2, result.getSteps().size());
+    }
+
+    @Test
+    void contributedJsonWithoutPathOrEdgesLeavesStepsEmpty() {
+        AlgorithmDefinition def = contributed(Language.PYTHON);
+        when(algorithmDefinitionRepository.findById(14L)).thenReturn(Optional.of(def));
+        when(graphRepository.findById(14L)).thenReturn(Optional.empty());
+        when(codeExecutionService.execute(eq(Language.PYTHON), any(), any()))
+                .thenReturn(CodeExecutionResult.builder()
+                        .success(true)
+                        .stdout("{\"distances\":{\"A\":0,\"B\":1}}")
+                        .build());
+
+        AlgorithmResult result = dispatcher.execute(
+                AlgorithmExecuteRequest.builder().algorithmId(14L).graphId(14L).build());
+
+        assertTrue(result.isSuccess());
+        assertTrue(result.getSteps().isEmpty());
+        assertTrue(result.getPath() == null);
+    }
+
+    @Test
     void contributedStdoutWithPathExtractsPath() {
         AlgorithmDefinition def = contributed(Language.PYTHON);
         when(algorithmDefinitionRepository.findById(10L)).thenReturn(Optional.of(def));

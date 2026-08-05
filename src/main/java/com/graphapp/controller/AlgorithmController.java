@@ -230,21 +230,22 @@ public class AlgorithmController {
                     item.put("spaceComplexity", def.getSpaceComplexity());
                     item.put("source", "CONTRIBUTED");
 
+                    List<InputParameter> mergedParams = builtinAlgorithmRegistry
+                            .mergeCategoryInputParameters(normalizedCategory, def.getInputParameters());
+
                     boolean needsSource = false;
                     boolean needsTarget = false;
-                    if (def.getInputParameters() != null) {
-                        for (InputParameter p : def.getInputParameters()) {
-                            if ("sourceVertex".equals(p.getName()) || "source".equals(p.getName())) {
-                                needsSource = true;
-                            }
-                            if ("targetVertex".equals(p.getName()) || "target".equals(p.getName())) {
-                                needsTarget = true;
-                            }
+                    for (InputParameter p : mergedParams) {
+                        if ("sourceVertex".equals(p.getName()) || "source".equals(p.getName())) {
+                            needsSource = true;
+                        }
+                        if ("targetVertex".equals(p.getName()) || "target".equals(p.getName())) {
+                            needsTarget = true;
                         }
                     }
                     item.put("needsSourceVertex", needsSource);
                     item.put("needsTargetVertex", needsTarget);
-                    item.put("inputParameters", def.getInputParameters() != null ? def.getInputParameters() : List.of());
+                    item.put("inputParameters", mergedParams);
                     result.add(item);
                 } catch (Exception e) {
                     // Skip only this algorithm (e.g. malformed JSON column) — keep the others

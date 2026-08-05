@@ -2,6 +2,7 @@ package com.graphapp.service;
 
 import com.graphapp.dto.NotificationDTO;
 import com.graphapp.model.Notification;
+import com.graphapp.model.Role;
 import com.graphapp.repository.NotificationRepository;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
@@ -16,16 +17,16 @@ public class NotificationServiceImpl implements NotificationService {
     private final NotificationRepository notificationRepository;
 
     @Override
-    public List<NotificationDTO> getUserNotifications(Long userId) {
-        return notificationRepository.findByUserIdOrderByCreatedAtDesc(userId)
+    public List<NotificationDTO> getUserNotifications(Long userId, Role role) {
+        return notificationRepository.findByUserIdOrTargetRoleOrderByCreatedAtDesc(userId, role)
                 .stream()
                 .map(this::toDTO)
                 .collect(Collectors.toList());
     }
 
     @Override
-    public long getUnreadCount(Long userId) {
-        return notificationRepository.countByUserIdAndReadFalse(userId);
+    public long getUnreadCount(Long userId, Role role) {
+        return notificationRepository.countByUserIdAndReadFalseOrTargetRoleAndReadFalse(userId, role);
     }
 
     @Override
@@ -39,8 +40,8 @@ public class NotificationServiceImpl implements NotificationService {
 
     @Override
     @Transactional
-    public void markAllAsRead(Long userId) {
-        notificationRepository.findByUserIdOrderByCreatedAtDesc(userId)
+    public void markAllAsRead(Long userId, Role role) {
+        notificationRepository.findByUserIdOrTargetRoleOrderByCreatedAtDesc(userId, role)
                 .forEach(n -> {
                     if (!n.isRead()) {
                         n.setRead(true);
@@ -53,6 +54,19 @@ public class NotificationServiceImpl implements NotificationService {
     public void createNotification(Long userId, String type, String title, String message, Long relatedId) {
         Notification notification = Notification.builder()
                 .userId(userId)
+                .type(type)
+                .title(title)
+                .message(message)
+                .relatedId(relatedId)
+                .build();
+        notificationRepository.save(notification);
+    }
+
+    @Override
+    public void createRoleNotification(Role role, String type, String title, String message, Long relatedId) {
+        Notification notification = Notification.builder()
+                .userId(0L)
+                .targetRole(role)
                 .type(type)
                 .title(title)
                 .message(message)
