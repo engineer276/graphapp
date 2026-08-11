@@ -1,103 +1,59 @@
-﻿{
-    "schema_version":  2,
-    "active_work_id":  "category-unified-ui",
-    "works":  {
-                  "fix-clique-ui":  {
-                                        "session_ids":  [
-                                                            "codex:ses_03a00832affe3LvER8maLG3Raw"
-                                                        ],
-                                        "active_plan":  ".omo/plans/fix-clique-ui.md",
-                                        "work_id":  "fix-clique-ui",
-                                        "worktree_path":  null,
-                                        "status":  "completed",
-                                        "plan_name":  "fix-clique-ui",
-                                        "started_at":  "2026-08-03T15:52:14.1955741+07:00",
-                                        "ended_at":  "2026-08-03T09:25:19.530Z",
-                                        "elapsed_ms":  1985336
-                                    },
-                  "fix-approved-algorithm-not-appearing":  {
-                                                               "work_id":  "fix-approved-algorithm-not-appearing",
-                                                               "active_plan":  ".omo/plans/fix-approved-algorithm-not-appearing.md",
-                                                               "plan_name":  "fix-approved-algorithm-not-appearing",
-                                                               "session_ids":  [
-                                                                                   "codex:ses_035805660ffedMveI9qzFe3wQR"
-                                                                               ],
-                                                               "status":  "completed",
-                                                               "worktree_path":  null,
-                                                               "started_at":  "2026-08-04T09:01:00+07:00",
-                                                               "ended_at":  "2026-08-04T09:07:37+07:00",
-                                                               "elapsed_ms":  420000
-                                                           },
-                  "fix-louvain-community":  {
-                                                "session_ids":  [
-                                                                    "codex:ses_03a00832affe3LvER8maLG3Raw"
-                                                                ],
-                                                "active_plan":  ".omo/plans/fix-louvain-community.md",
-                                                "work_id":  "fix-louvain-community",
-                                                "worktree_path":  null,
-                                                "status":  "completed",
-                                                "plan_name":  "fix-louvain-community",
-                                                "elapsed_ms":  3120000,
-                                                "ended_at":  "2026-08-03T15:27:34.1071854+07:00"
-                                            },
-                  "notification-box-users":  {
-                                                 "work_id":  "notification-box-users",
-                                                 "active_plan":  ".omo/plans/notification-box-users.md",
-                                                 "plan_name":  "notification-box-users",
-                                                 "session_ids":  [
-                                                                     "codex:ses_03a00832affe3LvER8maLG3Raw"
-                                                                 ],
-                                                 "status":  "completed",
-                                                 "worktree_path":  null,
-                                                 "started_at":  "2026-08-03T09:50:16.939Z",
-                                                 "ended_at":  "2026-08-03T10:04:25.346Z",
-                                                 "elapsed_ms":  848407
-                                             },
-                  "fix-contributed-algorithm-execution":  {
-                                                              "work_id":  "fix-contributed-algorithm-execution",
-                                                              "active_plan":  ".omo/plans/fix-contributed-algorithm-execution.md",
-                                                              "plan_name":  "fix-contributed-algorithm-execution",
-                                                              "session_ids":  [
-                                                                                  "codex:ses_035805660ffedMveI9qzFe3wQR"
-                                                                              ],
-                                                              "status":  "completed",
-                                                              "worktree_path":  null,
-                                                              "started_at":  "2026-08-04T09:20:00+07:00",
-                                                              "ended_at":  "2026-08-04T09:58:53+07:00",
-                                                              "elapsed_ms":  2400000
-                                                          },
-                  "fix-category-sync-and-403":  {
-                                                    "work_id":  "fix-category-sync-and-403",
-                                                    "active_plan":  ".omo/plans/fix-category-sync-and-403.md",
-                                                    "plan_name":  "fix-category-sync-and-403",
-                                                    "session_ids":  [
-                                                                        "codex:ses_034a575c4ffe1jAWMHX6ejhPf6"
-                                                                    ],
-                                                    "status":  "completed",
-                                                    "worktree_path":  null,
-                                                    "started_at":  "2026-08-04T13:01:53.4034339+07:00"
-                                                },
-                  "highlight-contributed-path":  {
-                                                     "work_id":  "highlight-contributed-path",
-                                                     "active_plan":  ".omo/plans/highlight-contributed-path.md",
-                                                     "plan_name":  "highlight-contributed-path",
-                                                     "session_ids":  [
-                                                                         "codex:opencode:ses_034a575c4ffe1jAWMHX6ejhPf6"
-                                                                     ],
-                                                     "status":  "active",
-                                                     "worktree_path":  null,
-                                                     "started_at":  "2026-08-04T16:15:01.9398977+07:00"
-                                                 },
-                  "category-unified-ui":  {
-                                              "work_id":  "category-unified-ui",
-                                              "active_plan":  ".omo/plans/category-unified-ui.md",
-                                              "plan_name":  "category-unified-ui",
-                                              "session_ids":  [
-                                                                  "codex:opencode:ses_034a575c4ffe1jAWMHX6ejhPf6"
-                                                              ],
-                                              "status":  "active",
-                                              "worktree_path":  null,
-                                              "started_at":  "2026-08-04T17:00:09.6954614+07:00"
-                                          }
-              }
+{
+  "schema_version": 2,
+  "active_work_id": "usecase-diagram-357d6a9d",
+  "works": {
+    "usecase-diagram-357d6a9d": {
+      "work_id": "usecase-diagram-357d6a9d",
+      "active_plan": "D:\\graphappbackup\\graphapp\\.omo\\plans\\usecase-diagram.md",
+      "plan_name": "usecase-diagram",
+      "status": "active",
+      "started_at": "2026-08-10T04:30:55.910Z",
+      "updated_at": "2026-08-10T04:34:39.093Z",
+      "session_ids": [
+        "opencode:ses_01613b551ffe933vB6uK0hikMO"
+      ],
+      "session_origins": {
+        "opencode:ses_01613b551ffe933vB6uK0hikMO": "direct"
+      },
+      "agent": "atlas",
+      "task_sessions": {
+        "todo:1": {
+          "task_key": "todo:1",
+          "task_label": "1",
+          "task_title": "Tạo file .drawio XML — tạo `graphapp-usecase.drawio` ở repo root, UML use case convention, system boundary bao quanh use cases, actors bên trái có connections",
+          "session_id": "opencode:ses_0160df1e0ffeEmnRp1NiGt29sb",
+          "agent": "Sisyphus-Junior",
+          "category": "unspecified-high",
+          "updated_at": "2026-08-10T04:34:39.094Z",
+          "started_at": "2026-08-10T04:34:39.094Z",
+          "status": "running"
+        }
+      }
+    }
+  },
+  "active_plan": "D:\\graphappbackup\\graphapp\\.omo\\plans\\usecase-diagram.md",
+  "started_at": "2026-08-10T04:30:55.910Z",
+  "status": "active",
+  "updated_at": "2026-08-10T04:34:39.093Z",
+  "session_ids": [
+    "opencode:ses_01613b551ffe933vB6uK0hikMO"
+  ],
+  "session_origins": {
+    "opencode:ses_01613b551ffe933vB6uK0hikMO": "direct"
+  },
+  "plan_name": "usecase-diagram",
+  "task_sessions": {
+    "todo:1": {
+      "task_key": "todo:1",
+      "task_label": "1",
+      "task_title": "Tạo file .drawio XML — tạo `graphapp-usecase.drawio` ở repo root, UML use case convention, system boundary bao quanh use cases, actors bên trái có connections",
+      "session_id": "opencode:ses_0160df1e0ffeEmnRp1NiGt29sb",
+      "agent": "Sisyphus-Junior",
+      "category": "unspecified-high",
+      "updated_at": "2026-08-10T04:34:39.094Z",
+      "started_at": "2026-08-10T04:34:39.094Z",
+      "status": "running"
+    }
+  },
+  "agent": "atlas"
 }

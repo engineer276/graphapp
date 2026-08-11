@@ -221,8 +221,12 @@ const isCommunitySteps = (result) =>
   result.steps && Array.isArray(result.steps) && result.steps.length > 0 &&
   result.algorithmName === 'Louvain Community Detection';
 
+const isShortestPathSteps = (result) =>
+  result.steps && Array.isArray(result.steps) && result.steps.length > 0 &&
+  (result.algorithmName === 'Dijkstra' || result.algorithmName === 'Bellman-Ford' || result.algorithmName === 'A*');
+
 const TraversalStepsViewer = ({ result }) => {
-  if (!isTraversalResult(result) && !isColoringSteps(result) && !isCommunitySteps(result)) return null;
+  if (!isTraversalResult(result) && !isColoringSteps(result) && !isCommunitySteps(result) && !isShortestPathSteps(result)) return null;
 
   const { steps, algorithmName, statistics } = result;
   const visitedCount = statistics?.visitedCount ?? 0;
@@ -231,7 +235,7 @@ const TraversalStepsViewer = ({ result }) => {
   const traversalOrder = statistics?.traversalOrder ?? [];
   const isBFS = algorithmName === 'BFS';
 
-  const frontierLabel = isBFS ? 'Hàng chờ' : 'Stack';
+  const frontierLabel = isBFS ? 'Hàng chờ' : isShortestPathSteps(result) ? 'Hàng đợi ưu tiên' : 'Stack';
 
   const getStepIcon = (type) => {
     switch (type) {
@@ -347,7 +351,12 @@ const TraversalStepsViewer = ({ result }) => {
 
                       {/* Main description */}
                       <p className="text-sm font-medium text-gray-800 mt-1">
-                        {step.type === 'BACKTRACK' ? (
+                        {step.type === 'ITERATION' && Array.isArray(step.data?.updated) ? (
+                          <>
+                            <span className="text-slate-700 font-bold">Cập nhật:</span>
+                            <span className="text-slate-600 ml-1">{step.data.updated.join(', ')}</span>
+                          </>
+                        ) : step.type === 'BACKTRACK' ? (
                           step.fromNodeId ? (
                             <>
                               <span className="text-purple-700 font-bold">{step.fromNodeId}</span>
@@ -820,7 +829,7 @@ const ResultsViewer = ({ result }) => {
 
           <PathResult result={result} />
 
-          {result.path && isHandledBuiltin(result) && !isTraversalResult(result) && (
+          {result.path && isHandledBuiltin(result) && !isTraversalResult(result) && !isShortestPathSteps(result) && (
             <div className="card">
               <h4 className="font-bold mb-2">Đường đi</h4>
               <div className="flex gap-2 flex-wrap">
