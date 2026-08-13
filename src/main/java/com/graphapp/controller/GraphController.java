@@ -1,6 +1,7 @@
 package com.graphapp.controller;
 
 import com.graphapp.dto.*;
+import com.graphapp.service.ClusteringService;
 import com.graphapp.service.GraphService;
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.tags.Tag;
@@ -21,6 +22,7 @@ import java.util.List;
 public class GraphController {
 
     private final GraphService graphService;
+    private final ClusteringService clusteringService;
 
     @PostMapping("/generate")
     @Operation(summary = "Generate random graph", description = "Creates a new graph with random vertices and edges")
@@ -71,6 +73,13 @@ public class GraphController {
     public ResponseEntity<Void> deleteGraph(@PathVariable Long id) {
         graphService.deleteGraph(id);
         return ResponseEntity.noContent().build();
+    }
+
+    @PostMapping("/{id}/cluster")
+    @Operation(summary = "Cluster graph nodes", description = "Groups nodes into clusters using agglomerative clustering")
+    public ResponseEntity<ClusterResult> clusterGraph(@PathVariable Long id) {
+        ClusterResult result = clusteringService.cluster(id);
+        return ResponseEntity.ok(result);
     }
 
     @ExceptionHandler(RuntimeException.class)
