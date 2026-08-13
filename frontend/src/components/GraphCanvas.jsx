@@ -106,6 +106,7 @@ const GraphCanvas = forwardRef(({
     if (!graph) return [];
     const isDirected = graph?.type === 'DIRECTED';
     const vertexIndexMap = new Map();
+    // Build nodes first (no degree yet)
     const nodes = graph.vertices.map((v, i) => {
       const id = String(v.label ?? v.id);
       vertexIndexMap.set(id, i);
@@ -116,10 +117,34 @@ const GraphCanvas = forwardRef(({
       const t = String(e.target ?? e.to);
       return { data: { id: edgeKey(s, t, isDirected), source: s, target: t, weight: e.weight ?? 1, sourceIndex: vertexIndexMap.get(s), targetIndex: vertexIndexMap.get(t) } };
     });
+    // Compute degree = count of incident edges per vertex (matches Cytoscape connectedEdges() semantics)
+    const degreeMap = new Map();
+    graph.vertices.forEach(v => degreeMap.set(String(v.label ?? v.id), 0));
+    graph.edges.forEach(e => {
+      const s = String(e.source ?? e.from);
+      const t = String(e.target ?? e.to);
+      degreeMap.set(s, (degreeMap.get(s) ?? 0) + 1);
+      degreeMap.set(t, (degreeMap.get(t) ?? 0) + 1);
+    });
+    nodes.forEach(n => { n.data.degree = degreeMap.get(n.data.id) ?? 0; });
     return [...nodes, ...edges];
   }, [graph]);
 
-  const stylesheet = [
+  const maxWeight = useMemo(() => {
+    if (!graph?.edges?.length) return 1;
+    return Math.max(...graph.edges.map(e => e.weight ?? 1));
+  }, [graph]);
+
+  const degreeRange = useMemo(() => {
+    const degs = elements.filter(e => e.data.degree !== undefined).map(e => e.data.degree);
+    if (degs.length === 0) return { min: 0, max: 0 };
+    return { min: Math.min(...degs), max: Math.max(...degs) };
+  }, [elements]);
+
+  // ponytail: memoize stylesheet — plain array caused new reference every render,
+  // triggering CytoscapeComponent cy.style().update() which overwrote inline
+  // styles set by applyHighlights for transitioned properties.
+  const stylesheet = useMemo(() => [
     {
       selector: 'node',
       style: {
@@ -132,21 +157,21 @@ const GraphCanvas = forwardRef(({
         'font-size': '12px',
         'text-valign': 'center',
         'text-halign': 'center',
-        'width': 36,
-        'height': 36,
+        'width': degreeRange.min === degreeRange.max ? 36 : `mapData(degree, ${degreeRange.min}, ${degreeRange.max}, 30, 60)`,
+        'height': degreeRange.min === degreeRange.max ? 36 : `mapData(degree, ${degreeRange.min}, ${degreeRange.max}, 30, 60)`,
         'border-width': 2,
         'border-color': '#4338ca',
         'text-outline-width': 2,
         'text-outline-color': '#4f46e5',
         'overlay-padding': '6px',
-        'transition-property': 'background-color, border-color, width, height',
+        'transition-property': 'background-color, border-color',
         'transition-duration': '0.3s'
       }
     },
     {
       selector: 'edge',
       style: {
-        'width': 2,
+        'width': maxWeight <= 1 ? 2 : `mapData(weight, 1, ${maxWeight}, 1, 8)`,
         'line-color': '#94a3b8',
         'opacity': 0.7,
         'curve-style': 'bezier',
@@ -158,11 +183,11 @@ const GraphCanvas = forwardRef(({
         'text-background-opacity': 0.8,
         'text-background-padding': '2px',
         'text-rotation': 'autorotate',
-        'transition-property': 'line-color, width, opacity',
+        'transition-property': 'line-color, opacity',
         'transition-duration': '0.3s'
       }
     }
-  ];
+  ], [degreeRange, maxWeight]);
 
   const cyLayout = useMemo(() => buildLayout(LAYOUTS.includes(layout) ? layout : 'cose'), [layout]);
 
@@ -326,7 +351,7 @@ const GraphCanvas = forwardRef(({
       } else if (visitedEdgeKeys.has(id)) {
         e.style({ 'line-color': colors.primary, 'width': 3.5, 'opacity': 0.75 });
       } else {
-        e.style({ 'line-color': '#94a3b8', 'width': 2, 'opacity': 0.7 });
+        e.style({ 'line-color': '#94a3b8', 'opacity': 0.7 });
       }
     });
   }, [highlightPath, highlightEdges, mstEdges, steps, currentStep, colors, algorithmName, graph, nodeScores, nodeColors, scoreDomain]);
@@ -487,11 +512,11 @@ const GraphCanvas = forwardRef(({
       const node = evt.target;
       const label = node.data('label');
       const pos = node.renderedPosition();
+      const degree = node.connectedEdges().length;
       const entry = nodeScores && nodeScores[label];
       if (entry && typeof entry.score === 'number') {
-        setTooltip({ visible: true, content: `${label}  •  Score: ${entry.score.toFixed(4)}  •  Rank: #${entry.rank}`, x: pos.x, y: pos.y });
+        setTooltip({ visible: true, content: `${label}  •  Degree: ${degree}  •  Score: ${entry.score.toFixed(4)}  •  Rank: #${entry.rank}`, x: pos.x, y: pos.y });
       } else {
-        const degree = node.connectedEdges().length;
         setTooltip({ visible: true, content: `${label}  •  Degree: ${degree}`, x: pos.x, y: pos.y });
       }
     };

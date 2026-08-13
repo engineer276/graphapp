@@ -1,6 +1,6 @@
 {
   "schema_version": 2,
-  "active_work_id": "usecase-diagram-357d6a9d",
+  "active_work_id": "paper-viz-enhancements",
   "works": {
     "usecase-diagram-357d6a9d": {
       "work_id": "usecase-diagram-357d6a9d",
@@ -16,44 +16,40 @@
         "opencode:ses_01613b551ffe933vB6uK0hikMO": "direct"
       },
       "agent": "atlas",
-      "task_sessions": {
-        "todo:1": {
-          "task_key": "todo:1",
-          "task_label": "1",
-          "task_title": "Tạo file .drawio XML — tạo `graphapp-usecase.drawio` ở repo root, UML use case convention, system boundary bao quanh use cases, actors bên trái có connections",
-          "session_id": "opencode:ses_0160df1e0ffeEmnRp1NiGt29sb",
-          "agent": "Sisyphus-Junior",
-          "category": "unspecified-high",
-          "updated_at": "2026-08-10T04:34:39.094Z",
-          "started_at": "2026-08-10T04:34:39.094Z",
-          "status": "running"
-        }
-      }
+      "task_sessions": {}
+    },
+    "paper-viz-enhancements": {
+      "work_id": "paper-viz-enhancements",
+      "active_plan": "D:\\graphappbackup\\graphapp\\.omo\\plans\\paper-viz-enhancements.md",
+      "plan_name": "paper-viz-enhancements",
+      "status": "completed",
+      "started_at": "2026-08-13T05:10:00.000Z",
+      "updated_at": "2026-08-13T07:17:48.080Z",
+      "ended_at": "2026-08-13T07:17:48.080Z",
+      "session_ids": [
+        "opencode:ses_00684745cffeNDO3SbEcDenlKg"
+      ],
+      "session_origins": {
+        "opencode:ses_00684745cffeNDO3SbEcDenlKg": "direct"
+      },
+      "agent": "atlas",
+      "task_sessions": {},
+      "elapsed_ms": 7668080
     }
   },
-  "active_plan": "D:\\graphappbackup\\graphapp\\.omo\\plans\\usecase-diagram.md",
-  "started_at": "2026-08-10T04:30:55.910Z",
-  "status": "active",
-  "updated_at": "2026-08-10T04:34:39.093Z",
+  "active_plan": "D:\\graphappbackup\\graphapp\\.omo\\plans\\paper-viz-enhancements.md",
+  "started_at": "2026-08-13T05:10:00.000Z",
+  "status": "completed",
+  "updated_at": "2026-08-13T07:17:48.080Z",
+  "ended_at": "2026-08-13T07:17:48.080Z",
   "session_ids": [
-    "opencode:ses_01613b551ffe933vB6uK0hikMO"
+    "opencode:ses_00684745cffeNDO3SbEcDenlKg"
   ],
   "session_origins": {
-    "opencode:ses_01613b551ffe933vB6uK0hikMO": "direct"
+    "opencode:ses_00684745cffeNDO3SbEcDenlKg": "direct"
   },
-  "plan_name": "usecase-diagram",
-  "task_sessions": {
-    "todo:1": {
-      "task_key": "todo:1",
-      "task_label": "1",
-      "task_title": "Tạo file .drawio XML — tạo `graphapp-usecase.drawio` ở repo root, UML use case convention, system boundary bao quanh use cases, actors bên trái có connections",
-      "session_id": "opencode:ses_0160df1e0ffeEmnRp1NiGt29sb",
-      "agent": "Sisyphus-Junior",
-      "category": "unspecified-high",
-      "updated_at": "2026-08-10T04:34:39.094Z",
-      "started_at": "2026-08-10T04:34:39.094Z",
-      "status": "running"
-    }
-  },
-  "agent": "atlas"
+  "plan_name": "paper-viz-enhancements",
+  "task_sessions": {},
+  "agent": "atlas",
+  "elapsed_ms": 7668080
 }
