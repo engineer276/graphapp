@@ -1,6 +1,10 @@
-import React from 'react';
+import React, { useEffect } from 'react';
+import { useGraphStore } from '../../store/graphStore';
 
 const CategoryParameterUI = ({ inputParameters, vertices, values, onChange }) => {
+  const { graphs, fetchGraphs } = useGraphStore();
+  useEffect(() => { if (!graphs.length) fetchGraphs(); }, [graphs.length, fetchGraphs]); // ponytail: fetch once on mount
+
   if (!inputParameters || inputParameters.length === 0) return null;
 
   return (
@@ -9,6 +13,23 @@ const CategoryParameterUI = ({ inputParameters, vertices, values, onChange }) =>
         const val = values[param.name];
 
         switch (param.type) {
+          case 'graph':
+            return (
+              <div key={param.name}>
+                <label className="block text-sm font-medium mb-1">{param.label}</label>
+                <select
+                  className="input-field"
+                  value={val ?? ''}
+                  onChange={(e) => onChange(param.name, e.target.value ? Number(e.target.value) : '')}
+                >
+                  <option value="">{param.name === 'cannotLinkGraphId' ? 'None (single graph mode)' : `Select ${param.label}`}</option>
+                  {graphs.map((g) => (
+                    <option key={g.id} value={g.id}>{g.name || `Graph #${g.id}`}</option>
+                  ))}
+                </select>
+              </div>
+            );
+
           case 'vertex':
             return (
               <div key={param.name}>

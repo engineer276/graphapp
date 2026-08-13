@@ -52,7 +52,6 @@ public class CPSolverService {
                 .algorithmName("CP Solver")
                 .success(solved)
                 .result(resultData)
-                .steps(steps)
                 .build();
     }
 

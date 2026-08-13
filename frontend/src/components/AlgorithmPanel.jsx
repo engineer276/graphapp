@@ -4,6 +4,7 @@ import useAlgorithmCompatibility from '../hooks/useAlgorithmCompatibility';
 import AlgorithmCategorySection from './RunAlgorithmPanel/AlgorithmCategorySection';
 import CategoryParameterUI from './RunAlgorithmPanel/CategoryParameterUI';
 import { Play, TrendingUp, Network, Users, BarChart3, Palette, Boxes, AlertCircle, Loader, RefreshCw, WifiOff } from 'lucide-react';
+import toast from 'react-hot-toast';
 
 const CATEGORY_ICONS = {
   SHORTEST_PATH: TrendingUp,
@@ -15,6 +16,7 @@ const CATEGORY_ICONS = {
   GRAPH_COLORING: Palette,
   COMMUNITY_DETECTION: Boxes,
   CLUSTERING: Boxes,
+  CONSTRAINED_CLUSTERING: Boxes,
   OTHER: BarChart3,
 };
 
@@ -28,11 +30,12 @@ const CATEGORY_LABELS = {
   GRAPH_COLORING: 'Graph Coloring',
   COMMUNITY_DETECTION: 'Community Detection',
   CLUSTERING: 'Clustering',
+  CONSTRAINED_CLUSTERING: 'Constrained Clustering',
   OTHER: 'Other',
 };
 
 const AlgorithmPanel = ({ graphId, vertices }) => {
-  const { runAlgorithm, loading: storeLoading } = useGraphStore();
+  const { runAlgorithm, loading: storeLoading, graphs } = useGraphStore();
   const { algorithms, loading: compatLoading, error, isOffline, retry } = useAlgorithmCompatibility(graphId);
   const [selectedSlug, setSelectedSlug] = useState('');
   const [paramValues, setParamValues] = useState({});
@@ -55,6 +58,7 @@ const AlgorithmPanel = ({ graphId, vertices }) => {
 
     const params = { graphId };
     const inputParams = currentAlgo.inputParameters || [];
+    let cannotLinkGraphId = null;
 
     inputParams.forEach((p) => {
       const val = paramValues[p.name];
@@ -63,6 +67,10 @@ const AlgorithmPanel = ({ graphId, vertices }) => {
       if (p.type === 'vertex') {
         if (p.name === 'source' || p.name === 'sourceVertex') params.sourceVertex = val;
         else if (p.name === 'target' || p.name === 'targetVertex') params.targetVertex = val;
+      } else if (p.type === 'graph') {
+        if (!params.parameters) params.parameters = {};
+        params.parameters[p.name] = Number(val);
+        cannotLinkGraphId = Number(val);
       } else if (p.type === 'number') {
         if (!params.parameters) params.parameters = {};
         params.parameters[p.name] = Number(val);
@@ -76,6 +84,20 @@ const AlgorithmPanel = ({ graphId, vertices }) => {
         params.parameters[p.name] = val;
       }
     });
+
+    if (cannotLinkGraphId) {
+      const selectedGraph = graphs.find(g => g.id === cannotLinkGraphId);
+      const normalizeLabels = (v) => (v || []).map(item => typeof item === 'string' ? item : item.label);
+      const currentLabels = normalizeLabels(vertices);
+      const selectedLabels = normalizeLabels(selectedGraph?.vertices);
+      const currentSet = new Set(currentLabels);
+      const selectedSet = new Set(selectedLabels);
+      if (currentLabels.length !== selectedLabels.length || currentSet.size !== selectedSet.size ||
+          !currentLabels.every(l => selectedSet.has(l))) {
+        toast.error('MUST-LINK and CANNOT-LINK graphs must share the same vertex set');
+        return;
+      }
+    }
 
     await runAlgorithm(currentAlgo, params);
   };
