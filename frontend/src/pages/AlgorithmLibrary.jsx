@@ -1,4 +1,4 @@
-import React, { useMemo, useState } from 'react';
+import React, { useEffect, useMemo, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import NotificationBell from '../components/NotificationBell';
 import { Toaster, toast } from 'react-hot-toast';
@@ -27,106 +27,10 @@ const FILTERS = [
   'Shortest Path',
   'Community Detection',
   'Clustering',
+  'CONSTRAINT_PROGRAMMING',
 ];
 
-const ALGORITHMS = [
-  {
-    id: 'dijkstra',
-    name: 'Dijkstra Shortest Path',
-    icon: Route,
-    category: 'Shortest Path',
-    approved: true,
-    contributor: 'CoreTeam',
-    initials: 'CT',
-    complexity: 'O(V + E log V)',
-    description:
-      'Finds the shortest paths between nodes in a graph, which may represent, for example, road networks.',
-  },
-  {
-    id: 'bounded-coloring',
-    name: 'Bounded-Degree Graph Coloring',
-    icon: Palette,
-    category: 'Graph Coloring',
-    approved: true,
-    contributor: 'A. Kora',
-    initials: 'AK',
-    complexity: 'O(V + E)',
-    description:
-      'Assigns labels to elements of a graph subject to certain constraints, optimized for bounded degree networks.',
-  },
-  {
-    id: 'louvain',
-    name: 'Louvain Community Detection',
-    icon: Users,
-    category: 'Community Detection',
-    approved: true,
-    contributor: 'J. Doe',
-    initials: 'JD',
-    complexity: 'O(N log N)',
-    description:
-      'A heuristic method to extract the community structure of large networks, maximizing a modularity score for each community.',
-  },
-  {
-    id: 'bellman-ford',
-    name: 'Bellman-Ford Relaxation',
-    icon: Route,
-    category: 'Shortest Path',
-    approved: true,
-    contributor: 'CoreTeam',
-    initials: 'CT',
-    complexity: 'O(VE)',
-    description:
-      'Computes shortest paths from a single source even with negative edge weights, reporting cycles that make a path undefined.',
-  },
-  {
-    id: 'girvan-newman',
-    name: 'Girvan-Newman Partitioning',
-    icon: GitBranch,
-    category: 'Community Detection',
-    approved: false,
-    contributor: 'M. Holt',
-    initials: 'MH',
-    complexity: 'O(E V)',
-    description:
-      'Repeatedly removes high-betweenness edges to split a network into progressively tighter community boundaries.',
-  },
-  {
-    id: 'spectral-clustering',
-    name: 'Spectral Clustering',
-    icon: Layers,
-    category: 'Clustering',
-    approved: true,
-    contributor: 'S. Varma',
-    initials: 'SV',
-    complexity: 'O(N²)',
-    description:
-      'Embeds the graph Laplacian into a low-dimensional space, then groups nodes with k-means on the resulting coordinates.',
-  },
-  {
-    id: 'pagerank',
-    name: 'PageRank Centrality',
-    icon: Activity,
-    category: 'Clustering',
-    approved: true,
-    contributor: 'CoreTeam',
-    initials: 'CT',
-    complexity: 'O(E · i)',
-    description:
-      'Ranks nodes by the weighted importance of the nodes that point to them, stable after a fixed number of power iterations.',
-  },
-  {
-    id: 'prim-mst',
-    name: "Prim's Minimum Spanning Tree",
-    icon: Share2,
-    category: 'Graph Coloring',
-    approved: false,
-    contributor: 'L. Feng',
-    initials: 'LF',
-    complexity: 'O(E log V)',
-    description:
-      'Grows a minimum-weight spanning tree one vertex at a time, always joining the cheapest connecting edge from the frontier.',
-  },
-];
+const ICON_MAP = { Route, Palette, Users, GitBranch, Layers, Activity, Share2 };
 
 function Logo() {
   return (
@@ -255,13 +159,25 @@ const AlgorithmLibrary = () => {
   const navigate = useNavigate();
   const [activeFilter, setActiveFilter] = useState('All');
   const [selectedId, setSelectedId] = useState('dijkstra');
+  const [algorithms, setAlgorithms] = useState([]);
+  const [loading, setLoading] = useState(true);
+
+  useEffect(() => {
+    fetch('/api/user/algorithms/available')
+      .then(res => res.json())
+      .then(data => {
+        setAlgorithms(data);
+        setLoading(false);
+      })
+      .catch(() => setLoading(false));
+  }, []);
 
   const visible = useMemo(
     () =>
       activeFilter === 'All'
-        ? ALGORITHMS
-        : ALGORITHMS.filter((a) => a.category === activeFilter),
-    [activeFilter]
+        ? algorithms
+        : algorithms.filter((a) => a.category === activeFilter),
+    [activeFilter, algorithms]
   );
 
   const handleSelect = (algo) => {
@@ -378,20 +294,28 @@ const AlgorithmLibrary = () => {
             })}
           </div>
 
-          {/* Grid */}
-          <div className="grid grid-cols-1 gap-6 md:grid-cols-2 xl:grid-cols-3">
-            {visible.map((algo) => (
-              <AlgorithmCard
-                key={algo.id}
-                algo={algo}
-                selected={algo.id === selectedId}
-                onSelect={handleSelect}
-                onView={handleView}
-              />
-            ))}
-          </div>
+          {loading && (
+            <div className="rounded-card border border-dashed border-edge bg-night-elevated py-16 text-center">
+              <p className="text-ink-soft">Loading algorithms...</p>
+            </div>
+          )}
 
-          {visible.length === 0 && (
+          {/* Grid */}
+          {!loading && (
+            <div className="grid grid-cols-1 gap-6 md:grid-cols-2 xl:grid-cols-3">
+              {visible.map((algo) => (
+                <AlgorithmCard
+                  key={algo.id}
+                  algo={algo}
+                  selected={algo.id === selectedId}
+                  onSelect={handleSelect}
+                  onView={handleView}
+                />
+              ))}
+            </div>
+          )}
+
+          {!loading && visible.length === 0 && (
             <div className="rounded-card border border-dashed border-edge bg-night-elevated py-16 text-center">
               <p className="text-ink-soft">No algorithms match this filter yet.</p>
             </div>

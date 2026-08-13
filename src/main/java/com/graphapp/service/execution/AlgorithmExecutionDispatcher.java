@@ -20,6 +20,7 @@ import com.graphapp.service.algorithm.MSTService;
 import com.graphapp.service.algorithm.PageRankService;
 import com.graphapp.service.algorithm.ShortestPathService;
 import com.graphapp.service.algorithm.TraversalService;
+import com.graphapp.service.algorithm.CPSolverService;
 import org.springframework.stereotype.Service;
 
 import java.util.ArrayList;
@@ -40,6 +41,7 @@ public class AlgorithmExecutionDispatcher {
     private final LouvainCommunityService louvainCommunityService;
     private final TraversalService traversalService;
     private final CodeExecutionService codeExecutionService;
+    private final CPSolverService cpsolverService;
 
     public AlgorithmExecutionDispatcher(
             AlgorithmDefinitionRepository algorithmDefinitionRepository,
@@ -51,7 +53,8 @@ public class AlgorithmExecutionDispatcher {
             GraphColoringService graphColoringService,
             LouvainCommunityService louvainCommunityService,
             TraversalService traversalService,
-            CodeExecutionService codeExecutionService) {
+            CodeExecutionService codeExecutionService,
+            CPSolverService cpsolverService) {
         this.algorithmDefinitionRepository = algorithmDefinitionRepository;
         this.graphRepository = graphRepository;
         this.shortestPathService = shortestPathService;
@@ -62,6 +65,7 @@ public class AlgorithmExecutionDispatcher {
         this.louvainCommunityService = louvainCommunityService;
         this.traversalService = traversalService;
         this.codeExecutionService = codeExecutionService;
+        this.cpsolverService = cpsolverService;
     }
 
     public AlgorithmResult execute(AlgorithmExecuteRequest request) {
@@ -107,6 +111,7 @@ public class AlgorithmExecutionDispatcher {
                 result = graphColoringService.color(graphId, m > 0 ? m : null);
             }
             case "louvain" -> result = louvainCommunityService.detect(graphId);
+            case "cp-solver" -> result = cpsolverService.solve(graphId, request.getParameters());
             case "bfs" ->
                     result = traversalService.bfs(graphId, request.getSourceVertex());
             case "dfs" ->
@@ -268,6 +273,7 @@ public class AlgorithmExecutionDispatcher {
             case "maxclique" -> "O(2^V) (worst case)";
             case "graphcoloring" -> "O(V^2 + E)";
             case "louvain" -> "O(E) per iteration";
+            case "cp-solver" -> "O(d^n) (worst case)";
             case "bfs", "dfs" -> "O(V + E)";
             default -> null;
         };

@@ -52,6 +52,59 @@ public class GraphGenerator {
     }
 
     /**
+     * Generate a constraint graph for CSP problems.
+     */
+    public Graph generateConstraintGraph(int variableCount, List<String> constraintTypes) {
+        Graph graph = Graph.builder()
+                .name("Constraint Graph (" + variableCount + " variables)")
+                .type(GraphType.UNDIRECTED)
+                .weighted(true)
+                .modelType(GraphModelType.RANDOM)
+                .vertices(new ArrayList<>())
+                .edges(new ArrayList<>())
+                .build();
+
+        List<Vertex> vertices = new ArrayList<>();
+        for (int i = 0; i < variableCount; i++) {
+            Map<String, Object> constraintData = new LinkedHashMap<>();
+            List<Integer> domain = new ArrayList<>();
+            for (int d = 1; d <= variableCount; d++) {
+                domain.add(d);
+            }
+            constraintData.put("domain", domain);
+
+            Vertex v = Vertex.builder()
+                    .graph(graph)
+                    .label("X" + (i + 1))
+                    .positionX(100.0 + (i % 5) * 120)
+                    .positionY(100.0 + (i / 5) * 120)
+                    .constraintData(constraintData)
+                    .build();
+            vertices.add(v);
+        }
+        graph.setVertices(vertices);
+
+        List<Edge> edges = new ArrayList<>();
+        for (int i = 0; i < variableCount - 1; i++) {
+            String type = constraintTypes.get(random.nextInt(constraintTypes.size()));
+            Map<String, Object> edgeConstraintData = new LinkedHashMap<>();
+            edgeConstraintData.put("type", type);
+
+            Edge e = Edge.builder()
+                    .graph(graph)
+                    .source(vertices.get(i))
+                    .target(vertices.get(i + 1))
+                    .weight(1.0)
+                    .constraintData(edgeConstraintData)
+                    .build();
+            edges.add(e);
+        }
+        graph.setEdges(edges);
+
+        return graph;
+    }
+
+    /**
      * Generate vertices with labels A, B, C... or V1, V2, V3...
      */
     private void generateVertices(Graph graph, int count) {

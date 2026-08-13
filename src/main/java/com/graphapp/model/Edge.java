@@ -3,6 +3,10 @@ package com.graphapp.model;
 import com.fasterxml.jackson.annotation.JsonIgnore;
 import jakarta.persistence.*;
 import lombok.*;
+import org.hibernate.annotations.JdbcTypeCode;
+import org.hibernate.type.SqlTypes;
+
+import java.util.Map;
 
 @Entity
 @Table(name = "edges")
@@ -32,6 +36,10 @@ public class Edge {
 
     @Column(nullable = false)
     private Double weight = 1.0;
+
+    @JdbcTypeCode(SqlTypes.JSON)
+    @Column(name = "constraint_data", columnDefinition = "JSON")
+    private Map<String, Object> constraintData;
 
     @Override
     public String toString() {

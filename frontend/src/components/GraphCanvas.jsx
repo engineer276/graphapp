@@ -286,6 +286,7 @@ const GraphCanvas = forwardRef(({
 
     cy.nodes().forEach(n => {
       const id = n.id();
+      const isCP = n.data('constraintData')?.domain;
       if (nodeScores && scoreDomain) {
         const entry = nodeScores[id];
         const score = typeof entry?.score === 'number'
@@ -330,6 +331,12 @@ const GraphCanvas = forwardRef(({
           'background-color': colors.light,
           'border-color': colors.primary,
           'border-width': 3
+        });
+      } else if (isCP) {
+        n.style({
+          'background-color': '#A78BFA',
+          'border-color': '#7C3AED',
+          'border-width': 2
         });
       } else {
         n.style({
@@ -514,18 +521,26 @@ const GraphCanvas = forwardRef(({
       const pos = node.renderedPosition();
       const degree = node.connectedEdges().length;
       const entry = nodeScores && nodeScores[label];
+      const cd = node.data('constraintData');
+      let content = `${label}  •  Degree: ${degree}`;
       if (entry && typeof entry.score === 'number') {
-        setTooltip({ visible: true, content: `${label}  •  Degree: ${degree}  •  Score: ${entry.score.toFixed(4)}  •  Rank: #${entry.rank}`, x: pos.x, y: pos.y });
-      } else {
-        setTooltip({ visible: true, content: `${label}  •  Degree: ${degree}`, x: pos.x, y: pos.y });
+        content += `  •  Score: ${entry.score.toFixed(4)}  •  Rank: #${entry.rank}`;
       }
+      if (cd?.domain) {
+        content += `  •  Domain: [${cd.domain.join(', ')}]`;
+      }
+      setTooltip({ visible: true, content, x: pos.x, y: pos.y });
     };
     const onNodeOut = () => setTooltip(t => (t.visible ? { visible: false, content: '', x: 0, y: 0 } : t));
     const onEdgeOver = (evt) => {
-      const edge = evt.target;
-      const { source, target, weight } = edge.data();
+      const edge = evt.target();
+      const { source, target, weight, constraintData } = edge.data();
       const pos = edge.midpoint();
-      setTooltip({ visible: true, content: `${source} → ${target}  •  Weight: ${weight}`, x: pos.x, y: pos.y });
+      let content = `${source} → ${target}  •  Weight: ${weight}`;
+      if (constraintData?.type) {
+        content += `  •  Constraint: ${constraintData.type}`;
+      }
+      setTooltip({ visible: true, content, x: pos.x, y: pos.y });
     };
     const onEdgeOut = () => setTooltip(t => (t.visible ? { visible: false, content: '', x: 0, y: 0 } : t));
 

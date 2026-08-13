@@ -15,6 +15,7 @@ import com.graphapp.service.algorithm.MSTService;
 import com.graphapp.service.algorithm.PageRankService;
 import com.graphapp.service.algorithm.ShortestPathService;
 import com.graphapp.service.algorithm.TraversalService;
+import com.graphapp.service.algorithm.CPSolverService;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
@@ -55,6 +56,8 @@ class AlgorithmExecutionDispatcherTest {
     private TraversalService traversalService;
     @Mock
     private CodeExecutionService codeExecutionService;
+    @Mock
+    private CPSolverService cpsolverService;
 
     private AlgorithmExecutionDispatcher dispatcher;
 
@@ -63,7 +66,7 @@ class AlgorithmExecutionDispatcherTest {
         dispatcher = new AlgorithmExecutionDispatcher(
                 algorithmDefinitionRepository, graphRepository, shortestPathService,
                 mstService, maxCliqueService, pageRankService, graphColoringService,
-                louvainCommunityService, traversalService, codeExecutionService);
+                louvainCommunityService, traversalService, codeExecutionService, cpsolverService);
     }
 
     @Test

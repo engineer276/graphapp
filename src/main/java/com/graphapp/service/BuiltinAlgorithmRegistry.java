@@ -52,6 +52,11 @@ public class BuiltinAlgorithmRegistry {
         categoryParams.put("GRAPH_COLORING", List.of(
                 InputParameter.builder().name("m").type("number").label("Number of Colors (m)").defaultValue("0").build()));
 
+        // CONSTRAINT_PROGRAMMING — variable count + constraint types
+        categoryParams.put("CONSTRAINT_PROGRAMMING", List.of(
+                InputParameter.builder().name("variableCount").type("number").label("Number of Variables").defaultValue("10").build(),
+                InputParameter.builder().name("constraintTypes").type("string").label("Constraint Types (comma-separated)").defaultValue("all-diff,less-than,greater-than").build()));
+
         builtins.add(entry("dijkstra", "Dijkstra Shortest Path", "SHORTEST_PATH",
                 "O((V+E) log V)", "O(V)", true, true, categoryParams.get("SHORTEST_PATH")));
         builtins.add(entry("bellman-ford", "Bellman-Ford", "SHORTEST_PATH",
@@ -74,6 +79,8 @@ public class BuiltinAlgorithmRegistry {
                 "O(V²+VE)", "O(V)", false, false, categoryParams.get("GRAPH_COLORING")));
         builtins.add(entry("louvain-community", "Louvain Community Detection", "COMMUNITY_DETECTION",
                 "O(E) per iteration", "O(V)", false, false, List.of()));
+        builtins.add(entry("cp-solver", "CP Solver", "CONSTRAINT_PROGRAMMING",
+                "O(d^n) (worst case)", "O(n)", false, false, categoryParams.get("CONSTRAINT_PROGRAMMING")));
     }
 
     /**

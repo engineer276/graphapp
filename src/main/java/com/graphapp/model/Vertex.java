@@ -3,6 +3,10 @@ package com.graphapp.model;
 import com.fasterxml.jackson.annotation.JsonIgnore;
 import jakarta.persistence.*;
 import lombok.*;
+import org.hibernate.annotations.JdbcTypeCode;
+import org.hibernate.type.SqlTypes;
+
+import java.util.Map;
 
 @Entity
 @Table(name = "vertices")
@@ -30,6 +34,10 @@ public class Vertex {
 
     @Column(name = "position_y")
     private Double positionY;
+
+    @JdbcTypeCode(SqlTypes.JSON)
+    @Column(name = "constraint_data", columnDefinition = "JSON")
+    private Map<String, Object> constraintData;
 
     @Override
     public boolean equals(Object o) {

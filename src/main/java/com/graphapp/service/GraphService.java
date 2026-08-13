@@ -40,6 +40,10 @@ public class GraphService {
     public GraphDTO generateGraph(GraphGenerationRequest request) {
         log.info("Generating graph: {}", request.getName());
 
+        if (Boolean.TRUE.equals(request.getConstraintProgramming())) {
+            return generateConstraintGraph(request);
+        }
+
         // Check for duplicate name
         List<Graph> existingGraphs = graphRepository.findByNameContainingIgnoreCase(request.getName());
         for (Graph existing : existingGraphs) {
@@ -55,6 +59,19 @@ public class GraphService {
         log.info("Generated graph with {} vertices and {} edges",
                 graph.getVertexCount(), graph.getEdgeCount());
 
+        return toDTO(graph);
+    }
+
+    @Transactional
+    public GraphDTO generateConstraintGraph(GraphGenerationRequest request) {
+        int variableCount = request.getVertexCount() > 0 ? request.getVertexCount() : 10;
+        List<String> constraintTypes = request.getConstraintTypes() != null
+                ? request.getConstraintTypes()
+                : List.of("all-diff", "less-than", "greater-than");
+
+        Graph graph = graphGenerator.generateConstraintGraph(variableCount, constraintTypes);
+        graph.setUserId(currentUserId());
+        graph = graphRepository.save(graph);
         return toDTO(graph);
     }
 

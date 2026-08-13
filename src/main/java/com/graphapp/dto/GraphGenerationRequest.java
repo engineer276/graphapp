@@ -9,6 +9,8 @@ import lombok.NoArgsConstructor;
 import com.graphapp.model.GraphModelType;
 import com.graphapp.model.GraphType;
 
+import java.util.List;
+
 @Data
 @NoArgsConstructor
 @AllArgsConstructor
@@ -41,4 +43,8 @@ public class GraphGenerationRequest {
     private GraphModelType modelType = GraphModelType.RANDOM;
 
     private String layoutStyle;
+
+    private Boolean constraintProgramming = false;
+
+    private List<String> constraintTypes = List.of("all-diff", "less-than", "greater-than");
 }
