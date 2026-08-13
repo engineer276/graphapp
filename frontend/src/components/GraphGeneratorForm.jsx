@@ -115,31 +115,33 @@ const GraphGeneratorForm = ({ onSuccess }) => {
       <div className="grid grid-cols-2 gap-4">
         <div>
           <label className="block text-sm font-medium mb-1">
-            Vertices ({formData.vertexCount})
+            Vertices
           </label>
           <input
-            type="range"
+            type="number"
             name="vertexCount"
             min="2"
-            max="50"
+            max="10000"
+            step="1"
             value={formData.vertexCount}
             onChange={handleChange}
-            className="w-full"
+            className="input-field"
           />
         </div>
 
         <div>
           <label className="block text-sm font-medium mb-1">
-            Edges ({formData.edgeCount})
+            Edges
           </label>
           <input
-            type="range"
+            type="number"
             name="edgeCount"
             min="1"
-            max="100"
+            max="50000"
+            step="1"
             value={formData.edgeCount}
             onChange={handleChange}
-            className="w-full"
+            className="input-field"
           />
         </div>
       </div>
