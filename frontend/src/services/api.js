@@ -39,6 +39,7 @@ export const graphAPI = {
   createManual: (data) => api.post('/user/graphs/manual', data),
   update: (id, data) => api.put(`/user/graphs/${id}`, data),
   delete: (id) => api.delete(`/user/graphs/${id}`),
+  cluster: (id) => api.post(`/user/graphs/${id}/cluster`),
 };
 
 export const algorithmAPI = {

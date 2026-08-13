@@ -11,12 +11,6 @@ import {
   Search,
   HelpCircle,
   Menu,
-  Route,
-  Palette,
-  Users,
-  GitBranch,
-  Layers,
-  Activity,
   CheckCircle,
   ChevronDown,
 } from 'lucide-react';
@@ -29,8 +23,6 @@ const FILTERS = [
   'Clustering',
   'CONSTRAINT_PROGRAMMING',
 ];
-
-const ICON_MAP = { Route, Palette, Users, GitBranch, Layers, Activity, Share2 };
 
 function Logo() {
   return (

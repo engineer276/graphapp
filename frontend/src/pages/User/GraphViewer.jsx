@@ -3,6 +3,7 @@ import { useParams, useNavigate } from 'react-router-dom';
 import { Network, ArrowLeft } from 'lucide-react';
 import { useGraphStore } from '../../store/graphStore';
 import GraphCanvas, { LAYOUTS } from '../../components/GraphCanvas';
+import { extractNodeMetric } from '../../utils/pagerank';
 import AlgorithmPanel from '../../components/AlgorithmPanel';
 import ResultsViewer from '../../components/ResultsViewer';
 import PlaybackControlPanel from '../../components/PlaybackControlPanel';
@@ -35,7 +36,10 @@ const GraphViewer = () => {
     loading,
     fetchGraphById,
     algorithmResult,
-    clearAlgorithmResult
+    clearAlgorithmResult,
+    clusterResult,
+    clusterGraph,
+    clearClusters,
   } = useGraphStore();
 
   const [currentStep, setCurrentStep] = useState(0);
@@ -301,6 +305,18 @@ const GraphViewer = () => {
     return Object.keys(map).length ? map : undefined;
   }, [algorithmResult]);
 
+  const nodeMetric = useMemo(() => {
+    if (!algorithmResult) return null;
+    return extractNodeMetric(algorithmResult.algorithmName, algorithmResult.result);
+  }, [algorithmResult]);
+
+  const metricRange = useMemo(() => {
+    if (!nodeMetric) return { min: 0, max: 0 };
+    const values = Object.values(nodeMetric).filter(v => typeof v === 'number');
+    if (values.length === 0) return { min: 0, max: 0 };
+    return { min: Math.min(...values), max: Math.max(...values) };
+  }, [nodeMetric]);
+
   /* =======================
       Graph Coloring node colors (canvas fill) — progressive from steps,
       static from result when no steps (greedy path)
@@ -399,6 +415,22 @@ const GraphViewer = () => {
               <option key={l} value={l}>{l.charAt(0).toUpperCase() + l.slice(1)}</option>
             ))}
           </select>
+          <button
+            onClick={() => {
+              if (clusterResult) {
+                clearClusters();
+              } else {
+                clusterGraph(currentGraph.id);
+              }
+            }}
+            className={`px-3 py-1 rounded text-sm font-medium transition-colors ${
+              clusterResult
+                ? 'bg-purple-500 text-white hover:bg-purple-600'
+                : 'bg-gray-700 text-gray-300 hover:bg-gray-600'
+            }`}
+          >
+            {clusterResult ? 'Ungroup' : 'Cluster'}
+          </button>
           <ExportToolbar graphId={currentGraph.id} cy={cyRef.current} />
         </div>
       </div>
@@ -419,6 +451,10 @@ const GraphViewer = () => {
               layout={selectedLayout}
               nodeScores={nodeScores}
               nodeColors={nodeColors}
+              nodeMetric={nodeMetric}
+              metricMin={metricRange.min}
+              metricMax={metricRange.max}
+              clusterResult={clusterResult}
               onCyReady={(cy) => { cyRef.current = cy; }}
             />
 

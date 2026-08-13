@@ -28,6 +28,12 @@ const edgeKey = (a, b, directed = false) => directed
 
 const LAYOUTS = ['cose', 'breadthfirst', 'circle', 'concentric', 'grid', 'dagre'];
 
+const CLUSTER_COLORS = [
+  '#f43f5e', '#8b5cf6', '#3b82f6', '#10b981', '#f59e0b',
+  '#ec4899', '#6366f1', '#14b8a6', '#f97316', '#a855f7',
+  '#06b6d4', '#84cc16', '#ef4444', '#22d3ee', '#e879f9',
+];
+
 const buildLayout = (name) => {
   const base = { padding: 40 };
   switch (name) {
@@ -71,6 +77,10 @@ const GraphCanvas = forwardRef(({
   isPreview = false,
   nodeScores,
   nodeColors,
+  nodeMetric,
+  metricMin,
+  metricMax,
+  clusterResult,
 }, ref) => {
   const containerRef = useRef();
   const cyRef = useRef(null);
@@ -339,13 +349,25 @@ const GraphCanvas = forwardRef(({
           'border-width': 2
         });
       } else {
+        const clusterId = clusterResult?.nodeClusters?.[id];
         n.style({
           'background-color': '#6366f1',
-          'border-color': '#4338ca',
-          'border-width': 2
+          'border-color': clusterId != null ? CLUSTER_COLORS[clusterId % CLUSTER_COLORS.length] : '#4338ca',
+          'border-width': clusterId != null ? 4 : 2
         });
       }
     });
+
+    if (nodeMetric && metricMax !== metricMin) {
+      cy.nodes().forEach(n => {
+        const label = n.data('label');
+        const v = nodeMetric[label];
+        if (v != null) {
+          const size = 20 + ((v - metricMin) / (metricMax - metricMin)) * 50;
+          n.style({ 'width': size, 'height': size });
+        }
+      });
+    }
 
     cy.edges().forEach(e => {
       const id = e.id();
@@ -361,7 +383,7 @@ const GraphCanvas = forwardRef(({
         e.style({ 'line-color': '#94a3b8', 'opacity': 0.7 });
       }
     });
-  }, [highlightPath, highlightEdges, mstEdges, steps, currentStep, colors, algorithmName, graph, nodeScores, nodeColors, scoreDomain]);
+  }, [highlightPath, highlightEdges, mstEdges, steps, currentStep, colors, algorithmName, graph, nodeScores, nodeColors, scoreDomain, nodeMetric, metricMin, metricMax, clusterResult]);
 
   /* =======================
       D3 overlay (glow)

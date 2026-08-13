@@ -9,6 +9,7 @@ export const useGraphStore = create((set, get) => ({
   currentGraph: null,
   loading: false,
   algorithmResult: null,
+  clusterResult: null,
   
   // Actions
   fetchGraphs: async () => {
@@ -181,6 +182,19 @@ export const useGraphStore = create((set, get) => ({
   },
   
   clearAlgorithmResult: () => set({ algorithmResult: null }),
-  
+
+  clusterGraph: async (graphId) => {
+    try {
+      const response = await graphAPI.cluster(graphId);
+      set({ clusterResult: response.data });
+      return response.data;
+    } catch (error) {
+      console.error('Error clustering graph:', error);
+      toast.error('Failed to cluster graph');
+      return null;
+    }
+  },
+  clearClusters: () => set({ clusterResult: null }),
+
   setCurrentGraph: (graph) => set({ currentGraph: graph }),
 }));

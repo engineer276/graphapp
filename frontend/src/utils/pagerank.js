@@ -28,3 +28,40 @@ export function pagerankNodeSize(score, min, max) {
     .range([PAGERANK_NODE_MIN, PAGERANK_NODE_MAX])
     .clamp(true)(score);
 }
+
+/* Generic per-node metric extractor — returns { vertexLabel: number } or null. */
+export const extractNodeMetric = (algorithmName, result) => {
+  if (!result) return null;
+
+  if (algorithmName === 'pagerank' && Array.isArray(result)) {
+    const map = {};
+    result.forEach(r => { map[r.vertex] = r.score; });
+    return map;
+  }
+
+  if (algorithmName === 'graph-coloring' && Array.isArray(result)) {
+    const map = {};
+    result.forEach(r => { map[r.vertex] = r.color; });
+    return map;
+  }
+
+  if (algorithmName === 'louvain-community' && Array.isArray(result)) {
+    const map = {};
+    result.forEach(r => { map[r.vertex] = r.community; });
+    return map;
+  }
+
+  if (algorithmName === 'cp-solver' && result.assignment) {
+    const map = {};
+    Object.entries(result.assignment).forEach(([k, v]) => { map[k] = v; });
+    return map;
+  }
+
+  if (algorithmName === 'max-clique' && Array.isArray(result)) {
+    const map = {};
+    result.forEach(v => { map[v] = 1; });
+    return map;
+  }
+
+  return null;
+};
