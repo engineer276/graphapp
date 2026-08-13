@@ -225,8 +225,12 @@ const isShortestPathSteps = (result) =>
   result.steps && Array.isArray(result.steps) && result.steps.length > 0 &&
   (result.algorithmName === 'Dijkstra' || result.algorithmName === 'Bellman-Ford' || result.algorithmName === 'A*');
 
+const isCCppSteps = (result) =>
+  result.steps && Array.isArray(result.steps) && result.steps.length > 0 &&
+  result.algorithmName === 'CC++';
+
 const TraversalStepsViewer = ({ result }) => {
-  if (!isTraversalResult(result) && !isColoringSteps(result) && !isCommunitySteps(result) && !isShortestPathSteps(result)) return null;
+  if (!isTraversalResult(result) && !isColoringSteps(result) && !isCommunitySteps(result) && !isShortestPathSteps(result) && !isCCppSteps(result)) return null;
 
   const { steps, algorithmName, statistics } = result;
   const visitedCount = statistics?.visitedCount ?? 0;
@@ -247,6 +251,9 @@ const TraversalStepsViewer = ({ result }) => {
       case 'ASSIGN_COMMUNITY': return <Boxes className="w-4 h-4" />;
       case 'ITERATION': return <RefreshCw className="w-4 h-4" />;
       case 'INIT': return <Layers className="w-4 h-4" />;
+      case 'MERGE': return <GitBranch className="w-4 h-4" />;
+      case 'CONSTRAINT': return <Workflow className="w-4 h-4" />;
+      case 'END': return <CheckCircle className="w-4 h-4" />;
       default: return <ArrowRight className="w-4 h-4" />;
     }
   };
@@ -261,6 +268,9 @@ const TraversalStepsViewer = ({ result }) => {
       case 'ASSIGN_COMMUNITY': return 'bg-indigo-500';
       case 'ITERATION': return 'bg-slate-500';
       case 'INIT': return 'bg-slate-500';
+      case 'MERGE': return 'bg-teal-500';
+      case 'CONSTRAINT': return 'bg-orange-500';
+      case 'END': return 'bg-emerald-600';
       default: return 'bg-gray-400';
     }
   };
@@ -275,6 +285,9 @@ const TraversalStepsViewer = ({ result }) => {
       case 'ASSIGN_COMMUNITY': return 'bg-indigo-50 border-indigo-200';
       case 'ITERATION': return 'bg-slate-50 border-slate-200';
       case 'INIT': return 'bg-slate-50 border-slate-200';
+      case 'MERGE': return 'bg-teal-50 border-teal-200';
+      case 'CONSTRAINT': return 'bg-orange-50 border-orange-200';
+      case 'END': return 'bg-emerald-50 border-emerald-200';
       default: return 'bg-gray-50 border-gray-200';
     }
   };
@@ -289,6 +302,9 @@ const TraversalStepsViewer = ({ result }) => {
       case 'ASSIGN_COMMUNITY': return 'Gán cộng đồng';
       case 'ITERATION': return 'Vòng lặp';
       case 'INIT': return 'Khởi tạo';
+      case 'MERGE': return 'Gộp cụm';
+      case 'CONSTRAINT': return 'Kiểm tra ràng buộc';
+      case 'END': return 'Hoàn thành';
       default: return type;
     }
   };
@@ -400,7 +416,7 @@ const TraversalStepsViewer = ({ result }) => {
       <div className="mt-5 bg-indigo-50 border border-indigo-100 rounded-lg p-4">
         <h5 className="font-semibold text-sm text-indigo-800 mb-2 flex items-center gap-2">
           <Layers className="w-4 h-4" />
-          {isColoringSteps(result) ? 'Thống kê tô màu' : isCommunitySteps(result) ? 'Thống kê cộng đồng' : `Thống kê duyệt ${algorithmName}`}
+          {isColoringSteps(result) ? 'Thống kê tô màu' : isCommunitySteps(result) ? 'Thống kê cộng đồng' : isCCppSteps(result) ? 'Thống kê CC++' : `Thống kê duyệt ${algorithmName}`}
         </h5>
         <div className="grid grid-cols-2 md:grid-cols-4 gap-3 text-sm">
           {isColoringSteps(result) ? (
@@ -427,6 +443,21 @@ const TraversalStepsViewer = ({ result }) => {
               <div className="bg-white rounded p-2 text-center">
                 <div className="text-lg font-bold text-indigo-700">{statistics?.communityCount ?? '-'}</div>
                 <div className="text-xs text-gray-500">Số cộng đồng</div>
+              </div>
+              <div className="bg-white rounded p-2 text-center">
+                <div className="text-lg font-bold text-indigo-700">{statistics?.vertexCount ?? 0}</div>
+                <div className="text-xs text-gray-500">Tổng đỉnh</div>
+              </div>
+              <div className="bg-white rounded p-2 text-center">
+                <div className="text-lg font-bold text-indigo-700">{steps.length}</div>
+                <div className="text-xs text-gray-500">Tổng bước</div>
+              </div>
+            </>
+          ) : isCCppSteps(result) ? (
+            <>
+              <div className="bg-white rounded p-2 text-center">
+                <div className="text-lg font-bold text-indigo-700">{statistics?.clusterCount ?? '-'}</div>
+                <div className="text-xs text-gray-500">Số cụm</div>
               </div>
               <div className="bg-white rounded p-2 text-center">
                 <div className="text-lg font-bold text-indigo-700">{statistics?.vertexCount ?? 0}</div>
@@ -644,6 +675,61 @@ const CliquesListResult = ({ data, statistics, algorithmName }) => {
 };
 
 /* =======================
+   Constrained Clustering (CC++)
+======================= */
+const isCCppResult = (data) =>
+  Array.isArray(data) && data.length > 0 &&
+  data.every(item => item && typeof item === 'object' && 'vertex' in item && 'cluster' in item);
+
+const CCPP_COLORS = ['#e11d48', '#059669', '#d97706', '#0284c7', '#7c3aed', '#65a30d', '#ea580c', '#0d9488', '#c026d3', '#2563eb'];
+
+const ConstrainedClusteringResult = ({ data, statistics }) => {
+  if (!isCCppResult(data)) return null;
+
+  const groups = data.reduce((acc, item) => {
+    const key = item.cluster;
+    if (!acc[key]) acc[key] = [];
+    acc[key].push(item.vertex);
+    return acc;
+  }, {});
+  const uniqueRoots = Object.keys(groups).sort();
+
+  return (
+    <div className="card">
+      <h4 className="font-bold text-lg mb-4 flex items-center gap-2">
+        <GitBranch className="w-5 h-5 text-teal-600" />
+        Constrained Clustering (CC++)
+      </h4>
+
+      <div className="grid grid-cols-2 md:grid-cols-4 gap-3 mb-4">
+        {statistics?.clusterCount != null && <div className="card">Số cụm: {statistics.clusterCount}</div>}
+        {statistics?.vertexCount != null && <div className="card">Số đỉnh: {statistics.vertexCount}</div>}
+        {statistics?.mustLinkCount != null && <div className="card">Must-link: {statistics.mustLinkCount}</div>}
+        {statistics?.cannotLinkCount != null && <div className="card">Cannot-link: {statistics.cannotLinkCount}</div>}
+      </div>
+
+      <div className="space-y-3">
+        {uniqueRoots.map((root, i) => (
+          <div key={root} className="border-2 rounded-lg p-4" style={{ backgroundColor: `${CCPP_COLORS[i % CCPP_COLORS.length]}08`, borderColor: `${CCPP_COLORS[i % CCPP_COLORS.length]}30` }}>
+            <h5 className="font-bold mb-2" style={{ color: CCPP_COLORS[i % CCPP_COLORS.length] }}>
+              Cụm {root}
+              <span className="text-sm font-normal opacity-60 ml-2">({groups[root].length} đỉnh)</span>
+            </h5>
+            <div className="flex gap-2 flex-wrap">
+              {groups[root].map((v) => (
+                <span key={v} className="px-3 py-1 rounded text-sm font-medium" style={{ backgroundColor: `${CCPP_COLORS[i % CCPP_COLORS.length]}15`, color: CCPP_COLORS[i % CCPP_COLORS.length] }}>
+                  {v}
+                </span>
+              ))}
+            </div>
+          </div>
+        ))}
+      </div>
+    </div>
+  );
+};
+
+/* =======================
    Path Result (contributed algorithms)
 ======================= */
 const isHandledBuiltin = (result) =>
@@ -848,6 +934,7 @@ const ResultsViewer = ({ result }) => {
           <PageRankResult data={result.result} statistics={result.statistics} />
           <MaxCliqueResult data={result.result} statistics={result.statistics} algorithmName={result.algorithmName} />
           <CliquesListResult data={result.result} statistics={result.statistics} algorithmName={result.algorithmName} />
+          <ConstrainedClusteringResult data={result.result} statistics={result.statistics} />
         </>
       ) : (
         <div className="card text-red-600">{result.errorMessage}</div>

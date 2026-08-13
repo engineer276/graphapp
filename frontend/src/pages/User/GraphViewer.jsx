@@ -18,6 +18,7 @@ const COMPLEXITY = {
   'PageRank': 'O(V + E) · iters',
   'Bounded-Degree Graph Coloring': 'O(V + E)',
   'Louvain Community Detection': 'O(E log V)',
+  'CC++': 'O(n³)',
 };
 
 const edgeKey = (a, b, directed = false) => directed
@@ -323,6 +324,22 @@ const GraphViewer = () => {
   ======================= */
   const nodeColors = useMemo(() => {
     if (!Array.isArray(algorithmResult?.result)) return undefined;
+
+    // CC++ cluster coloring: result is Array<{vertex, cluster}> where cluster is a string root label
+    if (algorithmResult?.algorithmName === 'CC++' && algorithmResult.result.length > 0
+        && typeof algorithmResult.result[0]?.cluster === 'string') {
+      const uniqueRoots = [...new Set(algorithmResult.result.map(r => r.cluster))].sort();
+      if (uniqueRoots.length === 0) return undefined;
+      const map = {};
+      algorithmResult.result.forEach(item => {
+        if (item?.vertex != null) {
+          const idx = uniqueRoots.indexOf(item.cluster);
+          map[String(item.vertex)] = COLORING_PALETTE[idx % COLORING_PALETTE.length];
+        }
+      });
+      return Object.keys(map).length ? map : undefined;
+    }
+
     const hasAssignSteps = steps.some(s => s.type === 'ASSIGN_COLOR' || s.type === 'ASSIGN_COMMUNITY');
     const hasColorData = algorithmResult.result.some(item => item?.vertex != null && (typeof item.color === 'number' || typeof item.community === 'number'));
     if (!hasAssignSteps && !hasColorData) return undefined;
