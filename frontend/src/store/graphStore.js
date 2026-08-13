@@ -146,6 +146,9 @@ export const useGraphStore = create((set, get) => ({
         case 'dfs':
           response = await algorithmAPI.dfs(requestParams);
           break;
+        case 'cc++':
+          response = await algorithmAPI.constrainedClustering(requestParams);
+          break;
         default:
           // Contributed algorithm — use /execute endpoint
           response = await algorithmAPI.execute({

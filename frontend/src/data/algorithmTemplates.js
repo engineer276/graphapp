@@ -32,6 +32,7 @@ import graphColoringPy from './templates/python/graph_coloring.py?raw';
 import communityPy from './templates/python/community.py?raw';
 import clusteringPy from './templates/python/clustering.py?raw';
 import otherPy from './templates/python/other.py?raw';
+import constrainedClusteringPy from './templates/python/constrained_clustering.py?raw';
 
 import shortestPathJava from './templates/java/shortest_path.java?raw';
 import mstJava from './templates/java/mst.java?raw';
@@ -63,6 +64,7 @@ export const TEMPLATES = {
   community: { PYTHON: communityPy, JAVA: communityJava, CPP: communityCpp },
   clustering: { PYTHON: clusteringPy, JAVA: clusteringJava, CPP: clusteringCpp },
   other: { PYTHON: otherPy, JAVA: otherJava, CPP: otherCpp },
+  constrainedClustering: { PYTHON: constrainedClusteringPy },
 };
 
 // --- per-category testcase: shared input + exact expected output (verified) ---
@@ -137,6 +139,22 @@ export const EXAMPLE_TEST_CASES = {
       sizes: [3],
     }),
   },
+  'Constrained Clustering': {
+    input: JSON.stringify({
+      vertices: ['A', 'B', 'C', 'D', 'E'],
+      edges: [
+        { from: 'A', to: 'B' },
+        { from: 'B', to: 'C' },
+        { from: 'D', to: 'E' },
+      ],
+      mustLink: ['A,B'],
+      cannotLink: ['A,D'],
+    }),
+    expectedOutput: JSON.stringify({
+      clusters: { A: 'A', B: 'A', C: 'A', D: 'D', E: 'D' },
+      numClusters: 2,
+    }),
+  },
   Other: {
     input: EXAMPLE_INPUT,
     expectedOutput: JSON.stringify({
@@ -159,5 +177,6 @@ export const CATEGORY_TEMPLATE_KEY = {
   'Graph Coloring': 'graphColoring',
   'Community Detection': 'community',
   Clustering: 'clustering',
+  'Constrained Clustering': 'constrainedClustering',
   Other: 'other',
 };

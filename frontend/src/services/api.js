@@ -55,6 +55,7 @@ export const algorithmAPI = {
   pageRank: (data) => api.post('/user/algorithms/pagerank', data),
   topImportant: (data) => api.post('/user/algorithms/pagerank/top', data),
   graphColoring: (data) => api.post('/user/algorithms/graph-coloring', data),
+  constrainedClustering: (data) => api.post('/user/algorithms/constrained-clustering', data),
   louvainCommunity: (data) => api.post('/user/algorithms/louvain-community', data),
   bfs: (data) => api.post('/user/algorithms/traversal/bfs', data),
   dfs: (data) => api.post('/user/algorithms/traversal/dfs', data),
