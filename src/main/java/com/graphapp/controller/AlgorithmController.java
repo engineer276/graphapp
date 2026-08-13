@@ -35,6 +35,7 @@ public class AlgorithmController {
     private final GraphColoringService graphColoringService;
     private final LouvainCommunityService louvainCommunityService;
     private final TraversalService traversalService;
+    private final ConstrainedClusteringService constrainedClusteringService;
     private final AlgorithmExecutionDispatcher algorithmExecutionDispatcher;
     private final AlgorithmDefinitionRepository algorithmDefinitionRepository;
     private final BuiltinAlgorithmRegistry builtinAlgorithmRegistry;
@@ -177,6 +178,17 @@ public class AlgorithmController {
     @Operation(summary = "Louvain Community Detection", description = "Detect communities using simplified Louvain modularity")
     public ResponseEntity<AlgorithmResult> louvain(@Valid @RequestBody AlgorithmRequest request) {
         AlgorithmResult result = louvainCommunityService.detect(request.getGraphId());
+        return ResponseEntity.ok(result);
+    }
+
+    @PostMapping("/constrained-clustering")
+    @Operation(summary = "CC++ Constrained Clustering", description = "Cluster vertices using Union-Find with MUST-LINK (graph edges) and CANNOT-LINK constraints")
+    public ResponseEntity<AlgorithmResult> constrainedClustering(@Valid @RequestBody AlgorithmRequest request) {
+        Long cannotLinkGraphId = null;
+        if (request.getParameters() != null && request.getParameters().get("cannotLinkGraphId") instanceof Number n) {
+            cannotLinkGraphId = n.longValue();
+        }
+        AlgorithmResult result = constrainedClusteringService.cluster(request.getGraphId(), cannotLinkGraphId);
         return ResponseEntity.ok(result);
     }
 

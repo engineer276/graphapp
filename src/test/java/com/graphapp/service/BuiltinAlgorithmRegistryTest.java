@@ -141,7 +141,7 @@ class BuiltinAlgorithmRegistryTest {
 
     @Test
     void totalBuiltinCount() {
-        assertEquals(12, registry.getBuiltins().size());
+        assertEquals(13, registry.getBuiltins().size());
     }
 
     @Test

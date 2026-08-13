@@ -36,7 +36,7 @@ class AlgorithmControllerTest {
         // Only the repository + registry are exercised by getAvailableAlgorithms();
         // remaining constructor deps are unused here.
         controller = new AlgorithmController(
-                null, null, null, null, null, null, null, null,
+                null, null, null, null, null, null, null, null, null,
                 algorithmDefinitionRepository, builtinAlgorithmRegistry);
         when(builtinAlgorithmRegistry.getBuiltins()).thenReturn(List.of());
     }

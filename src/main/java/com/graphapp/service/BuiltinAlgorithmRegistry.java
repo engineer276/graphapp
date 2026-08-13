@@ -57,6 +57,10 @@ public class BuiltinAlgorithmRegistry {
                 InputParameter.builder().name("variableCount").type("number").label("Number of Variables").defaultValue("10").build(),
                 InputParameter.builder().name("constraintTypes").type("string").label("Constraint Types (comma-separated)").defaultValue("all-diff,less-than,greater-than").build()));
 
+        // CONSTRAINED_CLUSTERING — cannotLinkGraphId
+        categoryParams.put("CONSTRAINED_CLUSTERING", List.of(
+                InputParameter.builder().name("cannotLinkGraphId").type("graph").label("CANNOT-LINK Graph (H)").build()));
+
         builtins.add(entry("dijkstra", "Dijkstra Shortest Path", "SHORTEST_PATH",
                 "O((V+E) log V)", "O(V)", true, true, categoryParams.get("SHORTEST_PATH")));
         builtins.add(entry("bellman-ford", "Bellman-Ford", "SHORTEST_PATH",
@@ -81,6 +85,8 @@ public class BuiltinAlgorithmRegistry {
                 "O(E) per iteration", "O(V)", false, false, List.of()));
         builtins.add(entry("cp-solver", "CP Solver", "CONSTRAINT_PROGRAMMING",
                 "O(d^n) (worst case)", "O(n)", false, false, categoryParams.get("CONSTRAINT_PROGRAMMING")));
+        builtins.add(entry("cc++", "CC++ Constrained Clustering", "CONSTRAINED_CLUSTERING",
+                "O(V+E) α(V)", "O(V)", false, false, categoryParams.get("CONSTRAINED_CLUSTERING")));
     }
 
     /**
