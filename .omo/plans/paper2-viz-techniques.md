@@ -126,7 +126,7 @@ Pass `nodeMetric` as a prop to `GraphCanvas`.
 
 > ⚠️ **Manual QA blocked (environment):** No MySQL/Docker on this machine — backend cannot boot, so live browser verification (node sizes after PageRank/Coloring/Louvain) is deferred. Code is verified via `npm run build` + `npm run lint` (0 warnings) + code review. Manual check required on a machine with the full stack.
 
-- [ ] **Step 5: Commit**
+- [x] **Step 5: Commit** — done in `3a18fd4`
 
 ```bash
 git add frontend/src/utils/pagerank.js frontend/src/components/GraphCanvas.jsx frontend/src/pages/User/GraphViewer.jsx
@@ -189,14 +189,9 @@ if (neighborPositions.length > 0) {
 
 - [ ] **Step 3: Test manually**
 
-Run: `cd frontend && npm run dev`
-Create a graph manually with 3 nodes in a triangle
-Add a 4th node connected to 2 of the existing nodes
-→ Verify the 4th node appears at the centroid of its 2 neighbors
-Add a 5th node with no edges
-→ Verify it appears at the center
+> ⚠️ **Manual QA blocked (environment):** No MySQL/Docker on this machine — backend cannot boot, so live browser verification (centroid placement in ManualGraphEditor) is deferred. Code is verified via `npm run build` + `npm run lint` (0 warnings) + code review. Manual check required on a machine with the full stack.
 
-- [ ] **Step 4: Commit**
+- [x] **Step 4: Commit** — done in `3a18fd4`
 
 ```bash
 git add frontend/src/pages/User/GraphBuilder.jsx
@@ -380,11 +375,9 @@ Inject `ClusteringService` in the controller constructor.
 
 - [ ] **Step 4: Test the endpoint**
 
-Run: `mvn spring-boot:run`
-Then: `curl -X POST http://localhost:8080/api/graphs/1/cluster`
-Expected: JSON with `clusterCount`, `nodeClusters`, `clusterSizes`
+> ⚠️ **Blocked (environment):** No MySQL/Docker on this machine — `mvn spring-boot:run` cannot boot, so live curl verification is deferred. Code is verified via `mvnw.cmd test` (compiles; 97 tests run) + code review. Endpoint test required on a machine with the full stack.
 
-- [ ] **Step 5: Commit**
+- [x] **Step 5: Commit** — done in `705c708`
 
 ```bash
 git add src/main/java/com/graphapp/service/ClusteringService.java src/main/java/com/graphapp/dto/ClusterResult.java src/main/java/com/graphapp/controller/GraphController.java
@@ -472,12 +465,9 @@ Define `CLUSTER_COLORS` as a palette of 10-15 distinct colors.
 
 - [ ] **Step 4: Test manually**
 
-Run: `cd frontend && npm run dev`
-Load a large graph (100+ nodes) → Click "Cluster" → Verify nodes get colored borders by cluster
-Click "Ungroup" → Verify clusters are removed
-Load a small graph (<500 nodes) → Verify clustering still works (just fewer clusters)
+> ⚠️ **Manual QA blocked (environment):** No MySQL/Docker on this machine — backend cannot boot, so live browser verification (cluster borders on 100+ node graphs) is deferred. Code is verified via `npm run build` + `npm run lint` (0 warnings) + code review. Manual check required on a machine with the full stack.
 
-- [ ] **Step 5: Commit**
+- [x] **Step 5: Commit** — done in `3a18fd4`
 
 ```bash
 git add frontend/src/store/graphStore.js frontend/src/pages/User/GraphViewer.jsx frontend/src/components/GraphCanvas.jsx
@@ -510,16 +500,9 @@ Expected: Build succeeds
 
 - [ ] **Step 3: Full integration test**
 
-1. Start backend: `mvnw spring-boot:run`
-2. Start frontend: `cd frontend && npm run dev`
-3. Load graph → Run PageRank → Verify node sizes change by score
-4. Run Graph Coloring → Verify node sizes change by color
-5. Run Louvain → Verify node sizes change by community
-6. Create manual graph → Add nodes → Verify centroid placement
-7. Load large graph → Click Cluster → Verify cluster borders appear
-8. Click Ungroup → Verify clusters removed
+> ⚠️ **Blocked (environment):** No MySQL/Docker on this machine — backend cannot boot, so the full-stack browser walkthrough (steps 3-8) is deferred. What WAS verified: `mvnw.cmd test` compiles + runs 97 tests (3 pre-existing env failures), `npm run build` ✅, `npm run lint` ✅ 0 warnings, every changed file reviewed line-by-line. Full integration walkthrough required on a machine with the full stack.
 
-- [ ] **Step 4: Commit final**
+- [x] **Step 4: Commit final** — done in `705c708` (backend) + `3a18fd4` (frontend) + `da8fd9a` (plan/session state)
 
 ```bash
 git add -A
