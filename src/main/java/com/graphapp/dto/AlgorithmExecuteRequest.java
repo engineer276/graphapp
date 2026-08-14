@@ -14,11 +14,12 @@ import java.util.Map;
 @Builder
 public class AlgorithmExecuteRequest {
 
-    @NotNull(message = "Algorithm ID is required")
     private Long algorithmId;
 
     @NotNull(message = "Graph ID is required")
     private Long graphId;
+
+    private String slug;
 
     private String sourceVertex;
     private String targetVertex;

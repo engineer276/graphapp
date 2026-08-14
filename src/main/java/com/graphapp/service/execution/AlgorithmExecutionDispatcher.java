@@ -70,11 +70,21 @@ public class AlgorithmExecutionDispatcher {
 
     public AlgorithmResult execute(AlgorithmExecuteRequest request) {
         try {
+            // ponytail: slug-only path bypasses DB lookup — builtin algorithms
+            // don't always have a row in algorithm_definitions.
+            if (request.getAlgorithmId() == null) {
+                String slug = request.getSlug();
+                if (slug == null || slug.isBlank()) {
+                    throw new IllegalArgumentException("Algorithm ID or slug is required");
+                }
+                return executeBuiltin(slug, request);
+            }
+
             AlgorithmDefinition definition = algorithmDefinitionRepository.findById(request.getAlgorithmId())
                     .orElseThrow(() -> new IllegalArgumentException("Algorithm not found: " + request.getAlgorithmId()));
 
             if (definition.getSource() == AlgorithmSource.BUILTIN) {
-                return executeBuiltin(definition, request);
+                return executeBuiltin(definition.getBuiltinServiceName(), request);
             }
             return executeContributed(definition, request);
 
@@ -86,8 +96,7 @@ public class AlgorithmExecutionDispatcher {
         }
     }
 
-    private AlgorithmResult executeBuiltin(AlgorithmDefinition definition, AlgorithmExecuteRequest request) {
-        String builtin = definition.getBuiltinServiceName();
+    private AlgorithmResult executeBuiltin(String builtin, AlgorithmExecuteRequest request) {
         Long graphId = request.getGraphId();
         AlgorithmResult result;
 

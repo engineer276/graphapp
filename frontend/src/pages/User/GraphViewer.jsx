@@ -28,6 +28,8 @@ const edgeKey = (a, b, directed = false) => directed
 // Vertex-color palette for Graph Coloring results (600-level hues, indigo excluded — node default)
 const COLORING_PALETTE = ['#e11d48', '#059669', '#d97706', '#0284c7', '#7c3aed', '#65a30d', '#ea580c', '#0d9488', '#c026d3', '#2563eb'];
 
+const CLUSTER_CATEGORIES = ['CONSTRAINT_PROGRAMMING', 'CONSTRAINED_CLUSTERING', 'CLUSTERING'];
+
 const GraphViewer = () => {
   const { id } = useParams();
   const navigate = useNavigate();
@@ -41,6 +43,7 @@ const GraphViewer = () => {
     clusterResult,
     clusterGraph,
     clearClusters,
+    currentAlgorithmCategory,
   } = useGraphStore();
 
   const [currentStep, setCurrentStep] = useState(0);
@@ -432,22 +435,24 @@ const GraphViewer = () => {
               <option key={l} value={l}>{l.charAt(0).toUpperCase() + l.slice(1)}</option>
             ))}
           </select>
-          <button
-            onClick={() => {
-              if (clusterResult) {
-                clearClusters();
-              } else {
-                clusterGraph(currentGraph.id);
-              }
-            }}
-            className={`px-3 py-1 rounded text-sm font-medium transition-colors ${
-              clusterResult
-                ? 'bg-purple-500 text-white hover:bg-purple-600'
-                : 'bg-gray-700 text-gray-300 hover:bg-gray-600'
-            }`}
-          >
-            {clusterResult ? 'Ungroup' : 'Cluster'}
-          </button>
+          {CLUSTER_CATEGORIES.includes(currentAlgorithmCategory) && (
+            <button
+              onClick={() => {
+                if (clusterResult) {
+                  clearClusters();
+                } else {
+                  clusterGraph(currentGraph.id);
+                }
+              }}
+              className={`px-3 py-1 rounded text-sm font-medium transition-colors ${
+                clusterResult
+                  ? 'bg-purple-500 text-white hover:bg-purple-600'
+                  : 'bg-gray-700 text-gray-300 hover:bg-gray-600'
+              }`}
+            >
+              {clusterResult ? 'Ungroup' : 'Cluster'}
+            </button>
+          )}
           <ExportToolbar graphId={currentGraph.id} cy={cyRef.current} />
         </div>
       </div>

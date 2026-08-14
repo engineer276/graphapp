@@ -10,6 +10,7 @@ export const useGraphStore = create((set, get) => ({
   loading: false,
   algorithmResult: null,
   clusterResult: null,
+  currentAlgorithmCategory: null,
   
   // Actions
   fetchGraphs: async () => {
@@ -153,6 +154,7 @@ export const useGraphStore = create((set, get) => ({
           // Contributed algorithm — use /execute endpoint
           response = await algorithmAPI.execute({
             algorithmId: algorithm.id,
+            slug: algorithm.slug,
             graphId: params.graphId,
             sourceVertex: params.sourceVertex,
             targetVertex: params.targetVertex,
@@ -169,7 +171,7 @@ export const useGraphStore = create((set, get) => ({
         return null;
       }
 
-      set({ algorithmResult: response.data, loading: false });
+      set({ algorithmResult: response.data, loading: false, currentAlgorithmCategory: algorithm.category });
       toast.success('Algorithm executed successfully!');
       return response.data;
     } catch (error) {
@@ -184,7 +186,7 @@ export const useGraphStore = create((set, get) => ({
     }
   },
   
-  clearAlgorithmResult: () => set({ algorithmResult: null }),
+  clearAlgorithmResult: () => set({ algorithmResult: null, currentAlgorithmCategory: null }),
 
   clusterGraph: async (graphId) => {
     try {

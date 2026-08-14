@@ -242,6 +242,32 @@ class AlgorithmExecutionDispatcherTest {
         assertTrue(result.getPath() == null);
     }
 
+    @Test
+    void slugBasedCpSolverReturnsSuccess() {
+        when(cpsolverService.solve(eq(10L), any()))
+                .thenReturn(AlgorithmResult.builder()
+                        .success(true).build());
+
+        AlgorithmExecuteRequest req = AlgorithmExecuteRequest.builder()
+                .graphId(10L)
+                .slug("cp-solver")
+                .parameters(java.util.Map.of("variables", 3))
+                .build();
+
+        AlgorithmResult result = dispatcher.execute(req);
+
+        assertTrue(result.isSuccess());
+    }
+
+    @Test
+    void nullAlgorithmIdAndNullSlugReturnsError() {
+        AlgorithmResult result = dispatcher.execute(
+                AlgorithmExecuteRequest.builder().graphId(10L).build());
+
+        assertFalse(result.isSuccess());
+        assertTrue(result.getErrorMessage().contains("Algorithm ID or slug is required"));
+    }
+
     private AlgorithmDefinition builtin(String name) {
         AlgorithmDefinition def = new AlgorithmDefinition();
         def.setSource(AlgorithmSource.BUILTIN);

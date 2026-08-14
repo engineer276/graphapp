@@ -3,6 +3,7 @@ import { useGraphStore } from '../store/graphStore';
 import useAlgorithmCompatibility from '../hooks/useAlgorithmCompatibility';
 import AlgorithmCategorySection from './RunAlgorithmPanel/AlgorithmCategorySection';
 import CategoryParameterUI from './RunAlgorithmPanel/CategoryParameterUI';
+import { graphAPI } from '../services/api';
 import { Play, TrendingUp, Network, Users, BarChart3, Palette, Boxes, AlertCircle, Loader, RefreshCw, WifiOff } from 'lucide-react';
 import toast from 'react-hot-toast';
 
@@ -86,7 +87,21 @@ const AlgorithmPanel = ({ graphId, vertices }) => {
     });
 
     if (cannotLinkGraphId) {
-      const selectedGraph = graphs.find(g => g.id === cannotLinkGraphId);
+      let selectedGraph = graphs.find(g => g.id === cannotLinkGraphId);
+      if (!selectedGraph) {
+        try {
+          const res = await graphAPI.getById(cannotLinkGraphId);
+          selectedGraph = res.data;
+        } catch {
+          // skip validation — backend tolerates mismatched vertex labels
+          await runAlgorithm(currentAlgo, params);
+          return;
+        }
+      }
+      if (!selectedGraph) {
+        await runAlgorithm(currentAlgo, params);
+        return;
+      }
       const normalizeLabels = (v) => (v || []).map(item => typeof item === 'string' ? item : item.label);
       const currentLabels = normalizeLabels(vertices);
       const selectedLabels = normalizeLabels(selectedGraph?.vertices);
