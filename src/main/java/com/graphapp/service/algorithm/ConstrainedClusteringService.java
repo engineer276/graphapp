@@ -2,18 +2,13 @@ package com.graphapp.service.algorithm;
 
 import com.graphapp.dto.AlgorithmResult;
 import com.graphapp.dto.AlgorithmStep;
+import com.graphapp.model.Edge;
 import com.graphapp.repository.GraphRepository;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.stereotype.Service;
 
-import java.util.ArrayList;
-import java.util.Collection;
-import java.util.HashMap;
-import java.util.HashSet;
-import java.util.List;
-import java.util.Map;
-import java.util.Set;
+import java.util.*;
 
 @Service
 @RequiredArgsConstructor
@@ -28,57 +23,74 @@ public class ConstrainedClusteringService {
             com.graphapp.model.Graph graph = graphRepository.findById(graphId)
                     .orElseThrow(() -> new RuntimeException("Graph not found: " + graphId));
 
-            // Collect vertex labels from G
+            // Collect vertex labels from G (sorted for deterministic ordering)
             List<String> gLabels = new ArrayList<>();
             for (var v : graph.getVertices()) {
                 gLabels.add(v.getLabel());
             }
+            Collections.sort(gLabels);
             Set<String> gLabelSet = new HashSet<>(gLabels);
+            int n = gLabels.size();
+            Map<String, Integer> idx = new HashMap<>();
+            for (int i = 0; i < n; i++) idx.put(gLabels.get(i), i);
 
-            // Build must-link constraints from G's edges
-            List<String> mustLink = new ArrayList<>();
-            for (var edge : graph.getEdges()) {
+            // Build adjacency matrix for G (must-link)
+            double[][] adjG = new double[n][n];
+            for (Edge edge : graph.getEdges()) {
                 String u = edge.getSource().getLabel();
                 String v = edge.getTarget().getLabel();
-                if (gLabelSet.contains(u) && gLabelSet.contains(v)) {
-                    mustLink.add(u + "," + v);
+                if (gLabelSet.contains(u) && gLabelSet.contains(v) && !u.equals(v)) {
+                    double w = edge.getWeight() != null ? edge.getWeight() : 1.0;
+                    int iu = idx.get(u), iv = idx.get(v);
+                    adjG[iu][iv] += w;
+                    adjG[iv][iu] += w;
                 }
             }
 
-            // Build cannot-link constraints from optional H graph
-            List<String> cannotLink = new ArrayList<>();
+            // Build adjacency matrix for H (cannot-link), if provided
+            double[][] adjH = null;
+            boolean hasH = false;
             if (cannotLinkGraphId != null) {
                 com.graphapp.model.Graph hGraph = graphRepository.findById(cannotLinkGraphId)
                         .orElseThrow(() -> new RuntimeException("Graph not found: " + cannotLinkGraphId));
-                for (var edge : hGraph.getEdges()) {
+                adjH = new double[n][n];
+                for (Edge edge : hGraph.getEdges()) {
                     String u = edge.getSource().getLabel();
                     String v = edge.getTarget().getLabel();
-                    if (gLabelSet.contains(u) && gLabelSet.contains(v)) {
-                        cannotLink.add(u + "," + v);
+                    if (gLabelSet.contains(u) && gLabelSet.contains(v) && !u.equals(v)) {
+                        double w = edge.getWeight() != null ? edge.getWeight() : 1.0;
+                        int iu = idx.get(u), iv = idx.get(v);
+                        adjH[iu][iv] += w;
+                        adjH[iv][iu] += w;
                     }
                 }
+                hasH = hasAnyEdge(adjH);
             }
 
-            // Run core algorithm
-            List<AlgorithmStep> steps = new ArrayList<>();
-            Map<String, String> assignments = clusterAssignments(gLabels, mustLink, cannotLink, steps);
+            double[][] output = CcPlusPlusAlgorithm.run(adjG, adjH);
+            double[] labels = output[0];
+            double[] f = output[1];
+            double bestRatio = output[2][0];
+            double[] meta = output[3]; // [c0, epsilon, v0]
 
-            // Build result: one entry per vertex {vertex, cluster}
+            List<AlgorithmStep> steps = buildSteps(adjG, adjH, f, bestRatio, gLabels, labels, hasH, meta);
+
+            // Build result: [{vertex, cluster:"0"|"1"}]
             List<Map<String, Object>> result = new ArrayList<>();
-            for (String label : gLabels) {
+            for (int i = 0; i < n; i++) {
                 Map<String, Object> entry = new HashMap<>();
-                entry.put("vertex", label);
-                entry.put("cluster", assignments.get(label));
+                entry.put("vertex", gLabels.get(i));
+                entry.put("cluster", String.valueOf((int) labels[i]));
                 result.add(entry);
             }
 
             // Statistics
-            Set<String> clusters = new HashSet<>(assignments.values());
+            long cluster0 = 0, cluster1 = 0;
+            for (double l : labels) { if (l == 0) cluster0++; else cluster1++; }
             Map<String, Object> stats = new HashMap<>();
-            stats.put("clusterCount", clusters.size());
-            stats.put("vertexCount", gLabels.size());
-            stats.put("mustLinkCount", mustLink.size());
-            stats.put("cannotLinkCount", cannotLink.size());
+            stats.put("clusterCount", cluster0 > 0 && cluster1 > 0 ? 2 : 1);
+            stats.put("vertexCount", n);
+            stats.put("bestCutRatio", bestRatio);
 
             long elapsed = System.currentTimeMillis() - start;
 
@@ -103,144 +115,65 @@ public class ConstrainedClusteringService {
         }
     }
 
-    /**
-     * Core Union-Find clustering. Package-private for testing without Spring.
-     * Returns label -> root-label map. Constraints items are "u,v" strings.
-     * Cannot-link is checked in both directions; union is skipped if pair is forbidden.
-     */
-    Map<String, String> clusterAssignments(Collection<String> vertices, List<String> mustLink,
-                                            List<String> cannotLink) {
-        return clusterAssignments(vertices, mustLink, cannotLink, null);
-    }
+    private List<AlgorithmStep> buildSteps(double[][] adjG, double[][] adjH, double[] f,
+                                            double bestRatio, List<String> labels,
+                                            double[] clusterLabels, boolean hasH, double[] meta) {
+        List<AlgorithmStep> steps = new ArrayList<>();
+        int n = labels.size();
 
-    Map<String, String> clusterAssignments(Collection<String> vertices, List<String> mustLink,
-                                            List<String> cannotLink, List<AlgorithmStep> steps) {
-        // Init Union-Find: each vertex is its own parent
-        Map<String, String> parent = new HashMap<>();
-        Map<String, Integer> rank = new HashMap<>();
-        for (String v : vertices) {
-            parent.put(v, v);
-            rank.put(v, 0);
-        }
-
-        // Build cannot-link lookup (both directions)
-        Set<String> cannotLinkPairs = new HashSet<>();
-        for (String constraint : cannotLink) {
-            String[] parts = constraint.split(",");
-            if (parts.length == 2) {
-                String a = parts[0].trim();
-                String b = parts[1].trim();
-                cannotLinkPairs.add(a + "," + b);
-                cannotLinkPairs.add(b + "," + a);
-            }
-        }
-
-        // Record init step
-        if (steps != null) {
+        if (hasH) {
+            double c0 = meta[0];
+            double epsilon = meta[1];
+            int v0 = (int) meta[2];
             steps.add(AlgorithmStep.builder()
-                    .type("INIT")
-                    .description("Khởi tạo: mỗi đỉnh là một cụm riêng biệt, tổng cộng " + vertices.size() + " cụm")
+                    .type("STEP")
+                    .description("Bước 1: Tính scaling c0 = " + String.format("%.4f", c0))
                     .build());
-        }
-
-        // Apply MUST-LINK unions (skip if pair is in cannot-link)
-        for (String constraint : mustLink) {
-            String[] parts = constraint.split(",");
-            if (parts.length == 2) {
-                String u = parts[0].trim();
-                String v = parts[1].trim();
-                if (parent.containsKey(u) && parent.containsKey(v)) {
-                    if (cannotLinkPairs.contains(u + "," + v)) {
-                        if (steps != null) {
-                            steps.add(AlgorithmStep.builder()
-                                    .type("CONSTRAINT")
-                                    .description("Cấm gộp " + u + "-" + v + " (CANNOT-LINK)")
-                                    .build());
-                        }
-                    } else {
-                        union(parent, rank, u, v);
-                        if (steps != null) {
-                            steps.add(AlgorithmStep.builder()
-                                    .type("MERGE")
-                                    .fromNodeId(u)
-                                    .toNodeId(v)
-                                    .description("Ràng buộc MUST-LINK: gộp " + u + " với " + v)
-                                    .build());
-                        }
-                    }
-                }
-            }
-        }
-
-        // Record remaining cannot-link pairs not in mustLink
-        if (steps != null) {
-            for (String constraint : cannotLink) {
-                String[] parts = constraint.split(",");
-                if (parts.length == 2) {
-                    String u = parts[0].trim();
-                    String v = parts[1].trim();
-                    boolean foundInMustLink = false;
-                    for (String ml : mustLink) {
-                        String[] mlParts = ml.split(",");
-                        if (mlParts.length == 2) {
-                            String mu = mlParts[0].trim();
-                            String mv = mlParts[1].trim();
-                            if ((mu.equals(u) && mv.equals(v)) || (mu.equals(v) && mv.equals(u))) {
-                                foundInMustLink = true;
-                                break;
-                            }
-                        }
-                    }
-                    if (!foundInMustLink) {
-                        steps.add(AlgorithmStep.builder()
-                                .type("CONSTRAINT")
-                                .description("Cấm gộp " + u + "-" + v + " (CANNOT-LINK)")
-                                .build());
-                    }
-                }
-            }
-        }
-
-        // Build assignments
-        Map<String, String> assignments = new HashMap<>();
-        for (String v : vertices) {
-            assignments.put(v, find(parent, v));
-        }
-
-        // Record final step
-        if (steps != null) {
-            Set<String> finalClusters = new HashSet<>(assignments.values());
             steps.add(AlgorithmStep.builder()
-                    .type("END")
-                    .description("Hoàn tất: " + finalClusters.size() + " cụm")
+                    .type("STEP")
+                    .description("Bước 2: Cân bằng bậc → G̃ (self-loops dương)")
                     .build());
-        }
-
-        return assignments;
-    }
-
-    // === Union-Find with path compression + union by rank ===
-
-    private String find(Map<String, String> parent, String x) {
-        if (!parent.get(x).equals(x)) {
-            parent.put(x, find(parent, parent.get(x)));
-        }
-        return parent.get(x);
-    }
-
-    private void union(Map<String, String> parent, Map<String, Integer> rank, String a, String b) {
-        String ra = find(parent, a);
-        String rb = find(parent, b);
-        if (ra.equals(rb)) return;
-        int rankA = rank.get(ra);
-        int rankB = rank.get(rb);
-        if (rankA < rankB) {
-            parent.put(ra, rb);
-        } else if (rankA > rankB) {
-            parent.put(rb, ra);
+            steps.add(AlgorithmStep.builder()
+                    .type("STEP")
+                    .description("Bước 3: Thêm self-loop âm ε = " + String.format("%.6f", epsilon) +
+                            " tại v0 = " + v0)
+                    .build());
         } else {
-            parent.put(rb, ra);
-            rank.put(ra, rankA + 1);
+            steps.add(AlgorithmStep.builder()
+                    .type("STEP")
+                    .description("Bước 1: Fallback SC — không có đồ thị H, dùng Fiedler vector của G")
+                    .build());
         }
+        steps.add(AlgorithmStep.builder()
+                .type("STEP")
+                .description("Bước 4: Xây Laplacian chuẩn hóa L_G và signed Laplacian L_H")
+                .build());
+        steps.add(AlgorithmStep.builder()
+                .type("STEP")
+                .description("Bước 5: Giải generalized eigenvalue (Cholesky) → eigenvector f")
+                .build());
+        steps.add(AlgorithmStep.builder()
+                .type("STEP")
+                .description("Bước 6: Sweep-set → partition tối ưu, cut ratio = " +
+                        String.format("%.6f", bestRatio))
+                .build());
+
+        for (int i = 0; i < n; i++) {
+            int community = (int) clusterLabels[i];
+            steps.add(AlgorithmStep.builder()
+                    .type("ASSIGN_COMMUNITY")
+                    .nodeId(labels.get(i))
+                    .data(Map.of("community", community))
+                    .build());
+        }
+
+        return steps;
+    }
+
+    private static boolean hasAnyEdge(double[][] adj) {
+        for (double[] row : adj)
+            for (double v : row)
+                if (v > 0) return true;
+        return false;
     }
 }
