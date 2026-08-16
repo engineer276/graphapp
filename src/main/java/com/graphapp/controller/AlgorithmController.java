@@ -52,7 +52,7 @@ public class AlgorithmController {
                 request.getSourceVertex(),
                 request.getTargetVertex()
         );
-        return ResponseEntity.ok(result);
+        return ResponseEntity.ok(withVisualizationType(result, "dijkstra"));
     }
 
     @PostMapping("/shortest-path/bellman-ford")
@@ -63,7 +63,7 @@ public class AlgorithmController {
                 request.getSourceVertex(),
                 request.getTargetVertex()
         );
-        return ResponseEntity.ok(result);
+        return ResponseEntity.ok(withVisualizationType(result, "bellman-ford"));
     }
 
     @PostMapping("/shortest-path/astar")
@@ -74,7 +74,7 @@ public class AlgorithmController {
                 request.getSourceVertex(),
                 request.getTargetVertex()
         );
-        return ResponseEntity.ok(result);
+        return ResponseEntity.ok(withVisualizationType(result, "astar"));
     }
 
     @PostMapping("/shortest-path/compare")
@@ -96,14 +96,14 @@ public class AlgorithmController {
     @Operation(summary = "Kruskal's Algorithm", description = "Find MST using Kruskal algorithm")
     public ResponseEntity<AlgorithmResult> kruskal(@Valid @RequestBody AlgorithmRequest request) {
         AlgorithmResult result = mstService.kruskal(request.getGraphId());
-        return ResponseEntity.ok(result);
+        return ResponseEntity.ok(withVisualizationType(result, "kruskal"));
     }
 
     @PostMapping("/mst/prim")
     @Operation(summary = "Prim's Algorithm", description = "Find MST using Prim algorithm")
     public ResponseEntity<AlgorithmResult> prim(@Valid @RequestBody AlgorithmRequest request) {
         AlgorithmResult result = mstService.prim(request.getGraphId());
-        return ResponseEntity.ok(result);
+        return ResponseEntity.ok(withVisualizationType(result, "prim"));
     }
 
     @PostMapping("/mst/compare")
@@ -120,14 +120,14 @@ public class AlgorithmController {
     @Operation(summary = "Find Maximum Clique", description = "Find the maximum clique using Bron-Kerbosch algorithm")
     public ResponseEntity<AlgorithmResult> maxClique(@Valid @RequestBody AlgorithmRequest request) {
         AlgorithmResult result = maxCliqueService.findMaxClique(request.getGraphId());
-        return ResponseEntity.ok(result);
+        return ResponseEntity.ok(withVisualizationType(result, "maxclique"));
     }
 
     @PostMapping("/clique/all-maximal")
     @Operation(summary = "Find All Maximal Cliques", description = "Find all maximal cliques in the graph")
     public ResponseEntity<AlgorithmResult> allMaximalCliques(@Valid @RequestBody AlgorithmRequest request) {
         AlgorithmResult result = maxCliqueService.findAllMaximalCliques(request.getGraphId());
-        return ResponseEntity.ok(result);
+        return ResponseEntity.ok(withVisualizationType(result, "maxclique"));
     }
 
     // ============== PageRank Algorithm ==============
@@ -145,7 +145,7 @@ public class AlgorithmController {
                 dampingFactor,
                 maxIterations
         );
-        return ResponseEntity.ok(result);
+        return ResponseEntity.ok(withVisualizationType(result, "pagerank"));
     }
 
     @PostMapping("/pagerank/top")
@@ -158,7 +158,7 @@ public class AlgorithmController {
                 request.getGraphId(),
                 topN
         );
-        return ResponseEntity.ok(result);
+        return ResponseEntity.ok(withVisualizationType(result, "pagerank"));
     }
 
     // ============== Graph Coloring & Community Detection ==============
@@ -171,14 +171,14 @@ public class AlgorithmController {
             m = n.intValue();
         }
         AlgorithmResult result = graphColoringService.color(request.getGraphId(), m);
-        return ResponseEntity.ok(result);
+        return ResponseEntity.ok(withVisualizationType(result, "graphcoloring"));
     }
 
     @PostMapping("/louvain-community")
     @Operation(summary = "Louvain Community Detection", description = "Detect communities using simplified Louvain modularity")
     public ResponseEntity<AlgorithmResult> louvain(@Valid @RequestBody AlgorithmRequest request) {
         AlgorithmResult result = louvainCommunityService.detect(request.getGraphId());
-        return ResponseEntity.ok(result);
+        return ResponseEntity.ok(withVisualizationType(result, "louvain"));
     }
 
     @PostMapping("/constrained-clustering")
@@ -201,7 +201,7 @@ public class AlgorithmController {
                 request.getGraphId(),
                 request.getSourceVertex()
         );
-        return ResponseEntity.ok(result);
+        return ResponseEntity.ok(withVisualizationType(result, "bfs"));
     }
 
     @PostMapping("/traversal/dfs")
@@ -211,7 +211,7 @@ public class AlgorithmController {
                 request.getGraphId(),
                 request.getSourceVertex()
         );
-        return ResponseEntity.ok(result);
+        return ResponseEntity.ok(withVisualizationType(result, "dfs"));
     }
 
     // ============== Available Algorithms ==============
@@ -273,6 +273,17 @@ public class AlgorithmController {
     }
 
     // ============== Helper Methods ==============
+
+
+    // ponytail: mirrors Dispatcher.executeBuiltin() forwarding pattern (AlgorithmExecutionDispatcher.java:145-146).
+    // Dedicated endpoints call services directly (which don't set visualizationType), so we enrich here.
+    private AlgorithmResult withVisualizationType(AlgorithmResult result, String builtinServiceName) {
+        if (result != null && result.getVisualizationType() == null) {
+            algorithmDefinitionRepository.findByBuiltinServiceName(builtinServiceName)
+                    .ifPresent(def -> result.setVisualizationType(def.getVisualizationType()));
+        }
+        return result;
+    }
 
     private ComparisonResult buildComparison(List<AlgorithmResult> results, String category) {
         Map<String, Object> summary = new HashMap<>();

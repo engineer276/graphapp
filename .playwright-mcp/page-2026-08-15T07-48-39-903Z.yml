@@ -1,0 +1,55 @@
+- generic [ref=f3e2]:
+  - generic:
+    - status [ref=f3e8]: You don't have access to this page
+    - status [ref=f3e14]: You don't have access to this page
+  - generic [ref=f3e15]:
+    - complementary [ref=f3e16]:
+      - generic [ref=f3e17]: GraphGen Admin
+      - navigation [ref=f3e21]:
+        - link "Dashboard" [ref=f3e22] [cursor=pointer]:
+          - /url: /admin/dashboard
+        - link "User Management" [ref=f3e28] [cursor=pointer]:
+          - /url: /admin/users
+        - link "Algorithm Approvals" [ref=f3e34] [cursor=pointer]:
+          - /url: /admin/approvals
+        - link "Role Requests" [ref=f3e38] [cursor=pointer]:
+          - /url: /admin/role-requests
+    - generic [ref=f3e42]:
+      - banner [ref=f3e43]:
+        - generic [ref=f3e44]: Admin Console
+        - generic [ref=f3e45]:
+          - button "Notifications" [ref=f3e47] [cursor=pointer]
+          - button "A Administrator" [ref=f3e52] [cursor=pointer]:
+            - generic [ref=f3e53]: A
+            - generic [ref=f3e55]: Administrator
+      - main [ref=f3e56]:
+        - generic [ref=f3e57]:
+          - heading "Dashboard" [level=1] [ref=f3e58]
+          - generic [ref=f3e59]:
+            - generic [ref=f3e60]:
+              - generic [ref=f3e61]: Total Users
+              - text: "0"
+            - generic [ref=f3e68]:
+              - generic [ref=f3e69]: Total Logins
+              - text: "0"
+            - generic [ref=f3e74]:
+              - generic [ref=f3e75]: Total Algorithms
+              - text: "0"
+            - generic [ref=f3e79]:
+              - generic [ref=f3e80]: Pending Approvals
+              - text: "0"
+          - generic [ref=f3e87]:
+            - generic [ref=f3e88]:
+              - heading "Recent Activity" [level=3] [ref=f3e89]
+              - paragraph [ref=f3e91]: Chưa có hoạt động nào.
+            - generic [ref=f3e92]:
+              - generic [ref=f3e93]:
+                - generic [ref=f3e94]:
+                  - heading "Pending Approvals" [level=3] [ref=f3e95]
+                  - link "Xem tất cả" [ref=f3e96] [cursor=pointer]:
+                    - /url: /admin/approvals
+                - list [ref=f3e100]:
+                  - listitem [ref=f3e101]: Đang tải...
+              - generic [ref=f3e102]:
+                - heading "Algorithm Submissions" [level=3] [ref=f3e103]
+                - paragraph [ref=f3e104]: Chưa có dữ liệu submissions.

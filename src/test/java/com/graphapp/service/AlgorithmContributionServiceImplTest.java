@@ -1,6 +1,7 @@
 package com.graphapp.service;
 
 import com.graphapp.dto.AlgorithmDefinitionDTO;
+import com.graphapp.dto.AlgorithmSubmitRequest;
 import com.graphapp.dto.CodeExecutionResult;
 import com.graphapp.dto.ReviewRequest;
 import com.graphapp.dto.TestCaseResult;
@@ -9,6 +10,7 @@ import com.graphapp.model.AlgorithmDefinition;
 import com.graphapp.model.AlgorithmSource;
 import com.graphapp.model.ApprovalStatus;
 import com.graphapp.model.Language;
+import com.graphapp.model.VisualizationType;
 import com.graphapp.repository.AlgorithmDefinitionRepository;
 import com.graphapp.service.execution.TestCaseRunner;
 import com.graphapp.service.execution.CodeExecutionService;
@@ -66,6 +68,107 @@ class AlgorithmContributionServiceImplTest {
     @AfterEach
     void tearDown() {
         SecurityContextHolder.clearContext();
+    }
+
+
+    // -- visualizationType shape validation tests --
+
+    @Test
+    void reviewApprovesWhenVisualizationTypeShapeMatches() {
+        AlgorithmDefinition def = AlgorithmDefinition.builder()
+                .id(2L).name("ShortestPath Algo").source(AlgorithmSource.CONTRIBUTED).submittedBy(5L)
+                .status(ApprovalStatus.PENDING_REVIEW).processingLogic("print(1)")
+                .language(Language.PYTHON)
+                .visualizationType(com.graphapp.model.VisualizationType.FINAL_PATH).build();
+        when(algorithmDefinitionRepository.findById(2L)).thenReturn(Optional.of(def));
+        when(algorithmDefinitionRepository.save(any())).thenAnswer(inv -> inv.getArgument(0));
+        // smoke test passes
+        when(codeExecutionService.execute(any(), any(), any()))
+                .thenReturn(CodeExecutionResult.builder().success(true)
+                        .stdout("{\"path\":[\"A\",\"B\",\"C\"]}")
+                        .build());
+
+        AlgorithmDefinitionDTO dto = service.review(2L, ReviewRequest.builder().action("APPROVE").build());
+
+        assertEquals("APPROVED", dto.getStatus());
+    }
+
+    @Test
+    void reviewAutoRejectsWhenVisualizationTypeShapeMismatch() {
+        AlgorithmDefinition def = AlgorithmDefinition.builder()
+                .id(3L).name("Bad Algo").source(AlgorithmSource.CONTRIBUTED).submittedBy(5L)
+                .status(ApprovalStatus.PENDING_REVIEW).processingLogic("print(1)")
+                .language(Language.PYTHON)
+                .visualizationType(com.graphapp.model.VisualizationType.FINAL_PATH).build();
+        when(algorithmDefinitionRepository.findById(3L)).thenReturn(Optional.of(def));
+        when(algorithmDefinitionRepository.save(any())).thenAnswer(inv -> inv.getArgument(0));
+        // smoke test passes, but output has no "path" key — mismatch with FINAL_PATH
+        when(codeExecutionService.execute(any(), any(), any()))
+                .thenReturn(CodeExecutionResult.builder().success(true)
+                        .stdout("{\"edges\":[{\"from\":\"A\",\"to\":\"B\"}]}")
+                        .build());
+
+        AlgorithmDefinitionDTO dto = service.review(3L, ReviewRequest.builder().action("APPROVE").build());
+
+        assertEquals("REJECTED", dto.getStatus());
+        assertTrue(dto.getReviewFeedback().contains("visualizationType"));
+        assertTrue(dto.getReviewFeedback().contains("mismatch"));
+    }
+
+    @Test
+    void reviewApprovesWhenVisualizationTypeIsNull() {
+        AlgorithmDefinition def = AlgorithmDefinition.builder()
+                .id(4L).name("Legacy Algo").source(AlgorithmSource.CONTRIBUTED).submittedBy(5L)
+                .status(ApprovalStatus.PENDING_REVIEW).processingLogic("print(1)")
+                .language(Language.PYTHON)
+                .visualizationType(null).build();
+        when(algorithmDefinitionRepository.findById(4L)).thenReturn(Optional.of(def));
+        when(algorithmDefinitionRepository.save(any())).thenAnswer(inv -> inv.getArgument(0));
+        when(codeExecutionService.execute(any(), any(), any()))
+                .thenReturn(CodeExecutionResult.builder().success(true).build());
+
+        AlgorithmDefinitionDTO dto = service.review(4L, ReviewRequest.builder().action("APPROVE").build());
+
+        assertEquals("APPROVED", dto.getStatus());
+    }
+
+    @Test
+    void reviewApprovesFinalSubgraphWhenEdgesKeyPresent() {
+        AlgorithmDefinition def = AlgorithmDefinition.builder()
+                .id(5L).name("MST Algo").source(AlgorithmSource.CONTRIBUTED).submittedBy(5L)
+                .status(ApprovalStatus.PENDING_REVIEW).processingLogic("print(1)")
+                .language(Language.PYTHON)
+                .visualizationType(com.graphapp.model.VisualizationType.FINAL_SUBGRAPH).build();
+        when(algorithmDefinitionRepository.findById(5L)).thenReturn(Optional.of(def));
+        when(algorithmDefinitionRepository.save(any())).thenAnswer(inv -> inv.getArgument(0));
+        when(codeExecutionService.execute(any(), any(), any()))
+                .thenReturn(CodeExecutionResult.builder().success(true)
+                        .stdout("{\"edges\":[{\"from\":\"A\",\"to\":\"B\",\"weight\":1.0}]}")
+                        .build());
+
+        AlgorithmDefinitionDTO dto = service.review(5L, ReviewRequest.builder().action("APPROVE").build());
+
+        assertEquals("APPROVED", dto.getStatus());
+    }
+
+    @Test
+    void reviewAutoRejectsTraversalTrailWhenStepsKeyMissing() {
+        AlgorithmDefinition def = AlgorithmDefinition.builder()
+                .id(6L).name("Traversal Algo").source(AlgorithmSource.CONTRIBUTED).submittedBy(5L)
+                .status(ApprovalStatus.PENDING_REVIEW).processingLogic("print(1)")
+                .language(Language.PYTHON)
+                .visualizationType(com.graphapp.model.VisualizationType.TRAVERSAL_TRAIL).build();
+        when(algorithmDefinitionRepository.findById(6L)).thenReturn(Optional.of(def));
+        when(algorithmDefinitionRepository.save(any())).thenAnswer(inv -> inv.getArgument(0));
+        when(codeExecutionService.execute(any(), any(), any()))
+                .thenReturn(CodeExecutionResult.builder().success(true)
+                        .stdout("{\"path\":[\"A\",\"B\"]}")
+                        .build());
+
+        AlgorithmDefinitionDTO dto = service.review(6L, ReviewRequest.builder().action("APPROVE").build());
+
+        assertEquals("REJECTED", dto.getStatus());
+        assertTrue(dto.getReviewFeedback().contains("Expected 'steps' or 'visited'"));
     }
 
     @Test
@@ -326,5 +429,99 @@ class AlgorithmContributionServiceImplTest {
         AlgorithmDefinitionDTO dto = service.review(1L, ReviewRequest.builder().action("APPROVE").build());
 
         assertEquals("APPROVED", dto.getStatus());
+    }
+
+    // -- visualizationType round-trip tests (new for this task) --
+
+    @Test
+    void toDtoRoundTripPreservesVisualizationType() {
+        AlgorithmDefinition entity = AlgorithmDefinition.builder()
+                .id(10L)
+                .name("PathAlgo")
+                .description("Finds shortest path")
+                .category("SHORTEST_PATH")
+                .source(AlgorithmSource.CONTRIBUTED)
+                .status(ApprovalStatus.PENDING_REVIEW)
+                .language(Language.PYTHON)
+                .visualizationType(VisualizationType.FINAL_PATH)
+                .submittedBy(5L)
+                .build();
+        when(algorithmDefinitionRepository.save(any())).thenAnswer(inv -> inv.getArgument(0));
+
+        AlgorithmDefinition saved = algorithmDefinitionRepository.save(entity);
+        AlgorithmDefinitionDTO dto = service.toDto(saved);
+
+        assertEquals(VisualizationType.FINAL_PATH, dto.getVisualizationType());
+    }
+
+    @Test
+    void updatePersistsChangedVisualizationType() {
+        AlgorithmDefinition existing = AlgorithmDefinition.builder()
+                .id(11L)
+                .name("EvolvingAlgo")
+                .source(AlgorithmSource.CONTRIBUTED)
+                .status(ApprovalStatus.DRAFT)
+                .submittedBy(5L)
+                .visualizationType(VisualizationType.TRAVERSAL_TRAIL)
+                .build();
+        when(algorithmDefinitionRepository.findById(11L)).thenReturn(Optional.of(existing));
+        when(algorithmDefinitionRepository.save(any())).thenAnswer(inv -> inv.getArgument(0));
+
+        AlgorithmSubmitRequest updateRequest = AlgorithmSubmitRequest.builder()
+                .name("EvolvingAlgo")
+                .category("TRAVERSAL")
+                .language(Language.PYTHON)
+                .visualizationType(VisualizationType.FINAL_PATH)
+                .submittedBy(5L)
+                .build();
+
+        AlgorithmDefinitionDTO dto = service.update(11L, updateRequest);
+
+        assertEquals(VisualizationType.FINAL_PATH, dto.getVisualizationType());
+    }
+
+    @Test
+    void updatePreservesNullVisualizationType() {
+        AlgorithmDefinition existing = AlgorithmDefinition.builder()
+                .id(12L)
+                .name("NullVisAlgo")
+                .source(AlgorithmSource.CONTRIBUTED)
+                .status(ApprovalStatus.DRAFT)
+                .submittedBy(5L)
+                .visualizationType(VisualizationType.COMMUNITY_CLUSTER)
+                .build();
+        when(algorithmDefinitionRepository.findById(12L)).thenReturn(Optional.of(existing));
+        when(algorithmDefinitionRepository.save(any())).thenAnswer(inv -> inv.getArgument(0));
+
+        AlgorithmSubmitRequest updateRequest = AlgorithmSubmitRequest.builder()
+                .name("NullVisAlgo")
+                .category("COMMUNITY")
+                .language(Language.JAVA)
+                .submittedBy(5L)
+                .build();
+
+        AlgorithmDefinitionDTO dto = service.update(12L, updateRequest);
+
+        assertNull(dto.getVisualizationType());
+    }
+
+    @Test
+    void reviewApprovesShapeValidationForContributedWithFinalPath() {
+        AlgorithmDefinition def = AlgorithmDefinition.builder()
+                .id(7L).name("ContribPathAlgo").source(AlgorithmSource.CONTRIBUTED).submittedBy(5L)
+                .status(ApprovalStatus.PENDING_REVIEW).processingLogic("print('{\"path\":[\"A\"]}')")
+                .language(Language.PYTHON)
+                .visualizationType(VisualizationType.FINAL_PATH).build();
+        when(algorithmDefinitionRepository.findById(7L)).thenReturn(Optional.of(def));
+        when(algorithmDefinitionRepository.save(any())).thenAnswer(inv -> inv.getArgument(0));
+        when(codeExecutionService.execute(any(), any(), any()))
+                .thenReturn(CodeExecutionResult.builder().success(true)
+                        .stdout("{\"path\":[\"A\",\"B\"]}")
+                        .build());
+
+        AlgorithmDefinitionDTO dto = service.review(7L, ReviewRequest.builder().action("APPROVE").build());
+
+        assertEquals("APPROVED", dto.getStatus());
+        assertEquals(VisualizationType.FINAL_PATH, dto.getVisualizationType());
     }
 }

@@ -71,6 +71,7 @@ const GraphCanvas = forwardRef(({
   steps = [],
   currentStep = -1,
   algorithmName,
+  visualizationType,
   accentColor,
   layout = 'cose',
   onCyReady,
@@ -227,7 +228,7 @@ const GraphCanvas = forwardRef(({
       ...mstEdges.map(e => edgeKey(e.from, e.to, isDirected))
     ]);
 
-    const isTraversal = algorithmName === 'BFS' || algorithmName === 'DFS';
+    const isTraversal = visualizationType === 'TRAVERSAL_TRAIL';
     const visitedNodes = new Set();
     const visitedEdgeKeys = new Set();
     const currentNodeIds = new Set();
@@ -235,7 +236,7 @@ const GraphCanvas = forwardRef(({
     const backtrackEdgeKeys = new Set();
 
     // BFS/DFS: accumulate visited trail + mark current/backtracking nodes distinctly
-    if ((isTraversal || algorithmName === 'M-Coloring (Backtracking)' || algorithmName === 'Bounded-Degree Graph Coloring' || algorithmName === 'Louvain Community Detection') && currentStep >= 0 && currentStep < steps.length) {
+    if ((isTraversal || visualizationType === 'COLORING_ASSIGNMENT' || visualizationType === 'COMMUNITY_CLUSTER') && currentStep >= 0 && currentStep < steps.length) {
       for (let i = 0; i <= currentStep; i++) {
         const s = steps[i];
         if (!s) continue;
@@ -311,7 +312,7 @@ const GraphCanvas = forwardRef(({
           'height': size,
           'text-outline-color': '#7c2d12'
         });
-      } else if (algorithmName === 'Bron-Kerbosch Max Clique' && hlNodes.has(id)) {
+      } else if (visualizationType === 'FINAL_SUBGRAPH' && hlNodes.has(id)) {
         n.style({
           'background-color': '#e11d48',
           'border-color': '#9f1239',
@@ -371,7 +372,7 @@ const GraphCanvas = forwardRef(({
 
     cy.edges().forEach(e => {
       const id = e.id();
-      if (algorithmName === 'Bron-Kerbosch Max Clique' && hlEdgeKeys.has(id)) {
+      if (visualizationType === 'FINAL_SUBGRAPH' && hlEdgeKeys.has(id)) {
         e.style({ 'line-color': '#e11d48', 'width': 5, 'opacity': 1, 'line-style': 'solid' });
       } else if (backtrackEdgeKeys.has(id)) {
         e.style({ 'line-color': BACKTRACK_COLOR.primary, 'width': 5, 'opacity': 1 });
@@ -383,7 +384,7 @@ const GraphCanvas = forwardRef(({
         e.style({ 'line-color': '#94a3b8', 'opacity': 0.7 });
       }
     });
-  }, [highlightPath, highlightEdges, mstEdges, steps, currentStep, colors, algorithmName, graph, nodeScores, nodeColors, scoreDomain, nodeMetric, metricMin, metricMax, clusterResult]);
+  }, [highlightPath, highlightEdges, mstEdges, steps, currentStep, colors, visualizationType, graph, nodeScores, nodeColors, scoreDomain, nodeMetric, metricMin, metricMax, clusterResult]);
 
   /* =======================
       D3 overlay (glow)
@@ -411,10 +412,10 @@ const GraphCanvas = forwardRef(({
     }
 
     // BFS/DFS: keep the graph still — static highlighting only, no overlay animation
-    if (algorithmName === 'BFS' || algorithmName === 'DFS') return;
+    if (visualizationType === 'TRAVERSAL_TRAIL') return;
 
     // Graph Coloring / Louvain: pulse the vertex being assigned / backtracked at the current step
-    if ((algorithmName === 'M-Coloring (Backtracking)' || algorithmName === 'Bounded-Degree Graph Coloring' || algorithmName === 'Louvain Community Detection') && currentStep >= 0 && currentStep < steps.length) {
+    if ((visualizationType === 'COLORING_ASSIGNMENT' || visualizationType === 'COMMUNITY_CLUSTER') && currentStep >= 0 && currentStep < steps.length) {
       const step = steps[currentStep];
       if (step?.nodeId) {
         const n = cy.getElementById(String(step.nodeId));

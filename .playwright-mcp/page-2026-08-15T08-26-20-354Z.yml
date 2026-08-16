@@ -1,0 +1,254 @@
+- generic [ref=e2]:
+  - status [ref=e503]: Algorithm executed successfully!
+  - generic [ref=e40]:
+    - banner [ref=e41]:
+      - generic [ref=e42]:
+        - generic [ref=e43]: GraphGen
+        - navigation [ref=e50]:
+          - link "My Graphs" [ref=e51] [cursor=pointer]:
+            - /url: /user/graphs
+          - link "Create New" [ref=e57] [cursor=pointer]:
+            - /url: /user/graphs/new
+          - link "History" [ref=e60] [cursor=pointer]:
+            - /url: /user/history
+      - generic [ref=e65]:
+        - button "Notifications" [ref=e67] [cursor=pointer]
+        - button "MT Mst Test" [ref=e72] [cursor=pointer]:
+          - generic [ref=e73]: MT
+          - generic [ref=e75]: Mst Test
+    - main [ref=e76]:
+      - generic [ref=e222]:
+        - generic [ref=e223]:
+          - generic [ref=e504]:
+            - heading "Graph Workspace" [level=2] [ref=e505]
+            - paragraph [ref=e506]: QA Test Graph
+          - generic [ref=e507]:
+            - generic [ref=e508]: Dijkstra
+            - combobox [ref=e509]:
+              - option "Cose" [selected]
+              - option "Breadthfirst"
+              - option "Circle"
+              - option "Concentric"
+              - option "Grid"
+              - option "Dagre"
+            - generic [ref=e510]:
+              - button "JSON" [ref=e511] [cursor=pointer]
+              - button "CSV" [ref=e517] [cursor=pointer]
+              - button "PNG" [ref=e521] [cursor=pointer]
+              - button "SVG" [ref=e526] [cursor=pointer]
+        - generic [ref=e532]:
+          - generic [ref=e533]:
+            - generic [ref=e534]:
+              - generic [ref=e542]:
+                - button "Zoom in" [ref=e543] [cursor=pointer]
+                - button "Zoom out" [ref=e547] [cursor=pointer]
+                - button "Reset view" [ref=e551] [cursor=pointer]
+                - button "Toggle drag mode" [ref=e557] [cursor=pointer]
+              - generic [ref=e567]:
+                - generic [ref=e568]:
+                  - button "Về đầu" [ref=e569] [cursor=pointer]
+                  - button "Bước trước" [disabled] [ref=e572]
+                  - button "Phát" [ref=e575] [cursor=pointer]
+                  - button "Bước sau" [ref=e578] [cursor=pointer]
+                  - button "Về cuối" [ref=e581] [cursor=pointer]
+                - generic [ref=e584]: Bước 1/5
+                - generic [ref=e585]:
+                  - slider "Tốc độ phát" [ref=e589]: "1"
+                  - generic [ref=e590]: 1x
+            - generic [ref=e591]:
+              - heading "Dijkstra" [level=3] [ref=e593]
+              - generic [ref=e594]:
+                - generic [ref=e595]: ⏱ 0 ms
+                - generic [ref=e596]: Σ 8.55
+                - generic [ref=e597]: "Bước: 3"
+              - generic [ref=e598]:
+                - heading "Quá Trình Duyệt Dijkstra (5 bước)" [level=4] [ref=e599]:
+                  - text: Quá Trình Duyệt Dijkstra
+                  - generic [ref=e603]: (5 bước)
+                - generic [ref=e606]:
+                  - generic [ref=e611]:
+                    - generic [ref=e612]: "1"
+                    - generic [ref=e613]:
+                      - generic [ref=e614]: Bắt đầu
+                      - paragraph [ref=e615]: A
+                      - paragraph [ref=e616]: "Bước 1: Bắt đầu từ A (khoảng cách 0)"
+                  - generic [ref=e622]:
+                    - generic [ref=e623]: "2"
+                    - generic [ref=e624]:
+                      - generic [ref=e625]: Duyệt
+                      - paragraph [ref=e626]: A→C
+                      - paragraph [ref=e627]: "Bước 2: A → C"
+                      - generic [ref=e628]:
+                        - generic [ref=e633]: "Hàng đợi ưu tiên:"
+                        - generic [ref=e634]: "[B, D, E]"
+                  - generic [ref=e640]:
+                    - generic [ref=e641]: "3"
+                    - generic [ref=e642]:
+                      - generic [ref=e643]: Duyệt
+                      - paragraph [ref=e644]: A→E
+                      - paragraph [ref=e645]: "Bước 3: A → E"
+                      - generic [ref=e646]:
+                        - generic [ref=e651]: "Hàng đợi ưu tiên:"
+                        - generic [ref=e652]: "[B, D, F, G]"
+                  - generic [ref=e658]:
+                    - generic [ref=e659]: "4"
+                    - generic [ref=e660]:
+                      - generic [ref=e661]: Duyệt
+                      - paragraph [ref=e662]: A→B
+                      - paragraph [ref=e663]: "Bước 4: A → B"
+                      - generic [ref=e664]:
+                        - generic [ref=e669]: "Hàng đợi ưu tiên:"
+                        - generic [ref=e670]: "[D, F, G]"
+                  - generic [ref=e676]:
+                    - generic [ref=e677]: "5"
+                    - generic [ref=e678]:
+                      - generic [ref=e679]: Duyệt
+                      - paragraph [ref=e680]: A→D
+                      - paragraph [ref=e681]: "Bước 5: A → D"
+                      - generic [ref=e682]:
+                        - generic [ref=e687]: "Hàng đợi ưu tiên:"
+                        - generic [ref=e688]: "[F, G]"
+                - generic [ref=e689]:
+                  - heading "Thống kê duyệt Dijkstra" [level=5] [ref=e690]
+                  - generic [ref=e695]:
+                    - generic [ref=e696]:
+                      - generic [ref=e697]: "6"
+                      - generic [ref=e698]: Đã duyệt
+                    - generic [ref=e699]:
+                      - generic [ref=e700]: "7"
+                      - generic [ref=e701]: Tổng đỉnh
+                    - generic [ref=e702]:
+                      - generic [ref=e703]: "5"
+                      - generic [ref=e704]: Tổng bước
+                    - generic [ref=e705]:
+                      - generic "A" [ref=e706]
+                      - generic [ref=e707]: Bắt đầu
+                  - generic [ref=e708]:
+                    - generic [ref=e709]: "Thứ tự duyệt:"
+                    - generic [ref=e710]:
+                      - generic [ref=e711]: A
+                      - generic [ref=e712]: →
+                      - generic [ref=e713]: C
+                      - generic [ref=e714]: →
+                      - generic [ref=e715]: E
+                      - generic [ref=e716]: →
+                      - generic [ref=e717]: B
+                      - generic [ref=e718]: →
+                      - generic [ref=e719]: D
+                      - generic [ref=e720]: →
+                      - generic [ref=e721]: G
+          - generic [ref=e723]:
+            - generic [ref=e724]:
+              - heading "Run Algorithm" [level=3] [ref=e725]
+              - button "Refresh algorithm list" [ref=e728] [cursor=pointer]
+            - generic [ref=e734]:
+              - generic [ref=e735]:
+                - generic [ref=e736]:
+                  - generic [ref=e740]: Shortest Path
+                  - generic [ref=e741]: "4"
+                - generic [ref=e742]:
+                  - button "Dijkstra Shortest Path O((V+E) log V) O(V)" [ref=e743] [cursor=pointer]:
+                    - generic [ref=e746]: Dijkstra Shortest Path
+                    - generic [ref=e747]:
+                      - generic "O((V+E) log V)" [ref=e748]
+                      - generic "O(V)" [ref=e749]
+                  - button "Bellman-Ford O(VE) O(V)" [ref=e750] [cursor=pointer]:
+                    - generic [ref=e753]: Bellman-Ford
+                    - generic [ref=e754]:
+                      - generic "O(VE)" [ref=e755]
+                      - generic "O(V)" [ref=e756]
+                  - button "A* Search O(E) O(V)" [ref=e757] [cursor=pointer]:
+                    - generic [ref=e760]: A* Search
+                    - generic [ref=e761]:
+                      - generic "O(E)" [ref=e762]
+                      - generic "O(V)" [ref=e763]
+                  - button "Dijkstra Python O((V + E) log V) O(V)" [ref=e764] [cursor=pointer]:
+                    - generic [ref=e767]: Dijkstra Python
+                    - generic [ref=e768]:
+                      - generic "O((V + E) log V)" [ref=e769]
+                      - generic "O(V)" [ref=e770]
+              - generic [ref=e771]:
+                - generic [ref=e772]:
+                  - generic [ref=e778]: Minimum Spanning Tree
+                  - generic [ref=e779]: "2"
+                - generic [ref=e780]:
+                  - button "Kruskal MST O(E log E) O(V)" [ref=e781] [cursor=pointer]:
+                    - generic [ref=e784]: Kruskal MST
+                    - generic [ref=e785]:
+                      - generic "O(E log E)" [ref=e786]
+                      - generic "O(V)" [ref=e787]
+                  - button "Prim MST O((V+E) log V) O(V)" [ref=e788] [cursor=pointer]:
+                    - generic [ref=e791]: Prim MST
+                    - generic [ref=e792]:
+                      - generic "O((V+E) log V)" [ref=e793]
+                      - generic "O(V)" [ref=e794]
+              - generic [ref=e795]:
+                - generic [ref=e796]:
+                  - generic [ref=e802]: Traversal
+                  - generic [ref=e803]: "2"
+                - generic [ref=e804]:
+                  - button "Breadth-First Search O(V+E) O(V)" [ref=e805] [cursor=pointer]:
+                    - generic [ref=e808]: Breadth-First Search
+                    - generic [ref=e809]:
+                      - generic "O(V+E)" [ref=e810]
+                      - generic "O(V)" [ref=e811]
+                  - button "Depth-First Search O(V+E) O(V)" [ref=e812] [cursor=pointer]:
+                    - generic [ref=e815]: Depth-First Search
+                    - generic [ref=e816]:
+                      - generic "O(V+E)" [ref=e817]
+                      - generic "O(V)" [ref=e818]
+              - generic [ref=e819]:
+                - generic [ref=e820]:
+                  - generic [ref=e823]: Centrality
+                  - generic [ref=e824]: "1"
+                - button "PageRank O(E k) O(V)" [ref=e826] [cursor=pointer]:
+                  - generic [ref=e829]: PageRank
+                  - generic [ref=e830]:
+                    - generic "O(E k)" [ref=e831]
+                    - generic "O(V)" [ref=e832]
+              - generic [ref=e833]:
+                - generic [ref=e834]:
+                  - generic [ref=e840]: Clique
+                  - generic [ref=e841]: "1"
+                - button "Max Clique O(2^V) (worst case) O(2^V)" [ref=e843] [cursor=pointer]:
+                  - generic [ref=e846]: Max Clique
+                  - generic [ref=e847]:
+                    - generic "O(2^V) (worst case)" [ref=e848]
+                    - generic "O(2^V)" [ref=e849]
+              - generic [ref=e850]:
+                - generic [ref=e851]:
+                  - generic [ref=e858]: Graph Coloring
+                  - generic [ref=e859]: "1"
+                - button "Graph Coloring O(V²+VE) O(V)" [ref=e861] [cursor=pointer]:
+                  - generic [ref=e864]: Graph Coloring
+                  - generic [ref=e865]:
+                    - generic "O(V²+VE)" [ref=e866]
+                    - generic "O(V)" [ref=e867]
+              - generic [ref=e868]:
+                - generic [ref=e869]:
+                  - generic [ref=e880]: Community Detection
+                  - generic [ref=e881]: "1"
+                - button "Louvain Community Detection O(E) per iteration O(V)" [ref=e883] [cursor=pointer]:
+                  - generic [ref=e886]: Louvain Community Detection
+                  - generic [ref=e887]:
+                    - generic "O(E) per iteration" [ref=e888]
+                    - generic "O(V)" [ref=e889]
+              - generic [ref=e890]:
+                - generic [ref=e891]:
+                  - generic [ref=e894]: CONSTRAINT_PROGRAMMING
+                  - generic [ref=e895]: "1"
+                - button "CP Solver O(d^n) (worst case) O(n)" [ref=e897] [cursor=pointer]:
+                  - generic [ref=e900]: CP Solver
+                  - generic [ref=e901]:
+                    - generic "O(d^n) (worst case)" [ref=e902]
+                    - generic "O(n)" [ref=e903]
+              - generic [ref=e904]:
+                - generic [ref=e905]:
+                  - generic [ref=e916]: Constrained Clustering
+                  - generic [ref=e917]: "1"
+                - button "CC++ Constrained Clustering O(V+E) α(V) O(V)" [ref=e919] [cursor=pointer]:
+                  - generic [ref=e922]: CC++ Constrained Clustering
+                  - generic [ref=e923]:
+                    - generic "O(V+E) α(V)" [ref=e924]
+                    - generic "O(V)" [ref=e925]
+              - button "Run Algorithm" [ref=e926] [cursor=pointer]

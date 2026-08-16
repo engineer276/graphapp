@@ -1,0 +1,62 @@
+- generic [ref=f4e40]:
+  - banner [ref=f4e41]:
+    - generic [ref=f4e42]:
+      - generic [ref=f4e43]: GraphGen
+      - navigation [ref=f4e50]:
+        - link "My Graphs" [ref=f4e51] [cursor=pointer]:
+          - /url: /user/graphs
+        - link "Create New" [ref=f4e57] [cursor=pointer]:
+          - /url: /user/graphs/new
+        - link "History" [ref=f4e60] [cursor=pointer]:
+          - /url: /user/history
+    - generic [ref=f4e65]:
+      - button "Notifications" [ref=f4e67] [cursor=pointer]
+      - button "MT Mst Test" [ref=f4e72] [cursor=pointer]:
+        - generic [ref=f4e73]: MT
+        - generic [ref=f4e75]: Mst Test
+  - main [ref=f4e76]:
+    - generic [ref=f4e77]:
+      - generic [ref=f4e78]:
+        - generic [ref=f4e79]:
+          - heading "My Graphs" [level=1] [ref=f4e80]
+          - paragraph [ref=f4e81]: Manage and view your created graphs
+        - generic [ref=f4e82]:
+          - button "Import" [ref=f4e83] [cursor=pointer]
+          - button "Create New" [ref=f4e87] [cursor=pointer]
+      - generic [ref=f4e89]:
+        - generic [ref=f4e90]:
+          - generic [ref=f4e92]:
+            - heading "API Verify Graph" [level=3] [ref=f4e93]
+            - generic [ref=f4e94]:
+              - paragraph [ref=f4e95]: 10 vertices • 15 edges
+              - paragraph [ref=f4e96]: Undirected • Weighted
+          - generic [ref=f4e103]: "Created: 7/30/2026"
+          - generic [ref=f4e104]:
+            - button "View" [ref=f4e105] [cursor=pointer]
+            - button "Export JSON" [ref=f4e109] [cursor=pointer]
+            - button "Export CSV" [ref=f4e115] [cursor=pointer]
+            - button [ref=f4e119] [cursor=pointer]
+        - generic [ref=f4e123]:
+          - generic [ref=f4e125]:
+            - heading "Directed Test" [level=3] [ref=f4e126]
+            - generic [ref=f4e127]:
+              - paragraph [ref=f4e128]: 6 vertices • 9 edges
+              - paragraph [ref=f4e129]: Directed • Weighted
+          - generic [ref=f4e136]: "Created: 7/30/2026"
+          - generic [ref=f4e137]:
+            - button "View" [ref=f4e138] [cursor=pointer]
+            - button "Export JSON" [ref=f4e142] [cursor=pointer]
+            - button "Export CSV" [ref=f4e148] [cursor=pointer]
+            - button [ref=f4e152] [cursor=pointer]
+        - generic [ref=f4e156]:
+          - generic [ref=f4e158]:
+            - heading "MST Test" [level=3] [ref=f4e159]
+            - generic [ref=f4e160]:
+              - paragraph [ref=f4e161]: 6 vertices • 9 edges
+              - paragraph [ref=f4e162]: Undirected • Weighted
+          - generic [ref=f4e169]: "Created: 7/30/2026"
+          - generic [ref=f4e170]:
+            - button "View" [ref=f4e171] [cursor=pointer]
+            - button "Export JSON" [ref=f4e175] [cursor=pointer]
+            - button "Export CSV" [ref=f4e181] [cursor=pointer]
+            - button [ref=f4e185] [cursor=pointer]

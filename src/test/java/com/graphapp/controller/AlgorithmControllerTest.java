@@ -1,5 +1,6 @@
 package com.graphapp.controller;
 
+import com.graphapp.dto.AlgorithmResult;
 import com.graphapp.model.AlgorithmDefinition;
 import com.graphapp.model.AlgorithmSource;
 import com.graphapp.model.ApprovalStatus;
@@ -12,12 +13,15 @@ import org.mockito.Mock;
 import org.mockito.junit.jupiter.MockitoExtension;
 
 import java.util.List;
+import java.util.Optional;
 import java.util.Map;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertNotNull;
+import static org.junit.jupiter.api.Assertions.assertNull;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 import static org.mockito.Mockito.mock;
+import static org.mockito.Mockito.lenient;
 import static org.mockito.Mockito.when;
 
 @ExtendWith(MockitoExtension.class)
@@ -38,7 +42,7 @@ class AlgorithmControllerTest {
         controller = new AlgorithmController(
                 null, null, null, null, null, null, null, null, null,
                 algorithmDefinitionRepository, builtinAlgorithmRegistry);
-        when(builtinAlgorithmRegistry.getBuiltins()).thenReturn(List.of());
+        lenient().when(builtinAlgorithmRegistry.getBuiltins()).thenReturn(List.of());
     }
 
     @Test
@@ -168,4 +172,79 @@ class AlgorithmControllerTest {
         assertEquals("source", p0.getName());
         assertEquals("target", p1.getName());
     }
+
+    // ===== withVisualizationType tests =====
+
+    @Test
+    void withVisualizationType_populatesWhenDefinitionExists() throws Exception {
+        java.lang.reflect.Method method = AlgorithmController.class.getDeclaredMethod(
+                "withVisualizationType", AlgorithmResult.class, String.class);
+        method.setAccessible(true);
+
+        AlgorithmDefinition def = AlgorithmDefinition.builder()
+                .id(10L)
+                .builtinServiceName("dijkstra")
+                .visualizationType(com.graphapp.model.VisualizationType.FINAL_PATH)
+                .build();
+        when(algorithmDefinitionRepository.findByBuiltinServiceName("dijkstra"))
+                .thenReturn(Optional.of(def));
+
+        AlgorithmResult input = AlgorithmResult.builder()
+                .algorithmName("Dijkstra")
+                .success(true)
+                .build();
+
+        AlgorithmResult result = (AlgorithmResult) method.invoke(controller, input, "dijkstra");
+
+        assertNotNull(result);
+        assertEquals(com.graphapp.model.VisualizationType.FINAL_PATH, result.getVisualizationType());
+    }
+
+    @Test
+    void withVisualizationType_staysNullWhenLookupEmpty() throws Exception {
+        java.lang.reflect.Method method = AlgorithmController.class.getDeclaredMethod(
+                "withVisualizationType", AlgorithmResult.class, String.class);
+        method.setAccessible(true);
+
+        when(algorithmDefinitionRepository.findByBuiltinServiceName("ccpp"))
+                .thenReturn(Optional.empty());
+
+        AlgorithmResult input = AlgorithmResult.builder()
+                .algorithmName("CC++")
+                .success(true)
+                .build();
+
+        AlgorithmResult result = (AlgorithmResult) method.invoke(controller, input, "ccpp");
+
+        assertNotNull(result);
+        assertNull(result.getVisualizationType());
+    }
+
+    @Test
+    void withVisualizationType_doesNotOverwriteExistingType() throws Exception {
+        java.lang.reflect.Method method = AlgorithmController.class.getDeclaredMethod(
+                "withVisualizationType", AlgorithmResult.class, String.class);
+        method.setAccessible(true);
+
+        AlgorithmResult input = AlgorithmResult.builder()
+                .algorithmName("Kruskal")
+                .success(true)
+                .visualizationType(com.graphapp.model.VisualizationType.TRAVERSAL_TRAIL)
+                .build();
+
+        AlgorithmResult result = (AlgorithmResult) method.invoke(controller, input, "kruskal");
+
+        assertEquals(com.graphapp.model.VisualizationType.TRAVERSAL_TRAIL, result.getVisualizationType());
+    }
+
+    @Test
+    void withVisualizationType_handlesNullResult() throws Exception {
+        java.lang.reflect.Method method = AlgorithmController.class.getDeclaredMethod(
+                "withVisualizationType", AlgorithmResult.class, String.class);
+        method.setAccessible(true);
+
+        AlgorithmResult result = (AlgorithmResult) method.invoke(controller, (AlgorithmResult) null, "dijkstra");
+        assertNull(result);
+    }
+
 }

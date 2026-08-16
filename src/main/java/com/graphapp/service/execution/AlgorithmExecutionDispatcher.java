@@ -141,6 +141,9 @@ public class AlgorithmExecutionDispatcher {
             result.setSteps(steps);
         }
         result.setComplexity(complexityFor(builtin));
+        // Forward visualizationType from definition
+        algorithmDefinitionRepository.findByBuiltinServiceName(builtin)
+                .ifPresent(def -> result.setVisualizationType(def.getVisualizationType()));
         return result;
     }
 
@@ -217,6 +220,7 @@ public class AlgorithmExecutionDispatcher {
                 .errorMessage(exec.isSuccess() ? null : exec.getStderr())
                 .steps(steps)
                 .source(exec.isSuccess() ? AlgorithmSource.CONTRIBUTED.name() : null)
+                .visualizationType(definition.getVisualizationType())
                 .build();
     }
 

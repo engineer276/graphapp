@@ -1,5 +1,7 @@
 package com.graphapp.dto;
 
+import com.graphapp.model.VisualizationType;
+
 import lombok.AllArgsConstructor;
 import lombok.Builder;
 import lombok.Data;
@@ -25,4 +27,5 @@ public class AlgorithmResult {
     private List<AlgorithmStep> steps;
     private String complexity;
     private String source;
+    private VisualizationType visualizationType;
 }

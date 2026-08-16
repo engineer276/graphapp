@@ -3,6 +3,7 @@ package com.graphapp.dto;
 import com.graphapp.model.InputParameter;
 import com.graphapp.model.Language;
 import com.graphapp.model.TestCase;
+import com.graphapp.model.VisualizationType;
 import lombok.AllArgsConstructor;
 import lombok.Builder;
 import lombok.Getter;
@@ -32,6 +33,7 @@ public class AlgorithmDefinitionDTO {
     private Language language;
     private List<TestCase> testCases;
     private Map<String, Object> visualizationConfig;
+    private VisualizationType visualizationType;
     private String status;
     private Long submittedBy;
     private Long reviewedBy;

@@ -1,55 +1,131 @@
-{
-  "schema_version": 2,
-  "active_work_id": "paper-viz-enhancements",
-  "works": {
-    "usecase-diagram-357d6a9d": {
-      "work_id": "usecase-diagram-357d6a9d",
-      "active_plan": "D:\\graphappbackup\\graphapp\\.omo\\plans\\usecase-diagram.md",
-      "plan_name": "usecase-diagram",
-      "status": "active",
-      "started_at": "2026-08-10T04:30:55.910Z",
-      "updated_at": "2026-08-10T04:34:39.093Z",
-      "session_ids": [
-        "opencode:ses_01613b551ffe933vB6uK0hikMO"
-      ],
-      "session_origins": {
-        "opencode:ses_01613b551ffe933vB6uK0hikMO": "direct"
-      },
-      "agent": "atlas",
-      "task_sessions": {}
-    },
-    "paper-viz-enhancements": {
-      "work_id": "paper-viz-enhancements",
-      "active_plan": "D:\\graphappbackup\\graphapp\\.omo\\plans\\paper-viz-enhancements.md",
-      "plan_name": "paper-viz-enhancements",
-      "status": "completed",
-      "started_at": "2026-08-13T05:10:00.000Z",
-      "updated_at": "2026-08-13T07:17:48.080Z",
-      "ended_at": "2026-08-13T07:17:48.080Z",
-      "session_ids": [
-        "opencode:ses_00684745cffeNDO3SbEcDenlKg"
-      ],
-      "session_origins": {
-        "opencode:ses_00684745cffeNDO3SbEcDenlKg": "direct"
-      },
-      "agent": "atlas",
-      "task_sessions": {},
-      "elapsed_ms": 7668080
-    }
-  },
-  "active_plan": "D:\\graphappbackup\\graphapp\\.omo\\plans\\paper-viz-enhancements.md",
-  "started_at": "2026-08-13T05:10:00.000Z",
-  "status": "completed",
-  "updated_at": "2026-08-13T07:17:48.080Z",
-  "ended_at": "2026-08-13T07:17:48.080Z",
-  "session_ids": [
-    "opencode:ses_00684745cffeNDO3SbEcDenlKg"
-  ],
-  "session_origins": {
-    "opencode:ses_00684745cffeNDO3SbEcDenlKg": "direct"
-  },
-  "plan_name": "paper-viz-enhancements",
-  "task_sessions": {},
-  "agent": "atlas",
-  "elapsed_ms": 7668080
+﻿{
+    "schema_version":  2,
+    "active_work_id":  "shortest-path-end-reveal",
+    "works":  {
+                  "usecase-diagram-357d6a9d":  {
+                                                   "work_id":  "usecase-diagram-357d6a9d",
+                                                   "active_plan":  "D:\\graphappbackup\\graphapp\\.omo\\plans\\usecase-diagram.md",
+                                                   "plan_name":  "usecase-diagram",
+                                                   "status":  "active",
+                                                   "started_at":  "2026-08-10T04:30:55.910Z",
+                                                   "updated_at":  "2026-08-10T04:34:39.093Z",
+                                                   "session_ids":  [
+                                                                       "opencode:ses_01613b551ffe933vB6uK0hikMO"
+                                                                   ],
+                                                   "session_origins":  {
+                                                                           "opencode:ses_01613b551ffe933vB6uK0hikMO":  "direct"
+                                                                       },
+                                                   "agent":  "atlas",
+                                                   "task_sessions":  {
+
+                                                                     }
+                                               },
+                  "paper-viz-enhancements":  {
+                                                 "work_id":  "paper-viz-enhancements",
+                                                 "active_plan":  "D:\\graphappbackup\\graphapp\\.omo\\plans\\paper-viz-enhancements.md",
+                                                 "plan_name":  "paper-viz-enhancements",
+                                                 "status":  "completed",
+                                                 "started_at":  "2026-08-13T05:10:00.000Z",
+                                                 "updated_at":  "2026-08-13T07:17:48.080Z",
+                                                 "ended_at":  "2026-08-13T07:17:48.080Z",
+                                                 "session_ids":  [
+                                                                     "opencode:ses_00684745cffeNDO3SbEcDenlKg"
+                                                                 ],
+                                                 "session_origins":  {
+                                                                         "opencode:ses_00684745cffeNDO3SbEcDenlKg":  "direct"
+                                                                     },
+                                                 "agent":  "atlas",
+                                                 "task_sessions":  {
+
+                                                                   },
+                                                 "elapsed_ms":  7668080
+                                             },
+                  "visualization-type-refactor":  {
+                                                      "work_id":  "visualization-type-refactor",
+                                                      "active_plan":  "D:\\graphappbackup\\graphapp\\.omo\\plans\\visualization-type-refactor.md",
+                                                      "plan_name":  "visualization-type-refactor",
+                                                      "status":  "completed",
+                                                      "started_at":  "2026-08-15T05:27:04.025Z",
+                                                      "updated_at":  "2026-08-15T06:57:32.998Z",
+                                                      "session_ids":  [
+                                                                          "opencode:ses_ffc31b415ffeicfYaOewg0hFxF"
+                                                                      ],
+                                                      "session_origins":  {
+                                                                              "opencode:ses_ffc31b415ffeicfYaOewg0hFxF":  "direct"
+                                                                          },
+                                                      "agent":  "atlas",
+                                                      "task_sessions":  {
+                                                                            "todo:1":  {
+                                                                                           "task_key":  "todo:1",
+                                                                                           "task_label":  "1",
+                                                                                           "task_title":  "`src/main/java/com/graphapp/dto/AlgorithmSubmitRequest.java`: add field `private VisualizationType visualizationType;` + `import com.graphapp.model.VisualizationType;` (Lombok `@Getter/@Setter/@Builder` already present).",
+                                                                                           "session_id":  "opencode:ses_ffc08b1f2ffe80eJTNo5e3WWjY",
+                                                                                           "agent":  "Sisyphus-Junior",
+                                                                                           "category":  "unspecified-high",
+                                                                                           "started_at":  "2026-08-15T05:39:57.306Z",
+                                                                                           "status":  "running",
+                                                                                           "updated_at":  "2026-08-15T05:55:34.483Z"
+                                                                                       },
+                                                                            "todo:9":  {
+                                                                                           "task_key":  "todo:9",
+                                                                                           "task_label":  "9",
+                                                                                           "task_title":  "CREATE `frontend/src/constants/visualizationPatterns.js` â€” single source of truth:",
+                                                                                           "session_id":  "opencode:ses_ffc19e559ffegvrOT39u4LzUnF",
+                                                                                           "agent":  "Sisyphus-Junior",
+                                                                                           "category":  "visual-engineering",
+                                                                                           "updated_at":  "2026-08-15T05:43:10.585Z",
+                                                                                           "started_at":  "2026-08-15T05:43:10.585Z",
+                                                                                           "status":  "running"
+                                                                                       },
+                                                                            "final-wave:f1":  {
+                                                                                                  "task_key":  "final-wave:f1",
+                                                                                                  "task_label":  "F1",
+                                                                                                  "task_title":  "**Backend reviewer:** VisualizationType enum + entity/DTO fields + DataSeeder mapping + Dispatcher forwarding + approval validation are correct, compile, and `mvn test` (excluding DB-dependent context test) passes.",
+                                                                                                  "session_id":  "opencode:ses_ffbd00b68ffetXZQqatLnfbpdd",
+                                                                                                  "agent":  "Sisyphus-Junior",
+                                                                                                  "category":  "unspecified-high",
+                                                                                                  "started_at":  "2026-08-15T06:01:24.904Z",
+                                                                                                  "status":  "completed",
+                                                                                                  "updated_at":  "2026-08-15T06:54:34.711Z",
+                                                                                                  "ended_at":  "2026-08-15T06:54:34.711Z",
+                                                                                                  "elapsed_ms":  3189807
+                                                                                              }
+                                                                        },
+                                                      "ended_at":  "2026-08-15T06:57:32.998Z",
+                                                      "elapsed_ms":  5428973
+                                                  },
+                  "shortest-path-end-reveal":  {
+                                                   "work_id":  "shortest-path-end-reveal",
+                                                   "active_plan":  "D:\\graphappbackup\\graphapp\\.omo\\plans\\shortest-path-end-reveal.md",
+                                                   "plan_name":  "shortest-path-end-reveal",
+                                                   "status":  "active",
+                                                   "started_at":  "2026-08-15T07:37:29.718Z",
+                                                   "updated_at":  "2026-08-15T07:37:29.718Z",
+                                                   "session_ids":  [
+                                                                       "opencode:ses_ffc31b415ffeicfYaOewg0hFxF"
+                                                                   ],
+                                                   "session_origins":  {
+                                                                           "opencode:ses_ffc31b415ffeicfYaOewg0hFxF":  "direct"
+                                                                       },
+                                                   "agent":  "atlas",
+                                                   "task_sessions":  {
+
+                                                                     }
+                                               }
+              },
+    "active_plan":  "D:\\graphappbackup\\graphapp\\.omo\\plans\\shortest-path-end-reveal.md",
+    "started_at":  "2026-08-15T07:37:29.718Z",
+    "status":  "active",
+    "updated_at":  "2026-08-15T07:37:29.718Z",
+    "session_ids":  [
+                        "opencode:ses_ffc31b415ffeicfYaOewg0hFxF"
+                    ],
+    "plan_name":  "shortest-path-end-reveal",
+    "task_sessions":  {
+
+                      },
+    "agent":  "atlas",
+    "session_origins":  {
+                            "opencode:ses_ffc31b415ffeicfYaOewg0hFxF":  "direct"
+                        }
 }

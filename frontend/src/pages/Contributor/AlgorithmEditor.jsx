@@ -8,6 +8,7 @@ import { useAuthStore } from '../../store/authStore';
 import JsonEditor from '../../components/JsonEditor';
 import TestCaseVisualizer from '../../components/TestCaseVisualizer';
 import { TEMPLATES, EXAMPLE_TEST_CASES, CATEGORY_TEMPLATE_KEY } from '../../data/algorithmTemplates';
+import { VISUALIZATION_TYPES } from '../../constants/visualizationPatterns';
 
 const CATEGORIES = [
   'Shortest Path',
@@ -28,6 +29,15 @@ const CATEGORY_REVERSE_MAP = Object.fromEntries(
 
 const GRAPH_TYPES = ['DIRECTED', 'UNDIRECTED'];
 
+const VISUALIZATION_OPTIONS = [
+  { value: VISUALIZATION_TYPES.FINAL_PATH, label: 'Final path (shortest path highlight)' },
+  { value: VISUALIZATION_TYPES.FINAL_SUBGRAPH, label: 'Final subgraph (MST / clique highlight)' },
+  { value: VISUALIZATION_TYPES.TRAVERSAL_TRAIL, label: 'Traversal trail (step-by-step walk)' },
+  { value: VISUALIZATION_TYPES.VALUE_HEATMAP, label: 'Value heatmap (node scores)' },
+  { value: VISUALIZATION_TYPES.COLORING_ASSIGNMENT, label: 'Coloring assignment (progressive colors)' },
+  { value: VISUALIZATION_TYPES.COMMUNITY_CLUSTER, label: 'Community cluster (grouped coloring)' },
+];
+
 const LANGUAGES = [
   { value: 'JAVA', label: 'Java', monaco: 'java' },
   { value: 'CPP', label: 'C++', monaco: 'cpp' },
@@ -46,6 +56,7 @@ const AlgorithmEditor = () => {
     name: '',
     description: '',
     category: CATEGORIES[0],
+    visualizationType: '',
     timeComplexity: '',
     spaceComplexity: '',
     supportedGraphTypes: ['UNDIRECTED'],
@@ -70,6 +81,7 @@ const AlgorithmEditor = () => {
           name: a.name || '',
           description: a.description || '',
           category: CATEGORY_REVERSE_MAP[a.category] || a.category || CATEGORIES[0],
+          visualizationType: a.visualizationType || '',
           timeComplexity: a.timeComplexity || '',
           spaceComplexity: a.spaceComplexity || '',
           supportedGraphTypes: a.supportedGraphTypes || ['UNDIRECTED'],
@@ -117,6 +129,7 @@ const AlgorithmEditor = () => {
     name: form.name,
     description: form.description,
     category: form.category,
+    visualizationType: form.visualizationType || null,
     timeComplexity: form.timeComplexity,
     spaceComplexity: form.spaceComplexity,
     supportedGraphTypes: form.supportedGraphTypes,
@@ -281,6 +294,23 @@ const AlgorithmEditor = () => {
               ))}
             </select>
           </div>
+        </div>
+
+        <div>
+          <label className="text-sm font-medium text-gray-700">Visualization Type</label>
+          <select
+            className="input-field mt-1 w-full"
+            value={form.visualizationType}
+            onChange={(e) => update('visualizationType', e.target.value)}
+          >
+            <option value="">Not specified</option>
+            {VISUALIZATION_OPTIONS.map((opt) => (
+              <option key={opt.value} value={opt.value}>{opt.label}</option>
+            ))}
+          </select>
+          <p className="text-xs text-gray-500 mt-1">
+            Determines how the result is rendered. Must match your algorithm&apos;s output shape — admin validates at approval.
+          </p>
         </div>
 
         <div>

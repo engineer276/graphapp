@@ -44,38 +44,45 @@ public class DataSeeder implements CommandLineRunner {
     private void seedBuiltinAlgorithms() {
         List<AlgorithmDefinition> definitions = List.of(
                 builtin("dijkstra", "Dijkstra Shortest Path", "Shortest Path", "O((V+E) log V)",
-                        "O(V)", List.of("UNDIRECTED", "DIRECTED")),
+                        "O(V)", List.of("UNDIRECTED", "DIRECTED"), VisualizationType.FINAL_PATH),
                 builtin("bellman-ford", "Bellman-Ford", "Shortest Path", "O(VE)",
-                        "O(V)", List.of("UNDIRECTED", "DIRECTED")),
+                        "O(V)", List.of("UNDIRECTED", "DIRECTED"), VisualizationType.FINAL_PATH),
                 builtin("astar", "A* Search", "Shortest Path", "O(E)",
-                        "O(V)", List.of("UNDIRECTED", "DIRECTED")),
+                        "O(V)", List.of("UNDIRECTED", "DIRECTED"), VisualizationType.FINAL_PATH),
                 builtin("kruskal", "Kruskal MST", "Minimum Spanning Tree", "O(E log E)",
-                        "O(V)", List.of("UNDIRECTED")),
+                        "O(V)", List.of("UNDIRECTED"), VisualizationType.FINAL_SUBGRAPH),
                 builtin("prim", "Prim MST", "Minimum Spanning Tree", "O((V+E) log V)",
-                        "O(V)", List.of("UNDIRECTED")),
+                        "O(V)", List.of("UNDIRECTED"), VisualizationType.FINAL_SUBGRAPH),
                 builtin("bfs", "Breadth-First Search", "Traversal", "O(V+E)",
-                        "O(V)", List.of("UNDIRECTED", "DIRECTED")),
+                        "O(V)", List.of("UNDIRECTED", "DIRECTED"), VisualizationType.TRAVERSAL_TRAIL),
                 builtin("dfs", "Depth-First Search", "Traversal", "O(V+E)",
-                        "O(V)", List.of("UNDIRECTED", "DIRECTED")),
+                        "O(V)", List.of("UNDIRECTED", "DIRECTED"), VisualizationType.TRAVERSAL_TRAIL),
                 builtin("pagerank", "PageRank", "Centrality", "O(E k)",
-                        "O(V)", List.of("UNDIRECTED", "DIRECTED")),
+                        "O(V)", List.of("UNDIRECTED", "DIRECTED"), VisualizationType.VALUE_HEATMAP),
                 builtin("maxclique", "Max Clique", "Clique", "O(2^V) heuristic",
-                        "O(2^V)", List.of("UNDIRECTED")),
+                        "O(2^V)", List.of("UNDIRECTED"), VisualizationType.FINAL_SUBGRAPH),
                 builtin("graphcoloring", "Graph Coloring", "Graph Coloring", "O(2^V) heuristic",
-                        "O(V)", List.of("UNDIRECTED")),
+                        "O(V)", List.of("UNDIRECTED"), VisualizationType.COLORING_ASSIGNMENT),
                 builtin("louvain", "Louvain Community Detection", "Community Detection", "O(E)",
-                        "O(V)", List.of("UNDIRECTED"))
+                        "O(V)", List.of("UNDIRECTED"), VisualizationType.COMMUNITY_CLUSTER)
         );
 
         for (AlgorithmDefinition def : definitions) {
-            if (algorithmDefinitionRepository.findByBuiltinServiceName(def.getBuiltinServiceName()).isEmpty()) {
+            var existing = algorithmDefinitionRepository.findByBuiltinServiceName(def.getBuiltinServiceName());
+            if (existing.isEmpty()) {
                 algorithmDefinitionRepository.save(def);
+            } else if (existing.get().getVisualizationType() == null) {
+                // Migration: backfill visualizationType on legacy rows
+                AlgorithmDefinition row = existing.get();
+                row.setVisualizationType(def.getVisualizationType());
+                algorithmDefinitionRepository.save(row);
             }
         }
     }
 
     private AlgorithmDefinition builtin(String serviceName, String name, String category,
-                                        String time, String space, List<String> graphTypes) {
+                                        String time, String space, List<String> graphTypes,
+                                        VisualizationType visualizationType) {
         return AlgorithmDefinition.builder()
                 .builtinServiceName(serviceName)
                 .name(name)
@@ -86,6 +93,7 @@ public class DataSeeder implements CommandLineRunner {
                 .source(AlgorithmSource.BUILTIN)
                 .status(ApprovalStatus.APPROVED)
                 .supportedGraphTypes(graphTypes)
+                .visualizationType(visualizationType)
                 .build();
     }
 }

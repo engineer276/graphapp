@@ -1,0 +1,234 @@
+- generic [ref=f4e40]:
+  - banner [ref=f4e41]:
+    - generic [ref=f4e42]:
+      - generic [ref=f4e43]: GraphGen
+      - navigation [ref=f4e50]:
+        - link "My Graphs" [ref=f4e51] [cursor=pointer]:
+          - /url: /user/graphs
+        - link "Create New" [ref=f4e57] [cursor=pointer]:
+          - /url: /user/graphs/new
+        - link "History" [ref=f4e60] [cursor=pointer]:
+          - /url: /user/history
+    - generic [ref=f4e65]:
+      - button "Notifications" [ref=f4e67] [cursor=pointer]
+      - button "MT Mst Test" [ref=f4e72] [cursor=pointer]:
+        - generic [ref=f4e73]: MT
+        - generic [ref=f4e75]: Mst Test
+  - main [ref=f4e76]:
+    - generic [ref=f4e270]:
+      - generic [ref=f4e271]:
+        - generic [ref=f4e1450]:
+          - heading "Graph Workspace" [level=2] [ref=f4e1451]
+          - paragraph [ref=f4e1452]: QA Test Graph
+        - generic [ref=f4e1453]:
+          - generic [ref=f4e1454]: Kruskal
+          - combobox [ref=f4e1455]:
+            - option "Cose" [selected]
+            - option "Breadthfirst"
+            - option "Circle"
+            - option "Concentric"
+            - option "Grid"
+            - option "Dagre"
+          - generic [ref=f4e1456]:
+            - button "JSON" [ref=f4e1457] [cursor=pointer]
+            - button "CSV" [ref=f4e1463] [cursor=pointer]
+            - button "PNG" [ref=f4e1467] [cursor=pointer]
+            - button "SVG" [ref=f4e1472] [cursor=pointer]
+      - generic [ref=f4e1478]:
+        - generic [ref=f4e1479]:
+          - generic [ref=f4e1480]:
+            - generic [ref=f4e1488]:
+              - button "Zoom in" [ref=f4e1489] [cursor=pointer]
+              - button "Zoom out" [ref=f4e1493] [cursor=pointer]
+              - button "Reset view" [ref=f4e1497] [cursor=pointer]
+              - button "Toggle drag mode" [ref=f4e1503] [cursor=pointer]
+            - generic [ref=f4e1509]: Algorithm "Kruskal" has no visualizationType configured. Contact admin to re-approve.
+          - generic [ref=f4e1510]:
+            - heading "Kruskal" [level=3] [ref=f4e1512]
+            - generic [ref=f4e1513]:
+              - generic [ref=f4e1514]: ⏱ 0 ms
+              - generic [ref=f4e1515]: Σ 23.12
+            - generic [ref=f4e1516]:
+              - heading "Cây Khung (MST)" [level=4] [ref=f4e1517]
+              - generic [ref=f4e1522]:
+                - generic [ref=f4e1524]:
+                  - generic [ref=f4e1525]: "1"
+                  - generic [ref=f4e1526]: A
+                  - generic [ref=f4e1527]: ── 3.73 ──▶
+                  - generic [ref=f4e1528]: E
+                - generic [ref=f4e1530]:
+                  - generic [ref=f4e1531]: "2"
+                  - generic [ref=f4e1532]: D
+                  - generic [ref=f4e1533]: ── 3.20 ──▶
+                  - generic [ref=f4e1534]: B
+                - generic [ref=f4e1536]:
+                  - generic [ref=f4e1537]: "3"
+                  - generic [ref=f4e1538]: A
+                  - generic [ref=f4e1539]: ── 4.96 ──▶
+                  - generic [ref=f4e1540]: B
+                - generic [ref=f4e1542]:
+                  - generic [ref=f4e1543]: "4"
+                  - generic [ref=f4e1544]: F
+                  - generic [ref=f4e1545]: ── 2.68 ──▶
+                  - generic [ref=f4e1546]: G
+                - generic [ref=f4e1548]:
+                  - generic [ref=f4e1549]: "5"
+                  - generic [ref=f4e1550]: C
+                  - generic [ref=f4e1551]: ── 6.84 ──▶
+                  - generic [ref=f4e1552]: G
+                - generic [ref=f4e1554]:
+                  - generic [ref=f4e1555]: "6"
+                  - generic [ref=f4e1556]: A
+                  - generic [ref=f4e1557]: ── 1.71 ──▶
+                  - generic [ref=f4e1558]: C
+              - generic [ref=f4e1559]:
+                - generic [ref=f4e1560]: Tổng trọng số
+                - generic [ref=f4e1561]: "23.12"
+            - generic [ref=f4e1562]:
+              - heading "Quá Trình Duyệt MST" [level=4] [ref=f4e1563]
+              - generic [ref=f4e1568]:
+                - generic [ref=f4e1570]:
+                  - generic [ref=f4e1571]: "1"
+                  - generic [ref=f4e1572]:
+                    - paragraph [ref=f4e1573]: Thêm cạnh A → E (3.73)
+                    - paragraph [ref=f4e1574]: "Đỉnh đã duyệt: 2✓ mở rộng cây"
+                - generic [ref=f4e1576]:
+                  - generic [ref=f4e1577]: "2"
+                  - generic [ref=f4e1578]:
+                    - paragraph [ref=f4e1579]: Thêm cạnh D → B (3.20)
+                    - paragraph [ref=f4e1580]: "Đỉnh đã duyệt: 4✓ mở rộng cây"
+                - generic [ref=f4e1582]:
+                  - generic [ref=f4e1583]: "3"
+                  - generic [ref=f4e1584]:
+                    - paragraph [ref=f4e1585]: Thêm cạnh A → B (4.96)
+                    - paragraph [ref=f4e1586]: "Đỉnh đã duyệt: 4"
+                - generic [ref=f4e1588]:
+                  - generic [ref=f4e1589]: "4"
+                  - generic [ref=f4e1590]:
+                    - paragraph [ref=f4e1591]: Thêm cạnh F → G (2.68)
+                    - paragraph [ref=f4e1592]: "Đỉnh đã duyệt: 6✓ mở rộng cây"
+                - generic [ref=f4e1594]:
+                  - generic [ref=f4e1595]: "5"
+                  - generic [ref=f4e1596]:
+                    - paragraph [ref=f4e1597]: Thêm cạnh C → G (6.84)
+                    - paragraph [ref=f4e1598]: "Đỉnh đã duyệt: 7✓ mở rộng cây"
+                - generic [ref=f4e1600]:
+                  - generic [ref=f4e1601]: "6"
+                  - generic [ref=f4e1602]:
+                    - paragraph [ref=f4e1603]: Thêm cạnh A → C (1.71)
+                    - paragraph [ref=f4e1604]: "Đỉnh đã duyệt: 7"
+        - generic [ref=f4e1606]:
+          - generic [ref=f4e1607]:
+            - heading "Run Algorithm" [level=3] [ref=f4e1608]
+            - button "Refresh algorithm list" [ref=f4e1611] [cursor=pointer]
+          - generic [ref=f4e1617]:
+            - generic [ref=f4e1618]:
+              - generic [ref=f4e1619]:
+                - generic [ref=f4e1623]: Shortest Path
+                - generic [ref=f4e1624]: "4"
+              - generic [ref=f4e1625]:
+                - button "Dijkstra Shortest Path O((V+E) log V) O(V)" [ref=f4e1626] [cursor=pointer]:
+                  - generic [ref=f4e1629]: Dijkstra Shortest Path
+                  - generic [ref=f4e1630]:
+                    - generic "O((V+E) log V)" [ref=f4e1631]
+                    - generic "O(V)" [ref=f4e1632]
+                - button "Bellman-Ford O(VE) O(V)" [ref=f4e1633] [cursor=pointer]:
+                  - generic [ref=f4e1636]: Bellman-Ford
+                  - generic [ref=f4e1637]:
+                    - generic "O(VE)" [ref=f4e1638]
+                    - generic "O(V)" [ref=f4e1639]
+                - button "A* Search O(E) O(V)" [ref=f4e1640] [cursor=pointer]:
+                  - generic [ref=f4e1643]: A* Search
+                  - generic [ref=f4e1644]:
+                    - generic "O(E)" [ref=f4e1645]
+                    - generic "O(V)" [ref=f4e1646]
+                - button "Dijkstra Python O((V + E) log V) O(V)" [ref=f4e1647] [cursor=pointer]:
+                  - generic [ref=f4e1650]: Dijkstra Python
+                  - generic [ref=f4e1651]:
+                    - generic "O((V + E) log V)" [ref=f4e1652]
+                    - generic "O(V)" [ref=f4e1653]
+            - generic [ref=f4e1654]:
+              - generic [ref=f4e1655]:
+                - generic [ref=f4e1661]: Minimum Spanning Tree
+                - generic [ref=f4e1662]: "2"
+              - generic [ref=f4e1663]:
+                - button "Kruskal MST O(E log E) O(V)" [ref=f4e1664] [cursor=pointer]:
+                  - generic [ref=f4e1667]: Kruskal MST
+                  - generic [ref=f4e1668]:
+                    - generic "O(E log E)" [ref=f4e1669]
+                    - generic "O(V)" [ref=f4e1670]
+                - button "Prim MST O((V+E) log V) O(V)" [ref=f4e1671] [cursor=pointer]:
+                  - generic [ref=f4e1674]: Prim MST
+                  - generic [ref=f4e1675]:
+                    - generic "O((V+E) log V)" [ref=f4e1676]
+                    - generic "O(V)" [ref=f4e1677]
+            - generic [ref=f4e1678]:
+              - generic [ref=f4e1679]:
+                - generic [ref=f4e1685]: Traversal
+                - generic [ref=f4e1686]: "2"
+              - generic [ref=f4e1687]:
+                - button "Breadth-First Search O(V+E) O(V)" [ref=f4e1688] [cursor=pointer]:
+                  - generic [ref=f4e1691]: Breadth-First Search
+                  - generic [ref=f4e1692]:
+                    - generic "O(V+E)" [ref=f4e1693]
+                    - generic "O(V)" [ref=f4e1694]
+                - button "Depth-First Search O(V+E) O(V)" [ref=f4e1695] [cursor=pointer]:
+                  - generic [ref=f4e1698]: Depth-First Search
+                  - generic [ref=f4e1699]:
+                    - generic "O(V+E)" [ref=f4e1700]
+                    - generic "O(V)" [ref=f4e1701]
+            - generic [ref=f4e1702]:
+              - generic [ref=f4e1703]:
+                - generic [ref=f4e1706]: Centrality
+                - generic [ref=f4e1707]: "1"
+              - button "PageRank O(E k) O(V)" [ref=f4e1709] [cursor=pointer]:
+                - generic [ref=f4e1712]: PageRank
+                - generic [ref=f4e1713]:
+                  - generic "O(E k)" [ref=f4e1714]
+                  - generic "O(V)" [ref=f4e1715]
+            - generic [ref=f4e1716]:
+              - generic [ref=f4e1717]:
+                - generic [ref=f4e1723]: Clique
+                - generic [ref=f4e1724]: "1"
+              - button "Max Clique O(2^V) (worst case) O(2^V)" [ref=f4e1726] [cursor=pointer]:
+                - generic [ref=f4e1729]: Max Clique
+                - generic [ref=f4e1730]:
+                  - generic "O(2^V) (worst case)" [ref=f4e1731]
+                  - generic "O(2^V)" [ref=f4e1732]
+            - generic [ref=f4e1733]:
+              - generic [ref=f4e1734]:
+                - generic [ref=f4e1741]: Graph Coloring
+                - generic [ref=f4e1742]: "1"
+              - button "Graph Coloring O(V²+VE) O(V)" [ref=f4e1744] [cursor=pointer]:
+                - generic [ref=f4e1747]: Graph Coloring
+                - generic [ref=f4e1748]:
+                  - generic "O(V²+VE)" [ref=f4e1749]
+                  - generic "O(V)" [ref=f4e1750]
+            - generic [ref=f4e1751]:
+              - generic [ref=f4e1752]:
+                - generic [ref=f4e1763]: Community Detection
+                - generic [ref=f4e1764]: "1"
+              - button "Louvain Community Detection O(E) per iteration O(V)" [ref=f4e1766] [cursor=pointer]:
+                - generic [ref=f4e1769]: Louvain Community Detection
+                - generic [ref=f4e1770]:
+                  - generic "O(E) per iteration" [ref=f4e1771]
+                  - generic "O(V)" [ref=f4e1772]
+            - generic [ref=f4e1773]:
+              - generic [ref=f4e1774]:
+                - generic [ref=f4e1777]: CONSTRAINT_PROGRAMMING
+                - generic [ref=f4e1778]: "1"
+              - button "CP Solver O(d^n) (worst case) O(n)" [ref=f4e1780] [cursor=pointer]:
+                - generic [ref=f4e1783]: CP Solver
+                - generic [ref=f4e1784]:
+                  - generic "O(d^n) (worst case)" [ref=f4e1785]
+                  - generic "O(n)" [ref=f4e1786]
+            - generic [ref=f4e1787]:
+              - generic [ref=f4e1788]:
+                - generic [ref=f4e1799]: Constrained Clustering
+                - generic [ref=f4e1800]: "1"
+              - button "CC++ Constrained Clustering O(V+E) α(V) O(V)" [ref=f4e1802] [cursor=pointer]:
+                - generic [ref=f4e1805]: CC++ Constrained Clustering
+                - generic [ref=f4e1806]:
+                  - generic "O(V+E) α(V)" [ref=f4e1807]
+                  - generic "O(V)" [ref=f4e1808]
+            - button "Run Algorithm" [ref=f4e1809] [cursor=pointer]

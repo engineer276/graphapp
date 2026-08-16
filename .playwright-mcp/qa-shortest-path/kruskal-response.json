@@ -1,0 +1,1 @@
+{"algorithmName":"Kruskal","executionTimeMs":0,"result":["A-E (3.73)","D-B (3.20)","A-B (4.96)","F-G (2.68)","C-G (6.84)","A-C (1.71)"],"statistics":{"algorithmType":"Greedy","vertices":7,"totalWeight":23.12,"edgesInMST":6,"originalEdges":10},"totalWeight":23.12,"success":true,"source":"BUILTIN"}

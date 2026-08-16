@@ -1,0 +1,20 @@
+// Single source of truth for visualization type → display-kind mapping.
+// Backend sets algorithmResult.visualizationType to one of these values.
+export const VISUALIZATION_TYPES = {
+  TRAVERSAL_TRAIL: 'TRAVERSAL_TRAIL',
+  FINAL_PATH: 'FINAL_PATH',
+  FINAL_SUBGRAPH: 'FINAL_SUBGRAPH',
+  VALUE_HEATMAP: 'VALUE_HEATMAP',
+  COLORING_ASSIGNMENT: 'COLORING_ASSIGNMENT',
+  COMMUNITY_CLUSTER: 'COMMUNITY_CLUSTER',
+};
+
+export const VISUALIZATION_KIND_MAP = {
+  [VISUALIZATION_TYPES.TRAVERSAL_TRAIL]: 'steps',
+  [VISUALIZATION_TYPES.FINAL_PATH]: 'path',
+  [VISUALIZATION_TYPES.FINAL_SUBGRAPH]: 'subgraph',
+  [VISUALIZATION_TYPES.VALUE_HEATMAP]: 'heatmap',
+  [VISUALIZATION_TYPES.COLORING_ASSIGNMENT]: 'coloring',
+  [VISUALIZATION_TYPES.COMMUNITY_CLUSTER]: 'cluster',
+  none: 'none',
+};

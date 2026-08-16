@@ -48,6 +48,10 @@ public class AlgorithmDefinition {
 
     private String category;
 
+    @Enumerated(EnumType.STRING)
+    @Column(name = "visualization_type")
+    private VisualizationType visualizationType;
+
     @Column(name = "time_complexity")
     private String timeComplexity;
 

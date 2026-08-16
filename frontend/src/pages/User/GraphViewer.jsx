@@ -8,6 +8,7 @@ import AlgorithmPanel from '../../components/AlgorithmPanel';
 import ResultsViewer from '../../components/ResultsViewer';
 import PlaybackControlPanel from '../../components/PlaybackControlPanel';
 import ExportToolbar from '../../components/ExportToolbar';
+import { VISUALIZATION_KIND_MAP } from '../../constants/visualizationPatterns';
 
 const COMPLEXITY = {
   'Dijkstra': 'O((V + E) log V)',
@@ -72,7 +73,7 @@ const GraphViewer = () => {
   /* =======================
       Derive playback data
   ======================= */
-  const { totalSteps, traversalOrder, kind, path, mst, steps } = useMemo(() => {
+  const { totalSteps, traversalOrder, kind, path, steps } = useMemo(() => {
     if (!algorithmResult) {
       algorithmInputRef.current = null;
       return { totalSteps: 0, traversalOrder: [], kind: 'none', path: [], mst: [], steps: [], stepDescription: '' };
@@ -81,25 +82,16 @@ const GraphViewer = () => {
     // Store algorithmInput metadata if present (for canvas future use)
     algorithmInputRef.current = algorithmResult.algorithmInput || null;
 
-    // Prefer structured steps[] if the backend provided them.
-    if (Array.isArray(algorithmResult.steps) && algorithmResult.steps.length) {
-      // Normalize index-based steps to ID-based steps for GraphCanvas
-      const normalizedSteps = algorithmResult.steps.map(step => {
+    const normalizeSteps = (rawSteps) => {
+      if (!Array.isArray(rawSteps) || !rawSteps.length) return [];
+      return rawSteps.map(step => {
         if (!step.data) return step;
-
         const data = { ...step.data };
-
-        // Convert nodeIndices → nodeIds (resolve 0-based index → vertex label string)
         if (Array.isArray(data.nodeIndices) && currentGraph?.vertices) {
           data.nodeIds = data.nodeIndices
-            .map(idx => {
-              const v = currentGraph.vertices[idx];
-              return v ? String(v.label ?? v.id) : null;
-            })
+            .map(idx => { const v = currentGraph.vertices[idx]; return v ? String(v.label ?? v.id) : null; })
             .filter(Boolean);
         }
-
-        // Convert edgeIndices → edgeKeys (resolve [srcIdx, tgtIdx] → sorted "src--tgt" key)
         if (Array.isArray(data.edgeIndices) && currentGraph?.vertices) {
           data.edgeKeys = data.edgeIndices
             .map(pair => {
@@ -111,59 +103,37 @@ const GraphViewer = () => {
             })
             .filter(Boolean);
         }
-
         return { ...step, data };
       });
+    };
 
-      return {
-        totalSteps: normalizedSteps.length,
-        traversalOrder: normalizedSteps
-          .filter(s => s.type !== 'ITERATION')
-          .map(s => s.nodeId || s.toNodeId || s.fromNodeId || s.description || '')
-          .filter(Boolean),
-        kind: 'steps',
-        path: [],
-        mst: [],
-        steps: normalizedSteps,
-        stepDescription: ''
-      };
+    const normalizedSteps = normalizeSteps(algorithmResult.steps);
+
+    // Derive kind from visualizationType — no guessing from steps/path presence
+    const vizType = algorithmResult?.visualizationType || null;
+    let derivedKind;
+    if (!vizType) {
+      console.warn('[GraphViewer] No visualizationType for algorithm:', algorithmResult?.algorithmName);
+      derivedKind = 'none';
+    } else {
+      derivedKind = VISUALIZATION_KIND_MAP[vizType] || 'none';
     }
 
-    if (algorithmResult.path && algorithmResult.path.length) {
-      return {
-        totalSteps: algorithmResult.path.length,
-        traversalOrder: algorithmResult.path,
-        kind: 'path',
-        path: algorithmResult.path,
-        mst: [],
-        steps: [],
-        stepDescription: ''
-      };
-    }
+    const stepCount = normalizedSteps.length;
+    const traversalOrder = normalizedSteps
+      .filter(s => s.type !== 'ITERATION')
+      .map(s => s.nodeId || s.toNodeId || s.fromNodeId || s.description || '')
+      .filter(Boolean);
 
-    if (
-      ['Kruskal', 'Prim'].includes(algorithmResult.algorithmName) &&
-      Array.isArray(algorithmResult.result)
-    ) {
-      const parsed = algorithmResult.result
-        .map((s, i) => {
-          const m = s.match(/^(.+?)-(.+?)\s*\((.+?)\)$/);
-          if (!m) return null;
-          return { step: i, from: m[1].trim(), to: m[2].trim() };
-        })
-        .filter(Boolean);
-      return {
-        totalSteps: parsed.length,
-        traversalOrder: parsed.map(e => `${e.from}-${e.to}`),
-        kind: 'mst',
-        path: [],
-        mst: parsed,
-        steps: [],
-        stepDescription: ''
-      };
-    }
-
-    return { totalSteps: 0, traversalOrder: [], kind: 'none', path: [], mst: [], steps: [], stepDescription: '' };
+    return {
+      totalSteps: stepCount || (algorithmResult.path || []).length || 0,
+      traversalOrder,
+      kind: derivedKind,
+      path: algorithmResult.path || [],   // keep path — never zero it
+      mst: [],
+      steps: normalizedSteps,
+      stepDescription: ''
+    };
   }, [algorithmResult, currentGraph]);
 
   /* =======================
@@ -183,7 +153,7 @@ const GraphViewer = () => {
     // Coloring/community results auto-play when their steps assign colors (shape-based, works for contributed too)
     const isColoring = steps.some(s => s.type === 'ASSIGN_COLOR' || s.type === 'ASSIGN_COMMUNITY') && totalSteps > 0;
     setIsPlaying(isColoring);
-    setCurrentStep(isColoring ? 0 : totalSteps > 0 ? totalSteps - 1 : 0);
+    setCurrentStep(0);
   }, [totalSteps, algorithmResult, steps]);
 
   /* =======================
@@ -225,70 +195,104 @@ const GraphViewer = () => {
       Build active highlight sets
   ======================= */
   const { highlightPath, highlightEdges, mstEdges } = useMemo(() => {
-    if (kind === 'path') {
-      const activePath = path.slice(0, currentStep + 1);
-      const activeEdges = activePath
-        .slice(0, -1)
-        .map((v, i) => edgeKey(activePath[i], activePath[i + 1], currentGraph?.type === 'DIRECTED'));
-      return { highlightPath: activePath, highlightEdges: activeEdges, mstEdges: [] };
-    }
+    const isDirected = currentGraph?.type === 'DIRECTED';
 
-    if (kind === 'mst') {
-      return { highlightPath: [], highlightEdges: [], mstEdges: mst.slice(0, currentStep + 1) };
-    }
-
-    // Step-walk results (builtin + contributed): progressive path highlight.
-    // BFS/DFS/coloring/Louvain excluded — GraphCanvas renders those with dedicated visuals.
-    const walkExcluded = ['BFS', 'DFS', 'M-Coloring (Backtracking)', 'Bounded-Degree Graph Coloring', 'Louvain Community Detection'];
-    if (kind === 'steps' && !walkExcluded.includes(algorithmResult?.algorithmName)) {
-      const visitedNodes = [];
-      const seenNodes = new Set();
-      const visitedEdges = [];
-      const seenEdges = new Set();
-      const pushNode = (n) => {
-        if (n == null) return;
-        const s = String(n);
-        if (!seenNodes.has(s)) { seenNodes.add(s); visitedNodes.push(s); }
-      };
-      const pushEdge = (a, b) => {
-        if (a == null || b == null) return;
-        const k = edgeKey(String(a), String(b), currentGraph?.type === 'DIRECTED');
-        if (!seenEdges.has(k)) { seenEdges.add(k); visitedEdges.push(k); }
-      };
-      for (let i = 0; i <= currentStep && i < steps.length; i++) {
-        const s = steps[i];
-        if (!s) continue;
-        pushNode(s.nodeId);
-        pushNode(s.fromNodeId);
-        pushNode(s.toNodeId);
-        if (s.fromNodeId != null && s.toNodeId != null) {
-          pushEdge(s.fromNodeId, s.toNodeId);
+    switch (kind) {
+      case 'path': {
+        // Shortest-path with exploration steps: accumulate visited during playback, show full path at end
+        if (steps.length > 0 && currentStep < totalSteps - 1) {
+          const visitedNodes = [];
+          const seenNodes = new Set();
+          const visitedEdges = [];
+          const seenEdges = new Set();
+          const pushNode = (n) => {
+            if (n == null) return;
+            const s = String(n);
+            if (!seenNodes.has(s)) { seenNodes.add(s); visitedNodes.push(s); }
+          };
+          const pushEdge = (a, b) => {
+            if (a == null || b == null) return;
+            const k = edgeKey(String(a), String(b), isDirected);
+            if (!seenEdges.has(k)) { seenEdges.add(k); visitedEdges.push(k); }
+          };
+          for (let i = 0; i <= currentStep && i < steps.length; i++) {
+            const s = steps[i];
+            if (!s) continue;
+            pushNode(s.nodeId);
+            pushNode(s.fromNodeId);
+            pushNode(s.toNodeId);
+            if (s.fromNodeId != null && s.toNodeId != null) {
+              pushEdge(s.fromNodeId, s.toNodeId);
+            }
+          }
+          return { highlightPath: visitedNodes, highlightEdges: visitedEdges, mstEdges: [] };
         }
+        // Final step or no steps — show the full shortest path
+        const hlPath = (path || []).map(String);
+        const hlEdges = hlPath.slice(0, -1).map((v, i) => edgeKey(hlPath[i], hlPath[i + 1], isDirected));
+        return { highlightPath: hlPath, highlightEdges: hlEdges, mstEdges: [] };
       }
-      return { highlightPath: visitedNodes, highlightEdges: visitedEdges, mstEdges: [] };
-    }
 
-    // Max Clique: static result (List<String> of vertex names) — highlight the clique vertices
-    if (
-      algorithmResult?.algorithmName === 'Bron-Kerbosch Max Clique' &&
-      Array.isArray(algorithmResult.result)
-    ) {
-      const cliqueVertices = algorithmResult.result.map(String);
-      const cliqueEdges = [];
-      for (let i = 0; i < cliqueVertices.length; i++) {
-        for (let j = i + 1; j < cliqueVertices.length; j++) {
-          cliqueEdges.push(edgeKey(cliqueVertices[i], cliqueVertices[j], currentGraph?.type === 'DIRECTED'));
+      case 'subgraph': {
+        // FINAL_SUBGRAPH — Kruskal/Prim/Bron-Kerbosch: highlight tree/clique edges
+        const edgeList = algorithmResult?.result?.mstEdges
+          || algorithmResult?.result?.edges
+          || algorithmResult?.result?.cliqueEdges
+          || [];
+        const mst = edgeList.map(e => {
+          if (typeof e === 'string') {
+            const parsed = e.match(/^(.+?)-(.+?)\s*\((.+?)\)$/);
+            return parsed ? { from: parsed[1].trim(), to: parsed[2].trim() } : null;
+          }
+          return { from: String(e.from || e.source), to: String(e.to || e.target) };
+        }).filter(Boolean);
+        const mstE = mst.map(e => edgeKey(e.from, e.to, isDirected));
+        const nodeSet = new Set();
+        mst.forEach(e => { nodeSet.add(e.from); nodeSet.add(e.to); });
+        return { highlightPath: [...nodeSet], highlightEdges: mstE, mstEdges: mst };
+      }
+
+      case 'heatmap':
+        // VALUE_HEATMAP — PageRank: node styling handled by GraphCanvas nodeScores
+        return { highlightPath: [], highlightEdges: [], mstEdges: [] };
+
+      case 'steps': {
+        // TRAVERSAL_TRAIL — BFS/DFS: accumulated visited walk
+        const visitedNodes = [];
+        const seenNodes = new Set();
+        const visitedEdges = [];
+        const seenEdges = new Set();
+        const pushNode = (n) => {
+          if (n == null) return;
+          const s = String(n);
+          if (!seenNodes.has(s)) { seenNodes.add(s); visitedNodes.push(s); }
+        };
+        const pushEdge = (a, b) => {
+          if (a == null || b == null) return;
+          const k = edgeKey(String(a), String(b), isDirected);
+          if (!seenEdges.has(k)) { seenEdges.add(k); visitedEdges.push(k); }
+        };
+        for (let i = 0; i <= currentStep && i < steps.length; i++) {
+          const s = steps[i];
+          if (!s) continue;
+          pushNode(s.nodeId);
+          pushNode(s.fromNodeId);
+          pushNode(s.toNodeId);
+          if (s.fromNodeId != null && s.toNodeId != null) {
+            pushEdge(s.fromNodeId, s.toNodeId);
+          }
         }
+        return { highlightPath: visitedNodes, highlightEdges: visitedEdges, mstEdges: [] };
       }
-      return {
-        highlightPath: cliqueVertices,
-        highlightEdges: cliqueEdges,
-        mstEdges: []
-      };
-    }
 
-    return { highlightPath: [], highlightEdges: [], mstEdges: [] };
-  }, [kind, path, mst, steps, currentStep, currentGraph?.type, algorithmResult]);
+      case 'coloring':
+      case 'cluster':
+        return { highlightPath: [], highlightEdges: [], mstEdges: [] };
+
+      default:
+        return { highlightPath: [], highlightEdges: [], mstEdges: [] };
+    }
+  }, [kind, path, steps, currentStep, currentGraph?.type, algorithmResult, totalSteps]);
 
   /* =======================
       PageRank node scores (canvas coloring) — vertex labels are the ids
@@ -470,6 +474,7 @@ const GraphViewer = () => {
               steps={steps}
               currentStep={currentStep}
               algorithmName={algorithmResult?.algorithmName}
+              visualizationType={algorithmResult?.visualizationType}
               layout={selectedLayout}
               nodeScores={nodeScores}
               nodeColors={nodeColors}
@@ -479,6 +484,12 @@ const GraphViewer = () => {
               clusterResult={clusterResult}
               onCyReady={(cy) => { cyRef.current = cy; }}
             />
+
+            {algorithmResult && !algorithmResult.visualizationType && (
+              <div className="mt-3 bg-yellow-500/10 border border-yellow-500/30 rounded-lg p-3 text-sm text-yellow-200">
+                Algorithm &quot;{algorithmResult.algorithmName}&quot; has no visualizationType configured. Contact admin to re-approve.
+              </div>
+            )}
 
             {algorithmResult && totalSteps > 0 && (
               <div className="absolute bottom-4 left-1/2 -translate-x-1/2 w-[min(92%,680px)] z-20">

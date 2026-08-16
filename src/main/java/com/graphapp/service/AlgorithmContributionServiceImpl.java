@@ -9,6 +9,7 @@ import com.graphapp.model.AlgorithmDefinition;
 import com.graphapp.model.AlgorithmSource;
 import com.graphapp.model.ApprovalStatus;
 import com.graphapp.model.Language;
+import com.graphapp.model.VisualizationType;
 import com.graphapp.model.Role;
 import com.graphapp.model.TestCase;
 import com.graphapp.repository.AlgorithmDefinitionRepository;
@@ -130,6 +131,7 @@ public class AlgorithmContributionServiceImpl implements AlgorithmContributionSe
         def.setLanguage(request.getLanguage());
         def.setTestCases(request.getTestCases());
         def.setVisualizationConfig(request.getVisualizationConfig());
+        def.setVisualizationType(request.getVisualizationType());
         def.setSubmittedBy(request.getSubmittedBy());
         return toDto(algorithmDefinitionRepository.save(def));
     }
@@ -226,6 +228,19 @@ public class AlgorithmContributionServiceImpl implements AlgorithmContributionSe
                     String existing = request.getFeedback();
                     String autoFeedback = "Auto-rejected: the algorithm failed an execution smoke test against the real graph input format. Error: " + smokeError;
                     request.setFeedback(existing == null || existing.isBlank() ? autoFeedback : existing + " | " + autoFeedback);
+                } else if (def.getVisualizationType() != null) {
+                    // Validate output shape matches declared visualizationType
+                    String shapeError = validateVisualizationShape(def);
+                    if (shapeError != null) {
+                        status = ApprovalStatus.REJECTED;
+                        actionLabel = "rejected";
+                        String existing = request.getFeedback();
+                        String autoFeedback = "Auto-rejected: visualizationType '" + def.getVisualizationType() + "' declared but output shape mismatch. " + shapeError;
+                        request.setFeedback(existing == null || existing.isBlank() ? autoFeedback : existing + " | " + autoFeedback);
+                    } else {
+                        status = ApprovalStatus.APPROVED;
+                        actionLabel = "approved";
+                    }
                 } else {
                     status = ApprovalStatus.APPROVED;
                     actionLabel = "approved";
@@ -294,6 +309,47 @@ public class AlgorithmContributionServiceImpl implements AlgorithmContributionSe
         return stderr.isBlank() ? "sandbox execution failed (exit code " + exec.getExitCode() + ")" : stderr;
     }
 
+    /**
+     * Validate that the algorithm's JSON output shape matches the declared visualizationType.
+     * Returns null if valid, or an error description on mismatch.
+     */
+    private String validateVisualizationShape(AlgorithmDefinition def) {
+        String source = def.getSourceCode();
+        if (source == null || source.isBlank()) {
+            source = def.getProcessingLogic();
+        }
+        if (source == null || source.isBlank()) {
+            return null; // no code to validate, smoke test already handles this
+        }
+        Language lang = def.getLanguage() != null ? def.getLanguage() : Language.JAVA;
+        CodeExecutionResult exec = codeExecutionService.execute(lang, source, SMOKE_INPUT);
+        if (exec == null || !exec.isSuccess()) {
+            String stderr = exec == null ? "" : exec.getStderr() == null ? "" : exec.getStderr();
+            if (stderr.contains("Docker is not available") || stderr.contains("not built")) {
+                return null; // infra issue, not code issue
+            }
+            return null; // smoke test already catches execution failures
+        }
+        String stdout = exec.getStdout();
+        if (stdout == null || stdout.isBlank()) {
+            return null;
+        }
+        try {
+            com.fasterxml.jackson.databind.JsonNode root = new ObjectMapper().readTree(stdout);
+            return switch (def.getVisualizationType()) {
+                case FINAL_PATH -> root.has("path") ? null : "Expected 'path' key (ordered array of node ids)";
+                case FINAL_SUBGRAPH -> root.has("edges") ? null : "Expected 'edges' key (array of edge objects with from/to)";
+                case TRAVERSAL_TRAIL -> (root.has("steps") || root.has("visited")) ? null : "Expected 'steps' or 'visited' ordered sequence";
+                case VALUE_HEATMAP -> root.isObject() ? null : "Expected a node-to-score map (JSON object)";
+                case COLORING_ASSIGNMENT -> (root.has("colors") || root.has("coloring")) ? null : "Expected 'colors' or 'coloring' key";
+                case COMMUNITY_CLUSTER -> (root.has("clusters") || root.has("communities")) ? null : "Expected 'clusters' or 'communities' key";
+                default -> null;
+            };
+        } catch (Exception e) {
+            return "Could not parse output as JSON: " + e.getMessage();
+        }
+    }
+
     private static final String SMOKE_INPUT =
             "{\"vertices\":[\"A\",\"B\",\"C\"],"
             + "\"edges\":[{\"from\":\"A\",\"to\":\"B\",\"weight\":1.0},"
@@ -315,6 +371,7 @@ public class AlgorithmContributionServiceImpl implements AlgorithmContributionSe
                 .language(request.getLanguage())
                 .testCases(request.getTestCases())
                 .visualizationConfig(request.getVisualizationConfig())
+                .visualizationType(request.getVisualizationType())
                 .submittedBy(request.getSubmittedBy())
                 .build();
     }
@@ -334,6 +391,7 @@ public class AlgorithmContributionServiceImpl implements AlgorithmContributionSe
                 .language(def.getLanguage())
                 .testCases(def.getTestCases())
                 .visualizationConfig(def.getVisualizationConfig())
+                .visualizationType(def.getVisualizationType())
                 .status(def.getStatus().name())
                 .submittedBy(def.getSubmittedBy())
                 .reviewedBy(def.getReviewedBy())

@@ -268,6 +268,81 @@ class AlgorithmExecutionDispatcherTest {
         assertTrue(result.getErrorMessage().contains("Algorithm ID or slug is required"));
     }
 
+
+    // -- visualizationType forwarding tests --
+
+    @Test
+    void builtinDijkstraForwardsVisualizationTypeFromDefinition() {
+        AlgorithmDefinition def = builtin("dijkstra");
+        def.setVisualizationType(com.graphapp.model.VisualizationType.FINAL_PATH);
+        when(algorithmDefinitionRepository.findById(1L)).thenReturn(Optional.of(def));
+        when(algorithmDefinitionRepository.findByBuiltinServiceName("dijkstra"))
+                .thenReturn(Optional.of(def));
+        when(shortestPathService.dijkstra(10L, "A", "C"))
+                .thenReturn(AlgorithmResult.builder()
+                        .success(true).path(List.of("A", "B", "C")).build());
+
+        AlgorithmResult result = dispatcher.execute(
+                AlgorithmExecuteRequest.builder()
+                        .algorithmId(1L).graphId(10L).sourceVertex("A").targetVertex("C").build());
+
+        assertEquals(com.graphapp.model.VisualizationType.FINAL_PATH, result.getVisualizationType());
+    }
+
+    @Test
+    void builtinBfsForwardsTraversalTrailVisualizationType() {
+        AlgorithmDefinition def = builtin("bfs");
+        def.setVisualizationType(com.graphapp.model.VisualizationType.TRAVERSAL_TRAIL);
+        when(algorithmDefinitionRepository.findById(2L)).thenReturn(Optional.of(def));
+        when(algorithmDefinitionRepository.findByBuiltinServiceName("bfs"))
+                .thenReturn(Optional.of(def));
+        when(traversalService.bfs(10L, "A"))
+                .thenReturn(AlgorithmResult.builder()
+                        .success(true).result(List.of("A", "B")).build());
+
+        AlgorithmResult result = dispatcher.execute(
+                AlgorithmExecuteRequest.builder()
+                        .algorithmId(2L).graphId(10L).sourceVertex("A").build());
+
+        assertEquals(com.graphapp.model.VisualizationType.TRAVERSAL_TRAIL, result.getVisualizationType());
+    }
+
+    @Test
+    void slugBasedBuiltinForwardsVisualizationType() {
+        AlgorithmDefinition def = builtin("dijkstra");
+        def.setVisualizationType(com.graphapp.model.VisualizationType.FINAL_PATH);
+        when(algorithmDefinitionRepository.findByBuiltinServiceName("dijkstra"))
+                .thenReturn(Optional.of(def));
+        when(shortestPathService.dijkstra(10L, "A", "C"))
+                .thenReturn(AlgorithmResult.builder()
+                        .success(true).path(List.of("A", "B", "C")).build());
+
+        AlgorithmResult result = dispatcher.execute(
+                AlgorithmExecuteRequest.builder()
+                        .slug("dijkstra").graphId(10L).sourceVertex("A").targetVertex("C").build());
+
+        assertEquals(com.graphapp.model.VisualizationType.FINAL_PATH, result.getVisualizationType());
+    }
+
+    @Test
+    void contributedAlgorithmForwardsVisualizationType() {
+        AlgorithmDefinition def = contributed(Language.PYTHON);
+        def.setName("My Contributed Algo");
+        def.setVisualizationType(com.graphapp.model.VisualizationType.FINAL_PATH);
+        when(algorithmDefinitionRepository.findById(20L)).thenReturn(Optional.of(def));
+        when(graphRepository.findById(20L)).thenReturn(Optional.empty());
+        when(codeExecutionService.execute(eq(Language.PYTHON), any(), any()))
+                .thenReturn(CodeExecutionResult.builder()
+                        .success(true)
+                        .stdout("{\"path\":[\"A\",\"B\"]}")
+                        .build());
+
+        AlgorithmResult result = dispatcher.execute(
+                AlgorithmExecuteRequest.builder().algorithmId(20L).graphId(20L).build());
+
+        assertEquals(com.graphapp.model.VisualizationType.FINAL_PATH, result.getVisualizationType());
+    }
+
     private AlgorithmDefinition builtin(String name) {
         AlgorithmDefinition def = new AlgorithmDefinition();
         def.setSource(AlgorithmSource.BUILTIN);
