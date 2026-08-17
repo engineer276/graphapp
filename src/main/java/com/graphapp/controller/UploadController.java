@@ -40,7 +40,7 @@ public class UploadController {
         }
 
         try {
-            Path uploadPath = Paths.get(cvUploadDir);
+            Path uploadPath = Paths.get(cvUploadDir).toAbsolutePath();
             if (!Files.exists(uploadPath)) {
                 Files.createDirectories(uploadPath);
             }
