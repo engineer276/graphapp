@@ -21,9 +21,11 @@ public interface UserService {
 
     List<RoleUpgradeRequestDTO> listRoleRequests();
 
+    RoleUpgradeRequestDTO getMyRoleRequest(Long userId);
+
     RoleUpgradeRequestDTO approveRoleRequest(Long requestId, Long adminId);
 
-    RoleUpgradeRequestDTO rejectRoleRequest(Long requestId, Long adminId);
+    RoleUpgradeRequestDTO rejectRoleRequest(Long requestId, Long adminId, String reviewNote);
 
     void deleteUser(Long userId);
 

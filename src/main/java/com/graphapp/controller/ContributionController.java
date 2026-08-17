@@ -20,7 +20,7 @@ import java.util.Map;
 @RestController
 @RequestMapping("/api/contributor/algorithms")
 @RequiredArgsConstructor
-@PreAuthorize("hasRole('CONTRIBUTOR')")
+@PreAuthorize("hasAnyRole('CONTRIBUTOR','ADMIN')")
 public class ContributionController {
 
     private final AlgorithmContributionService contributionService;

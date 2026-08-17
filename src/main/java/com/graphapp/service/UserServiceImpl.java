@@ -16,8 +16,10 @@ import lombok.RequiredArgsConstructor;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
 import org.springframework.data.jpa.domain.Specification;
+import org.springframework.http.HttpStatus;
 import org.springframework.security.core.context.SecurityContextHolder;
 import org.springframework.stereotype.Service;
+import org.springframework.web.server.ResponseStatusException;
 
 import java.time.LocalDateTime;
 import java.util.ArrayList;
@@ -31,6 +33,7 @@ public class UserServiceImpl implements UserService {
     private final UserRepository userRepository;
     private final RoleUpgradeRequestRepository roleUpgradeRequestRepository;
     private final ActivityLogService activityLogService;
+    private final NotificationService notificationService;
 
     @Override
     public Page<UserDTO> listUsers(String search, String role, String status, Pageable pageable) {
@@ -84,6 +87,14 @@ public class UserServiceImpl implements UserService {
     }
 
     @Override
+    public RoleUpgradeRequestDTO getMyRoleRequest(Long userId) {
+        return roleUpgradeRequestRepository.findTopByUserIdOrderByCreatedAtDesc(userId)
+                .map(this::toUpgradeDto)
+                .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND,
+                        "No role request found for user: " + userId));
+    }
+
+    @Override
     public RoleUpgradeRequestDTO approveRoleRequest(Long requestId, Long adminId) {
         RoleUpgradeRequest request = roleUpgradeRequestRepository.findById(requestId)
                 .orElseThrow(() -> new RuntimeException("Request not found: " + requestId));
@@ -98,19 +109,29 @@ public class UserServiceImpl implements UserService {
         userRepository.save(user);
         activityLogService.log(ActivityAction.ROLE_UPGRADE_APPROVED, request.getUserId(), "USER",
                 request.getUserId(), "Approved upgrade to " + request.getRequestedRole());
+        notificationService.createNotification(request.getUserId(), "ROLE_UPGRADE_APPROVED",
+                "Role upgrade approved",
+                "Your request to become " + request.getRequestedRole().name() + " has been approved.",
+                request.getId());
         return toUpgradeDto(saved);
     }
 
     @Override
-    public RoleUpgradeRequestDTO rejectRoleRequest(Long requestId, Long adminId) {
+    public RoleUpgradeRequestDTO rejectRoleRequest(Long requestId, Long adminId, String reviewNote) {
         RoleUpgradeRequest request = roleUpgradeRequestRepository.findById(requestId)
                 .orElseThrow(() -> new RuntimeException("Request not found: " + requestId));
         request.setStatus(UpgradeStatus.REJECTED);
         request.setReviewedBy(adminId);
+        request.setReviewNote(reviewNote);
         request.setReviewedAt(LocalDateTime.now());
         RoleUpgradeRequest saved = roleUpgradeRequestRepository.save(request);
         activityLogService.log(ActivityAction.ROLE_UPGRADE_REJECTED, request.getUserId(), "USER",
                 request.getUserId(), "Rejected upgrade to " + request.getRequestedRole());
+        notificationService.createNotification(request.getUserId(), "ROLE_UPGRADE_REJECTED",
+                "Role upgrade rejected",
+                "Your request to become " + request.getRequestedRole().name() + " was rejected."
+                        + (reviewNote != null && !reviewNote.isBlank() ? " Reason: " + reviewNote : ""),
+                request.getId());
         return toUpgradeDto(saved);
     }
 

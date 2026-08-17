@@ -2,17 +2,29 @@ package com.graphapp.controller;
 
 import com.graphapp.dto.RoleUpgradeRequestDTO;
 import com.graphapp.dto.UserDTO;
+import com.graphapp.model.RoleUpgradeRequest;
+import com.graphapp.repository.RoleUpgradeRequestRepository;
 import com.graphapp.service.AuthService;
 import com.graphapp.service.UserService;
 import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
+import org.springframework.beans.factory.annotation.Value;
+import org.springframework.core.io.FileSystemResource;
+import org.springframework.core.io.Resource;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
+import org.springframework.http.HttpHeaders;
+import org.springframework.http.HttpStatus;
+import org.springframework.http.MediaType;
 import org.springframework.http.ResponseEntity;
 import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.security.core.context.SecurityContextHolder;
 import org.springframework.web.bind.annotation.*;
+import org.springframework.web.server.ResponseStatusException;
 
+import java.nio.file.Files;
+import java.nio.file.Path;
+import java.nio.file.Paths;
 import java.util.List;
 import java.util.Map;
 
@@ -24,6 +36,10 @@ public class UserController {
 
     private final UserService userService;
     private final AuthService authService;
+    private final RoleUpgradeRequestRepository roleUpgradeRequestRepository;
+
+    @Value("${app.upload.cv-dir:uploads/cv}")
+    private String cvUploadDir;
 
     @GetMapping("/users")
     public ResponseEntity<Page<UserDTO>> listUsers(
@@ -79,9 +95,36 @@ public class UserController {
     }
 
     @PostMapping("/role-requests/{id}/reject")
-    public ResponseEntity<RoleUpgradeRequestDTO> rejectRoleRequest(@PathVariable Long id) {
+    public ResponseEntity<RoleUpgradeRequestDTO> rejectRoleRequest(
+            @PathVariable Long id, @RequestBody Map<String, String> body) {
         Long adminId = currentUserId();
-        return ResponseEntity.ok(userService.rejectRoleRequest(id, adminId));
+        return ResponseEntity.ok(userService.rejectRoleRequest(id, adminId, body.get("reviewNote")));
+    }
+
+    @GetMapping("/role-requests/{id}/cv")
+    public ResponseEntity<Resource> serveCv(@PathVariable Long id) {
+        RoleUpgradeRequest request = roleUpgradeRequestRepository.findById(id)
+                .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, "Role request not found"));
+
+        String cvFilePath = request.getCvFilePath();
+        if (cvFilePath == null || cvFilePath.isBlank()
+                || cvFilePath.contains("/") || cvFilePath.contains("\\") || cvFilePath.contains("..")) {
+            throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "Invalid CV path");
+        }
+
+        Path baseDir = Paths.get(cvUploadDir).toAbsolutePath().normalize();
+        Path file = baseDir.resolve(cvFilePath).normalize();
+        if (!file.startsWith(baseDir)) {
+            throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "Invalid CV path");
+        }
+        if (!Files.exists(file) || !Files.isReadable(file)) {
+            throw new ResponseStatusException(HttpStatus.NOT_FOUND, "CV file not found");
+        }
+
+        return ResponseEntity.ok()
+                .contentType(MediaType.APPLICATION_PDF)
+                .header(HttpHeaders.CONTENT_DISPOSITION, "inline; filename=\"cv.pdf\"")
+                .body(new FileSystemResource(file));
     }
 
     private Long currentUserId() {
