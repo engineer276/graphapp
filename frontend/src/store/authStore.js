@@ -8,7 +8,7 @@ const USER_KEY = 'graphgen_user';
 // Dashboard each role is redirected to after a successful login.
 export const ROLE_REDIRECT = {
   admin: '/admin/dashboard',
-  contributor: '/contributor/algorithms',
+  contributor: '/user/algorithms',
   user: '/user/graphs',
 };
 

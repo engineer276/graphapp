@@ -52,7 +52,7 @@ const AlgorithmList = () => {
           <p className="text-gray-600">Algorithms you have submitted for review</p>
         </div>
         <button
-          onClick={() => navigate('/contributor/algorithms/new')}
+          onClick={() => navigate('/user/algorithms/new')}
           className="btn-primary flex items-center gap-2"
         >
           <Plus className="w-4 h-4" />
@@ -120,7 +120,7 @@ const AlgorithmList = () => {
                   <td className="p-4 text-gray-500">{fmtDate(a.createdAt)}</td>
                   <td className="p-4">
                     <button
-                      onClick={() => navigate(`/contributor/algorithms/${a.id}/edit`)}
+                      onClick={() => navigate(`/user/algorithms/${a.id}/edit`)}
                       className="text-gray-400 hover:text-primary-600"
                       title="Edit"
                     >

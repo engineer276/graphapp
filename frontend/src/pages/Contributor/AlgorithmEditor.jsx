@@ -161,7 +161,7 @@ const AlgorithmEditor = () => {
         }
         toast.success('Draft saved');
       }
-      navigate('/contributor/algorithms');
+      navigate('/user/algorithms');
     } catch (err) {
       toast.error(err?.response?.data?.message || 'Save failed');
     } finally {
@@ -176,7 +176,7 @@ const AlgorithmEditor = () => {
     try {
       await contributionAPI.delete(id);
       toast.success('Algorithm deleted');
-      navigate('/contributor/algorithms');
+      navigate('/user/algorithms');
     } catch (err) {
       toast.error(err?.response?.data?.message || 'Delete failed');
     } finally {
@@ -259,7 +259,7 @@ const AlgorithmEditor = () => {
   return (
     <div className="space-y-6">
       <button
-        onClick={() => navigate('/contributor/algorithms')}
+        onClick={() => navigate('/user/algorithms')}
         className="flex items-center gap-1 text-sm text-gray-500 hover:text-gray-700"
       >
         <ArrowLeft className="w-4 h-4" /> Back to Algorithms

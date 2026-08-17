@@ -139,7 +139,7 @@ export default function Notifications() {
     markAsRead(notification.id);
     if (notification.relatedId) {
       if (notification.type.startsWith('ALGORITHM_')) {
-        navigate(`/contributor/algorithms/${notification.relatedId}/edit`);
+        navigate(`/user/algorithms/${notification.relatedId}/edit`);
       }
     }
   };

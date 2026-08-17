@@ -50,7 +50,7 @@ export default function NotificationBell() {
   const handleClick = (notification) => {
     markAsRead(notification.id);
     if (notification.relatedId && notification.type.startsWith('ALGORITHM_')) {
-      navigate(`/contributor/algorithms/${notification.relatedId}/edit`);
+      navigate(`/user/algorithms/${notification.relatedId}/edit`);
       setShowDropdown(false);
     }
   };

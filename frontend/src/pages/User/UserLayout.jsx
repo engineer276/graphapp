@@ -1,14 +1,32 @@
 import React, { useState, useRef, useEffect } from 'react';
 import { NavLink, Outlet, useNavigate } from 'react-router-dom';
-import { LayoutDashboard, PlusCircle, History, Network, LogOut, User as UserIcon } from 'lucide-react';
+import { LayoutDashboard, PlusCircle, History, Network, LogOut, User as UserIcon, ListChecks } from 'lucide-react';
 import { useAuthStore } from '../../store/authStore';
 import NotificationBell from '../../components/NotificationBell';
 
-const NAV = [
+const BASE_NAV = [
   { to: '/user/graphs', label: 'My Graphs', icon: LayoutDashboard, end: false },
   { to: '/user/graphs/new', label: 'Create New', icon: PlusCircle, end: true },
   { to: '/user/history', label: 'History', icon: History, end: true },
 ];
+
+const CONTRIBUTOR_NAV = [
+  { to: '/user/algorithms', label: 'My Algorithms', icon: ListChecks, end: false },
+  { to: '/user/algorithms/new', label: 'Submit Algorithm', icon: PlusCircle, end: true },
+];
+
+function navFor(role) {
+  if (role === 'contributor' || role === 'admin') {
+    return [...BASE_NAV, ...CONTRIBUTOR_NAV];
+  }
+  return BASE_NAV;
+}
+
+const ROLE_BADGE = {
+  user: 'bg-blue-100 text-blue-700',
+  contributor: 'bg-teal-100 text-teal-700',
+  admin: 'bg-purple-100 text-purple-700',
+};
 
 function initials(name) {
   if (!name) return '?';
@@ -48,7 +66,7 @@ const UserLayout = () => {
             <span className="text-lg font-bold text-gray-900">GraphGen</span>
           </div>
           <nav className="flex items-center gap-1">
-            {NAV.map((item) => (
+            {navFor(user?.role).map((item) => (
               <NavLink
                 key={item.to}
                 to={item.to}
@@ -93,7 +111,7 @@ const UserLayout = () => {
               <div className="border-b border-surface-variant px-4 py-3">
                 <p className="truncate text-sm font-medium text-gray-900">{user?.name}</p>
                 <p className="truncate text-xs text-gray-400">{user?.email}</p>
-                <p className="mt-1 inline-block rounded-full bg-surface-container px-2 py-0.5 text-xs capitalize text-primary-700">
+                <p className={`mt-1 inline-block rounded-full px-2 py-0.5 text-xs capitalize ${ROLE_BADGE[user?.role] || ROLE_BADGE.user}`}>
                   {user?.role}
                 </p>
               </div>

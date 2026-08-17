@@ -167,7 +167,7 @@ export default function ProfilePage() {
           {user?.role === 'contributor' && (
             <button
               type="button"
-              onClick={() => navigate('/contributor/algorithms')}
+              onClick={() => navigate('/user/algorithms')}
               className="flex w-full items-center gap-3 rounded-lg border border-[#1E2330] bg-[#0B0E14] px-4 py-3 text-left text-sm text-[#E8EDF5] transition-colors hover:border-[#6366F1]/50"
             >
               <Code className="h-5 w-5 text-[#6366F1]" />

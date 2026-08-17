@@ -18,8 +18,8 @@ const ROLE_NAV = {
     { to: '/user/history', label: 'History' },
   ],
   contributor: [
-    { to: '/contributor/algorithms', label: 'My Algorithms' },
-    { to: '/contributor/algorithms/new', label: 'Submit New' },
+    { to: '/user/algorithms', label: 'My Algorithms' },
+    { to: '/user/algorithms/new', label: 'Submit New' },
   ],
 };
 

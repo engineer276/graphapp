@@ -69,8 +69,9 @@ export const userAPI = {
   delete: (id) => api.delete(`/admin/users/${id}`),
   deleteBulk: (ids) => api.delete('/admin/users/bulk', { data: { ids } }),
   listRoleRequests: () => api.get('/admin/role-requests'),
+  getRoleRequestCv: (id) => api.get(`/admin/role-requests/${id}/cv`, { responseType: 'blob' }),
   approveRoleRequest: (id) => api.post(`/admin/role-requests/${id}/approve`),
-  rejectRoleRequest: (id) => api.post(`/admin/role-requests/${id}/reject`),
+  rejectRoleRequest: (id, reviewNote) => api.post(`/admin/role-requests/${id}/reject`, { reviewNote }),
 };
 
 export const algorithmRegistryAPI = {
@@ -100,6 +101,7 @@ export const adminAPI = {
 export const profileAPI = {
   update: (data) => api.put('/auth/profile', data),
   requestUpgrade: (data) => api.post('/user/request-upgrade', data),
+  getMyRoleRequest: () => api.get('/user/role-request'),
 };
 
 export const exportAPI = {

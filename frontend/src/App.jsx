@@ -1,5 +1,5 @@
 import React from 'react';
-import { BrowserRouter as Router, Routes, Route, Navigate } from 'react-router-dom';
+import { BrowserRouter as Router, Routes, Route, Navigate, Outlet } from 'react-router-dom';
 import { Toaster } from 'react-hot-toast';
 
 import PublicLanding from './pages/PublicLanding';
@@ -15,7 +15,6 @@ import GraphList from './pages/User/GraphList';
 import GraphBuilder from './pages/User/GraphBuilder';
 import GraphViewer from './pages/User/GraphViewer';
 import GraphHistory from './pages/User/GraphHistory';
-import ContributorLayout from './pages/Contributor/ContributorLayout';
 import AlgorithmList from './pages/Contributor/AlgorithmList';
 import AlgorithmEditor from './pages/Contributor/AlgorithmEditor';
 
@@ -85,7 +84,7 @@ function App() {
         <Route
           path="/user"
           element={
-            <ProtectedRoute roles={['user']}>
+            <ProtectedRoute roles={['user', 'contributor']}>
               <UserLayout />
             </ProtectedRoute>
           }
@@ -95,20 +94,12 @@ function App() {
           <Route path="graphs/new" element={<GraphBuilder />} />
           <Route path="graphs/:id" element={<GraphViewer />} />
           <Route path="history" element={<GraphHistory />} />
-        </Route>
 
-        <Route
-          path="/contributor"
-          element={
-            <ProtectedRoute roles={['contributor']}>
-              <ContributorLayout />
-            </ProtectedRoute>
-          }
-        >
-          <Route index element={<Navigate to="algorithms" replace />} />
-          <Route path="algorithms" element={<AlgorithmList />} />
-          <Route path="algorithms/new" element={<AlgorithmEditor />} />
-          <Route path="algorithms/:id/edit" element={<AlgorithmEditor />} />
+          <Route element={<ProtectedRoute roles={['contributor', 'admin']}><Outlet /></ProtectedRoute>}>
+            <Route path="algorithms" element={<AlgorithmList />} />
+            <Route path="algorithms/new" element={<AlgorithmEditor />} />
+            <Route path="algorithms/:id/edit" element={<AlgorithmEditor />} />
+          </Route>
         </Route>
 
         <Route path="*" element={<Navigate to="/" replace />} />
