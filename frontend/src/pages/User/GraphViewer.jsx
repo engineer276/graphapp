@@ -125,8 +125,13 @@ const GraphViewer = () => {
       .map(s => s.nodeId || s.toNodeId || s.fromNodeId || s.description || '')
       .filter(Boolean);
 
+    // Shortest-path with a non-empty path gets one extra "reveal" step at the end
+    const hasPath = algorithmResult.path && algorithmResult.path.length > 0;
+
     return {
-      totalSteps: stepCount || (algorithmResult.path || []).length || 0,
+      totalSteps: (derivedKind === 'path' && stepCount > 0 && hasPath)
+        ? stepCount + 1  // +1 for the path reveal step
+        : stepCount || (algorithmResult.path || []).length || 0,
       traversalOrder,
       kind: derivedKind,
       path: algorithmResult.path || [],   // keep path — never zero it

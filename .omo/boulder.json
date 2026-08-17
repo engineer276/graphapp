@@ -1,6 +1,6 @@
 ﻿{
     "schema_version":  2,
-    "active_work_id":  "shortest-path-end-reveal",
+    "active_work_id":  "shortest-path-result-reveal",
     "works":  {
                   "usecase-diagram-357d6a9d":  {
                                                    "work_id":  "usecase-diagram-357d6a9d",
@@ -94,7 +94,78 @@
                                                       "ended_at":  "2026-08-15T06:57:32.998Z",
                                                       "elapsed_ms":  5428973
                                                   },
-                  "shortest-path-end-reveal":  {
+"shortest-path-result-reveal":  {
+                                                        "work_id":  "shortest-path-result-reveal",
+                                                        "active_plan":  "D:\\graphappbackup\\graphapp\\.omo\\plans\\shortest-path-result-reveal.md",
+                                                        "plan_name":  "shortest-path-result-reveal",
+                                                        "status":  "completed",
+                                                        "started_at":  "2026-08-16T10:19:51.907Z",
+                                                        "updated_at":  "2026-08-16T11:24:06.194Z",
+                                                        "ended_at":  "2026-08-16T11:24:06.194Z",
+                                                        "session_ids":  [
+                                                                            "opencode:ses_ffc31b415ffeicfYaOewg0hFxF"
+                                                                        ],
+                                                        "session_origins":  {
+                                                                                "opencode:ses_ffc31b415ffeicfYaOewg0hFxF":  "direct"
+                                                                            },
+                                                        "agent":  "atlas",
+                                                        "task_sessions":  {
+                                                                            "todo:1":  {
+                                                                                           "task_key":  "todo:1",
+                                                                                           "task_label":  "1",
+                                                                                           "task_title":  "Add ShortestPathResult component to ResultsViewer.jsx",
+                                                                                           "session_id":  "opencode:ses_ff5e51a29ffe1c1hpxMLpusntI",
+                                                                                           "agent":  "Sisyphus-Junior",
+                                                                                           "category":  "visual-engineering",
+                                                                                           "started_at":  "2026-08-16T10:20:00.000Z",
+                                                                                           "status":  "completed",
+                                                                                           "updated_at":  "2026-08-16T10:25:24.000Z",
+                                                                                           "ended_at":  "2026-08-16T10:25:24.000Z",
+                                                                                           "elapsed_ms":  324000
+                                                                                       },
+                                                                            "todo:2":  {
+                                                                                           "task_key":  "todo:2",
+                                                                                           "task_label":  "2",
+                                                                                           "task_title":  "Add 1 to totalSteps in GraphViewer.jsx",
+                                                                                           "session_id":  "opencode:ses_ff5e4b066ffecNEQJPQJfR35Am",
+                                                                                           "agent":  "Sisyphus-Junior",
+                                                                                           "category":  "visual-engineering",
+                                                                                           "started_at":  "2026-08-16T10:20:00.000Z",
+                                                                                           "status":  "completed",
+                                                                                           "updated_at":  "2026-08-16T10:24:27.000Z",
+                                                                                           "ended_at":  "2026-08-16T10:24:27.000Z",
+                                                                                           "elapsed_ms":  267000
+                                                                                       },
+                                                                            "todo:3":  {
+                                                                                           "task_key":  "todo:3",
+                                                                                           "task_label":  "3",
+                                                                                           "task_title":  "Polish reveal-step highlight in GraphCanvas.jsx",
+                                                                                           "session_id":  "opencode:ses_ff5c69ab1ffejt9UUyY0Rpreg7",
+                                                                                           "agent":  "Sisyphus-Junior",
+                                                                                           "category":  "visual-engineering",
+                                                                                           "started_at":  "2026-08-16T10:20:00.000Z",
+                                                                                           "status":  "completed",
+                                                                                           "updated_at":  "2026-08-16T10:56:15.000Z",
+                                                                                           "ended_at":  "2026-08-16T10:56:15.000Z",
+                                                                                           "elapsed_ms":  2175000
+                                                                                       },
+                                                                            "todo:4":  {
+                                                                                           "task_key":  "todo:4",
+                                                                                           "task_label":  "4",
+                                                                                           "task_title":  "Verify - build/lint + 3 manual browser tests",
+                                                                                           "session_id":  "opencode:ses_ff5bf5c9affe3wJ0pdS7JX3HQw",
+                                                                                           "agent":  "Sisyphus-Junior",
+                                                                                           "category":  "unspecified-high",
+                                                                                           "started_at":  "2026-08-16T10:57:00.000Z",
+                                                                                           "status":  "completed",
+                                                                                           "updated_at":  "2026-08-16T11:13:27.000Z",
+                                                                                           "ended_at":  "2026-08-16T11:13:27.000Z",
+                                                                                           "elapsed_ms":  987000
+                                                                                       }
+                                                                         },
+                                                        "elapsed_ms":  3854287
+                                                    },
+                   "shortest-path-end-reveal":  {
                                                    "work_id":  "shortest-path-end-reveal",
                                                    "active_plan":  "D:\\graphappbackup\\graphapp\\.omo\\plans\\shortest-path-end-reveal.md",
                                                    "plan_name":  "shortest-path-end-reveal",
@@ -113,17 +184,70 @@
                                                                      }
                                                }
               },
-    "active_plan":  "D:\\graphappbackup\\graphapp\\.omo\\plans\\shortest-path-end-reveal.md",
-    "started_at":  "2026-08-15T07:37:29.718Z",
-    "status":  "active",
-    "updated_at":  "2026-08-15T07:37:29.718Z",
+    "active_plan":  "D:\\graphappbackup\\graphapp\\.omo\\plans\\shortest-path-result-reveal.md",
+    "started_at":  "2026-08-16T10:19:51.907Z",
+    "status":  "completed",
+    "updated_at":  "2026-08-16T11:24:06.194Z",
+    "ended_at":  "2026-08-16T11:24:06.194Z",
+    "elapsed_ms":  3854287,
     "session_ids":  [
                         "opencode:ses_ffc31b415ffeicfYaOewg0hFxF"
                     ],
-    "plan_name":  "shortest-path-end-reveal",
+    "plan_name":  "shortest-path-result-reveal",
     "task_sessions":  {
-
-                      },
+                          "todo:1":  {
+                                         "task_key":  "todo:1",
+                                         "task_label":  "1",
+                                         "task_title":  "Add ShortestPathResult component to ResultsViewer.jsx",
+                                         "session_id":  "opencode:ses_ff5e51a29ffe1c1hpxMLpusntI",
+                                         "agent":  "Sisyphus-Junior",
+                                         "category":  "visual-engineering",
+                                         "started_at":  "2026-08-16T10:20:00.000Z",
+                                         "status":  "completed",
+                                         "updated_at":  "2026-08-16T10:25:24.000Z",
+                                         "ended_at":  "2026-08-16T10:25:24.000Z",
+                                         "elapsed_ms":  324000
+                                     },
+                          "todo:2":  {
+                                         "task_key":  "todo:2",
+                                         "task_label":  "2",
+                                         "task_title":  "Add 1 to totalSteps in GraphViewer.jsx",
+                                         "session_id":  "opencode:ses_ff5e4b066ffecNEQJPQJfR35Am",
+                                         "agent":  "Sisyphus-Junior",
+                                         "category":  "visual-engineering",
+                                         "started_at":  "2026-08-16T10:20:00.000Z",
+                                         "status":  "completed",
+                                         "updated_at":  "2026-08-16T10:24:27.000Z",
+                                         "ended_at":  "2026-08-16T10:24:27.000Z",
+                                         "elapsed_ms":  267000
+                                     },
+                          "todo:3":  {
+                                         "task_key":  "todo:3",
+                                         "task_label":  "3",
+                                         "task_title":  "Polish reveal-step highlight in GraphCanvas.jsx",
+                                         "session_id":  "opencode:ses_ff5c69ab1ffejt9UUyY0Rpreg7",
+                                         "agent":  "Sisyphus-Junior",
+                                         "category":  "visual-engineering",
+                                         "started_at":  "2026-08-16T10:20:00.000Z",
+                                         "status":  "completed",
+                                         "updated_at":  "2026-08-16T10:56:15.000Z",
+                                         "ended_at":  "2026-08-16T10:56:15.000Z",
+                                         "elapsed_ms":  2175000
+                                     },
+                          "todo:4":  {
+                                         "task_key":  "todo:4",
+                                         "task_label":  "4",
+                                         "task_title":  "Verify - build/lint + 3 manual browser tests",
+                                         "session_id":  "opencode:ses_ff5bf5c9affe3wJ0pdS7JX3HQw",
+                                         "agent":  "Sisyphus-Junior",
+                                         "category":  "unspecified-high",
+                                         "started_at":  "2026-08-16T10:57:00.000Z",
+                                         "status":  "completed",
+                                         "updated_at":  "2026-08-16T11:13:27.000Z",
+                                         "ended_at":  "2026-08-16T11:13:27.000Z",
+                                         "elapsed_ms":  987000
+                                     }
+                       },
     "agent":  "atlas",
     "session_origins":  {
                             "opencode:ses_ffc31b415ffeicfYaOewg0hFxF":  "direct"

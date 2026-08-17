@@ -513,6 +513,42 @@ const TraversalStepsViewer = ({ result }) => {
 };
 
 /* =======================
+   Shortest Path Result (Dijkstra/Bellman-Ford/A*)
+======================= */
+const ShortestPathResult = ({ result }) => {
+  if (!isShortestPathSteps(result) || !result.path || result.path.length === 0) return null;
+
+  return (
+    <div className="card">
+      <h4 className="font-bold text-lg mb-4 flex items-center gap-2">
+        <Route className="w-5 h-5 text-cyan-600" />
+        Đường đi ngắn nhất
+      </h4>
+
+      <div className="flex items-center gap-1.5 flex-wrap">
+        {result.path.map((v, i) => (
+          <React.Fragment key={i}>
+            <span className="px-3 py-1 bg-cyan-100 text-cyan-700 rounded font-medium text-sm">
+              {v}
+            </span>
+            {i < result.path.length - 1 && (
+              <ArrowRight className="w-4 h-4 text-cyan-400 flex-shrink-0" />
+            )}
+          </React.Fragment>
+        ))}
+      </div>
+
+      {result.totalWeight != null && (
+        <div className="mt-4 bg-cyan-600 text-white rounded-lg p-3 flex justify-between text-sm">
+          <span>Tổng trọng số</span>
+          <span className="font-bold">{result.totalWeight.toFixed(2)}</span>
+        </div>
+      )}
+    </div>
+  );
+};
+
+/* =======================
    PageRank
 ======================= */
 const isPageRankResult = (data) =>
@@ -912,6 +948,8 @@ const ResultsViewer = ({ result }) => {
           </div>
 
           <TraversalStepsViewer result={result} />
+
+          <ShortestPathResult result={result} />
 
           <PathResult result={result} />
 

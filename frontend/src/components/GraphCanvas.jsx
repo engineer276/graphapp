@@ -217,6 +217,9 @@ const GraphCanvas = forwardRef(({
   /* =======================
       Highlight application
   ======================= */
+  // FINAL_PATH reveal: extra frame beyond `steps` (GraphViewer totalSteps = steps.length + 1)
+  const isPathReveal = visualizationType === 'FINAL_PATH' && steps.length > 0 && currentStep === steps.length;
+
   const applyHighlights = useCallback(() => {
     const cy = cyRef.current;
     if (!cy || cy.elements().length === 0) return;
@@ -297,8 +300,15 @@ const GraphCanvas = forwardRef(({
 
     cy.nodes().forEach(n => {
       const id = n.id();
+      n.style({ 'opacity': isPathReveal && !hlNodes.has(id) ? 0.35 : 1 });
       const isCP = n.data('constraintData')?.domain;
-      if (nodeScores && scoreDomain) {
+      if (isPathReveal && hlNodes.has(id)) {
+        n.style({
+          'background-color': colors.primary,
+          'border-color': '#ffffff',
+          'border-width': 6
+        });
+      } else if (nodeScores && scoreDomain) {
         const entry = nodeScores[id];
         const score = typeof entry?.score === 'number'
           ? entry.score
@@ -372,7 +382,11 @@ const GraphCanvas = forwardRef(({
 
     cy.edges().forEach(e => {
       const id = e.id();
-      if (visualizationType === 'FINAL_SUBGRAPH' && hlEdgeKeys.has(id)) {
+      if (isPathReveal && hlEdgeKeys.has(id)) {
+        e.style({ 'line-color': colors.primary, 'width': 7, 'opacity': 1, 'line-style': 'solid' });
+      } else if (isPathReveal) {
+        e.style({ 'opacity': 0.3 });
+      } else if (visualizationType === 'FINAL_SUBGRAPH' && hlEdgeKeys.has(id)) {
         e.style({ 'line-color': '#e11d48', 'width': 5, 'opacity': 1, 'line-style': 'solid' });
       } else if (backtrackEdgeKeys.has(id)) {
         e.style({ 'line-color': BACKTRACK_COLOR.primary, 'width': 5, 'opacity': 1 });
@@ -384,7 +398,7 @@ const GraphCanvas = forwardRef(({
         e.style({ 'line-color': '#94a3b8', 'opacity': 0.7 });
       }
     });
-  }, [highlightPath, highlightEdges, mstEdges, steps, currentStep, colors, visualizationType, graph, nodeScores, nodeColors, scoreDomain, nodeMetric, metricMin, metricMax, clusterResult]);
+  }, [highlightPath, highlightEdges, mstEdges, steps, currentStep, isPathReveal, colors, visualizationType, graph, nodeScores, nodeColors, scoreDomain, nodeMetric, metricMin, metricMax, clusterResult]);
 
   /* =======================
       D3 overlay (glow)
@@ -396,6 +410,7 @@ const GraphCanvas = forwardRef(({
     if (!cy || cy.elements().length === 0) return;
     const isDirected = graph?.type === 'DIRECTED';
 
+    const hlNodes = new Set(highlightPath.map(String));
     const hlEdgeKeys = new Set([
       ...highlightEdges.map(String),
       ...mstEdges.map(e => edgeKey(e.from, e.to, isDirected))
@@ -436,6 +451,24 @@ const GraphCanvas = forwardRef(({
       }
     }
 
+    // FINAL_PATH reveal: pulse glow ring on every path node
+    if (isPathReveal) {
+      hlNodes.forEach(nodeId => {
+        const n = cy.getElementById(nodeId);
+        if (n && n.length) {
+          const pos = n.renderedPosition();
+          svg.append('circle')
+            .attr('cx', pos.x).attr('cy', pos.y)
+            .attr('r', 22)
+            .attr('fill', colors.primary)
+            .attr('fill-opacity', 0.35)
+            .transition().duration(400)
+            .attr('r', 30)
+            .attr('fill-opacity', 0.05);
+        }
+      });
+    }
+
     cy.edges().forEach(edge => {
       if (!hlEdgeKeys.has(edge.id())) return;
       const p1 = edge.source().renderedPosition();
@@ -445,10 +478,10 @@ const GraphCanvas = forwardRef(({
         .attr('x2', p2.x).attr('y2', p2.y)
         .attr('class', 'traversal-glow')
         .attr('stroke', colors.primary)
-        .attr('stroke-width', 5)
+        .attr('stroke-width', isPathReveal ? 8 : 5)
         .attr('stroke-opacity', 0)
         .transition().duration(400)
-        .attr('stroke-opacity', 0.8);
+        .attr('stroke-opacity', isPathReveal ? 0.9 : 0.8);
     });
 
     // D3 step-by-step: node indices → glow circles (Task 22)
