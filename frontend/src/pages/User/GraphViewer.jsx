@@ -155,9 +155,8 @@ const GraphViewer = () => {
       Reset playback on new result
   ======================= */
   useEffect(() => {
-    // Coloring/community results auto-play when their steps assign colors (shape-based, works for contributed too)
-    const isColoring = steps.some(s => s.type === 'ASSIGN_COLOR' || s.type === 'ASSIGN_COMMUNITY') && totalSteps > 0;
-    setIsPlaying(isColoring);
+    // Any step-by-step result auto-plays from step 0 (shortest-path/traversal/coloring/MST/community)
+    setIsPlaying(totalSteps > 0);
     setCurrentStep(0);
   }, [totalSteps, algorithmResult, steps]);
 
@@ -226,6 +225,7 @@ const GraphViewer = () => {
             pushNode(s.nodeId);
             pushNode(s.fromNodeId);
             pushNode(s.toNodeId);
+            if (s.data && Array.isArray(s.data.nodeIds)) s.data.nodeIds.forEach(pushNode);
             if (s.fromNodeId != null && s.toNodeId != null) {
               pushEdge(s.fromNodeId, s.toNodeId);
             }
@@ -243,6 +243,25 @@ const GraphViewer = () => {
         // Handles: array of edge strings ["A-B (1.50)"], array of {from,to} objects,
         // array of vertex strings ["A","B","C"] (clique → complete subgraph), and
         // legacy object-key results {mstEdges: [...]}/{edges: [...]}/{cliqueEdges: [...]}
+
+        // Built-in Kruskal/Prim now emit ADD_EDGE steps — accumulate the tree edge-by-edge for playback
+        if (steps.length > 0) {
+          const seen = new Set();
+          const nodes = new Set();
+          const mst = [];
+          for (let i = 0; i <= currentStep && i < steps.length; i++) {
+            const s = steps[i];
+            if (!s || s.fromNodeId == null || s.toNodeId == null) continue;
+            const k = edgeKey(String(s.fromNodeId), String(s.toNodeId), isDirected);
+            if (seen.has(k)) continue;
+            seen.add(k);
+            mst.push({ from: String(s.fromNodeId), to: String(s.toNodeId) });
+            nodes.add(String(s.fromNodeId));
+            nodes.add(String(s.toNodeId));
+          }
+          return { highlightPath: [...nodes], highlightEdges: [...seen], mstEdges: mst };
+        }
+
         const raw = algorithmResult?.result;
         let mst;
         if (Array.isArray(raw)) {
@@ -311,6 +330,7 @@ const GraphViewer = () => {
           pushNode(s.nodeId);
           pushNode(s.fromNodeId);
           pushNode(s.toNodeId);
+          if (s.data && Array.isArray(s.data.nodeIds)) s.data.nodeIds.forEach(pushNode);
           if (s.fromNodeId != null && s.toNodeId != null) {
             pushEdge(s.fromNodeId, s.toNodeId);
           }

@@ -230,6 +230,7 @@ public class ShortestPathService {
                     Map<String, Object> data = new HashMap<>();
                     data.put("stepNumber", steps.size() + 1);
                     data.put("updated", updatedVerts);
+                    data.put("nodeIds", updatedVerts); // frontend highlight keys
                     steps.add(AlgorithmStep.builder()
                             .type("ITERATION")
                             .data(data)

@@ -541,7 +541,10 @@ const GraphCanvas = forwardRef(({
       if (n && n.length) pts.push(n.renderedPosition());
     }
 
-    if (pts.length > 1) {
+    // Bellman-Ford ITERATION steps carry unrelated vertices — a connecting polyline would zigzag;
+    // FINAL_SUBGRAPH tree nodes are already edge-highlighted, the polyline adds nothing
+    const isIterationStep = currentStep >= 0 && currentStep < steps.length && steps[currentStep]?.type === 'ITERATION';
+    if (pts.length > 1 && !isIterationStep && visualizationType !== 'FINAL_SUBGRAPH') {
       const d = pts
         .map((p, i) => (i === 0 ? `M${p.x},${p.y}` : `L${p.x},${p.y}`))
         .join(' ');

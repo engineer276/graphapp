@@ -36,7 +36,7 @@ const CATEGORY_LABELS = {
 };
 
 const AlgorithmPanel = ({ graphId, vertices }) => {
-  const { runAlgorithm, loading: storeLoading, graphs } = useGraphStore();
+  const { runAlgorithm, loading: storeLoading } = useGraphStore();
   const { algorithms, loading: compatLoading, error, isOffline, retry } = useAlgorithmCompatibility(graphId);
   const [selectedSlug, setSelectedSlug] = useState('');
   const [paramValues, setParamValues] = useState({});
@@ -87,29 +87,33 @@ const AlgorithmPanel = ({ graphId, vertices }) => {
     });
 
     if (cannotLinkGraphId) {
-      let selectedGraph = graphs.find(g => g.id === cannotLinkGraphId);
-      if (!selectedGraph) {
-        try {
-          const res = await graphAPI.getById(cannotLinkGraphId);
-          selectedGraph = res.data;
-        } catch {
-          // skip validation — backend tolerates mismatched vertex labels
-          await runAlgorithm(currentAlgo, params);
-          return;
-        }
+      // Always fetch H fresh — list entries may be stale or lack vertices
+      let selectedGraph = null;
+      try {
+        const res = await graphAPI.getById(cannotLinkGraphId);
+        selectedGraph = res.data;
+      } catch {
+        // skip validation — backend tolerates mismatched vertex labels
+        await runAlgorithm(currentAlgo, params);
+        return;
       }
       if (!selectedGraph) {
         await runAlgorithm(currentAlgo, params);
         return;
       }
-      const normalizeLabels = (v) => (v || []).map(item => typeof item === 'string' ? item : item.label);
-      const currentLabels = normalizeLabels(vertices);
-      const selectedLabels = normalizeLabels(selectedGraph?.vertices);
-      const currentSet = new Set(currentLabels);
-      const selectedSet = new Set(selectedLabels);
-      if (currentLabels.length !== selectedLabels.length || currentSet.size !== selectedSet.size ||
-          !currentLabels.every(l => selectedSet.has(l))) {
-        toast.error('MUST-LINK and CANNOT-LINK graphs must share the same vertex set');
+      // Backend ConstrainedClusteringService silently drops H edges whose endpoints are
+      // not in G — block that case explicitly instead of requiring identical label sets
+      // (H may legitimately contain extra vertices, e.g. generated graphs of equal size).
+      const currentSet = new Set((vertices || []).map(item => typeof item === 'string' ? item : item.label));
+      const referenced = [...new Set(
+        (selectedGraph.edges || [])
+          .flatMap(e => [e.source ?? e.from, e.target ?? e.to])
+          .filter(Boolean)
+          .map(String)
+      )];
+      const missing = referenced.filter(l => !currentSet.has(l));
+      if (missing.length > 0) {
+        toast.error(`CANNOT-LINK graph (H) references vertices not in graph (G): ${missing.join(', ')}`);
         return;
       }
     }

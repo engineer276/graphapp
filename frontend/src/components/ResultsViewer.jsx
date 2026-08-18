@@ -252,6 +252,7 @@ const TraversalStepsViewer = ({ result }) => {
       case 'ITERATION': return <RefreshCw className="w-4 h-4" />;
       case 'INIT': return <Layers className="w-4 h-4" />;
       case 'MERGE': return <GitBranch className="w-4 h-4" />;
+      case 'ADD_EDGE': return <GitBranch className="w-4 h-4" />;
       case 'CONSTRAINT': return <Workflow className="w-4 h-4" />;
       case 'END': return <CheckCircle className="w-4 h-4" />;
       default: return <ArrowRight className="w-4 h-4" />;
@@ -269,6 +270,7 @@ const TraversalStepsViewer = ({ result }) => {
       case 'ITERATION': return 'bg-slate-500';
       case 'INIT': return 'bg-slate-500';
       case 'MERGE': return 'bg-teal-500';
+      case 'ADD_EDGE': return 'bg-emerald-500';
       case 'CONSTRAINT': return 'bg-orange-500';
       case 'END': return 'bg-emerald-600';
       default: return 'bg-gray-400';
@@ -286,6 +288,7 @@ const TraversalStepsViewer = ({ result }) => {
       case 'ITERATION': return 'bg-slate-50 border-slate-200';
       case 'INIT': return 'bg-slate-50 border-slate-200';
       case 'MERGE': return 'bg-teal-50 border-teal-200';
+      case 'ADD_EDGE': return 'bg-emerald-50 border-emerald-200';
       case 'CONSTRAINT': return 'bg-orange-50 border-orange-200';
       case 'END': return 'bg-emerald-50 border-emerald-200';
       default: return 'bg-gray-50 border-gray-200';
@@ -303,6 +306,7 @@ const TraversalStepsViewer = ({ result }) => {
       case 'ITERATION': return 'Vòng lặp';
       case 'INIT': return 'Khởi tạo';
       case 'MERGE': return 'Gộp cụm';
+      case 'ADD_EDGE': return 'Thêm cạnh';
       case 'CONSTRAINT': return 'Kiểm tra ràng buộc';
       case 'END': return 'Hoàn thành';
       default: return type;
