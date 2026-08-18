@@ -28,8 +28,20 @@ import java.util.Optional;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertTrue;
+import static org.junit.jupiter.api.Assertions.assertArrayEquals;
+import static org.junit.jupiter.api.Assertions.assertNotNull;
+import static org.junit.jupiter.api.Assertions.assertNull;
+import static org.junit.jupiter.api.Assertions.assertDoesNotThrow;
 import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.ArgumentMatchers.anyLong;
+import com.fasterxml.jackson.databind.JsonNode;
+import com.fasterxml.jackson.databind.ObjectMapper;
+import com.graphapp.model.Edge;
+import com.graphapp.model.Graph;
+import com.graphapp.model.GraphType;
+import com.graphapp.model.Vertex;
+import java.lang.reflect.Method;
+import java.util.ArrayList;
 import static org.mockito.ArgumentMatchers.eq;
 import static org.mockito.Mockito.when;
 
@@ -220,7 +232,8 @@ class AlgorithmExecutionDispatcherTest {
         AlgorithmResult result = dispatcher.execute(
                 AlgorithmExecuteRequest.builder().algorithmId(11L).graphId(11L).build());
 
-        assertTrue(result.isSuccess());
+        // non-JSON stdout is unusable for the frontend contract → success=false
+        assertFalse(result.isSuccess());
         assertTrue(result.getPath() == null);
     }
 
@@ -343,7 +356,159 @@ class AlgorithmExecutionDispatcherTest {
         assertEquals(com.graphapp.model.VisualizationType.FINAL_PATH, result.getVisualizationType());
     }
 
-    private AlgorithmDefinition builtin(String name) {
+
+    // === NEW: todo 7 - serializeGraph + executeContributed tests ===
+
+    private static final ObjectMapper OBJECT_MAPPER = new ObjectMapper();
+
+    @Test
+    void serializeGraph_emitsObjectVertices() throws Exception {
+        // Build domain Graph with vertices A,B,C and edges A-B(1.5), B-C(2.0)
+        Graph graph = Graph.builder()
+                .id(1L).name("test").type(GraphType.UNDIRECTED).weighted(true).build();
+        graph.setVertices(new ArrayList<>());
+        graph.setEdges(new ArrayList<>());
+        Vertex a = Vertex.builder().label("A").graph(graph).build();
+        Vertex b = Vertex.builder().label("B").graph(graph).build();
+        Vertex c = Vertex.builder().label("C").graph(graph).build();
+        graph.getVertices().addAll(java.util.List.of(a, b, c));
+        graph.getEdges().add(Edge.builder().source(a).target(b).weight(1.5).graph(graph).build());
+        graph.getEdges().add(Edge.builder().source(b).target(c).weight(2.0).graph(graph).build());
+
+        // Access private serializeGraph via reflection
+        Method serializeMethod = AlgorithmExecutionDispatcher.class
+                .getDeclaredMethod("serializeGraph", Graph.class, String.class, String.class);
+        serializeMethod.setAccessible(true);
+        String json = (String) serializeMethod.invoke(dispatcher, graph, "A", "C");
+
+        JsonNode root = OBJECT_MAPPER.readTree(json);
+        // vertices[0] should be {id:"A", label:"A"}, not a bare string
+        assertEquals("A", root.get("vertices").get(0).get("id").asText());
+        assertEquals("A", root.get("vertices").get(0).get("label").asText());
+        // edges[0] should be {from:"A", to:"B", weight:1.5}
+        assertEquals("A", root.get("edges").get(0).get("from").asText());
+        assertEquals("B", root.get("edges").get(0).get("to").asText());
+        assertEquals(1.5, root.get("edges").get(0).get("weight").asDouble(), 1e-9);
+        assertEquals("A", root.get("source").asText());
+        assertEquals("C", root.get("target").asText());
+    }
+
+    @Test
+    void serializeGraph_emptyGraph() throws Exception {
+        Graph graph = Graph.builder()
+                .id(2L).name("empty").type(GraphType.UNDIRECTED).weighted(true).build();
+        graph.setVertices(new ArrayList<>());
+        graph.setEdges(new ArrayList<>());
+
+        Method serializeMethod = AlgorithmExecutionDispatcher.class
+                .getDeclaredMethod("serializeGraph", Graph.class, String.class, String.class);
+        serializeMethod.setAccessible(true);
+        String json = (String) serializeMethod.invoke(dispatcher, graph, "A", "C");
+
+        JsonNode root = OBJECT_MAPPER.readTree(json);
+        assertEquals(0, root.get("vertices").size());
+        assertEquals(0, root.get("edges").size());
+        assertEquals("A", root.get("source").asText());
+        assertEquals("C", root.get("target").asText());
+    }
+
+    @Test
+    void executeContributed_parsesStructuredResult() {
+        AlgorithmDefinition def = contributed(Language.PYTHON);
+        when(algorithmDefinitionRepository.findById(30L)).thenReturn(Optional.of(def));
+        when(graphRepository.findById(30L)).thenReturn(Optional.empty());
+        when(codeExecutionService.execute(eq(Language.PYTHON), any(), any()))
+                .thenReturn(CodeExecutionResult.builder()
+                        .success(true)
+                        .stdout("{\"success\":true,\"path\":[\"A\",\"B\"],\"totalWeight\":2.0}")
+                        .build());
+
+        AlgorithmResult result = dispatcher.execute(
+                AlgorithmExecuteRequest.builder().algorithmId(30L).graphId(30L).build());
+
+        assertTrue(result.getResult() instanceof JsonNode);
+        assertEquals(List.of("A", "B"), result.getPath());
+        assertEquals(2.0, result.getTotalWeight(), 1e-9);
+        assertTrue(result.isSuccess());
+    }
+
+    @Test
+    void executeContributed_usesContributorStepsWhenPresent() {
+        AlgorithmDefinition def = contributed(Language.PYTHON);
+        when(algorithmDefinitionRepository.findById(31L)).thenReturn(Optional.of(def));
+        when(graphRepository.findById(31L)).thenReturn(Optional.empty());
+        when(codeExecutionService.execute(eq(Language.PYTHON), any(), any()))
+                .thenReturn(CodeExecutionResult.builder()
+                        .success(true)
+                        .stdout("{\"success\":true,\"path\":[\"A\",\"B\"],\"steps\":[{\"type\":\"VISIT\",\"nodeId\":\"B\",\"fromNodeId\":\"A\",\"toNodeId\":\"B\",\"description\":\"Visit B\"}]}")
+                        .build());
+
+        AlgorithmResult result = dispatcher.execute(
+                AlgorithmExecuteRequest.builder().algorithmId(31L).graphId(31L).build());
+
+        assertEquals(1, result.getSteps().size());
+        assertEquals("VISIT", result.getSteps().get(0).getType());
+        assertEquals("B", result.getSteps().get(0).getNodeId());
+    }
+
+    @Test
+    void executeContributed_synthesizesStepsWhenAbsent() {
+        AlgorithmDefinition def = contributed(Language.PYTHON);
+        when(algorithmDefinitionRepository.findById(32L)).thenReturn(Optional.of(def));
+        when(graphRepository.findById(32L)).thenReturn(Optional.empty());
+        when(codeExecutionService.execute(eq(Language.PYTHON), any(), any()))
+                .thenReturn(CodeExecutionResult.builder()
+                        .success(true)
+                        .stdout("{\"success\":true,\"path\":[\"A\",\"B\",\"C\"]}")
+                        .build());
+
+        AlgorithmResult result = dispatcher.execute(
+                AlgorithmExecuteRequest.builder().algorithmId(32L).graphId(32L).build());
+
+        assertFalse(result.getSteps().isEmpty());
+        assertEquals("START", result.getSteps().get(0).getType());
+    }
+
+    @Test
+    void executeContributed_handlesNonJsonStdoutGracefully() {
+        AlgorithmDefinition def = contributed(Language.PYTHON);
+        when(algorithmDefinitionRepository.findById(33L)).thenReturn(Optional.of(def));
+        when(graphRepository.findById(33L)).thenReturn(Optional.empty());
+        when(codeExecutionService.execute(eq(Language.PYTHON), any(), any()))
+                .thenReturn(CodeExecutionResult.builder()
+                        .success(true)
+                        .stdout("not json at all")
+                        .build());
+
+        AlgorithmResult result = dispatcher.execute(
+                AlgorithmExecuteRequest.builder().algorithmId(33L).graphId(33L).build());
+
+        assertEquals("not json at all", result.getResult());
+        assertFalse(result.isSuccess());
+        assertDoesNotThrow(() -> dispatcher.execute(
+                AlgorithmExecuteRequest.builder().algorithmId(33L).graphId(33L).build()));
+    }
+
+    @Test
+    void executeContributed_forwardsTotalWeightAndStatistics() {
+        AlgorithmDefinition def = contributed(Language.PYTHON);
+        when(algorithmDefinitionRepository.findById(34L)).thenReturn(Optional.of(def));
+        when(graphRepository.findById(34L)).thenReturn(Optional.empty());
+        when(codeExecutionService.execute(eq(Language.PYTHON), any(), any()))
+                .thenReturn(CodeExecutionResult.builder()
+                        .success(true)
+                        .stdout("{\"success\":true,\"path\":[\"A\",\"B\"],\"totalWeight\":3.0,\"statistics\":{\"iterations\":5}}")
+                        .build());
+
+        AlgorithmResult result = dispatcher.execute(
+                AlgorithmExecuteRequest.builder().algorithmId(34L).graphId(34L).build());
+
+        assertEquals(3.0, result.getTotalWeight(), 1e-9);
+        assertNotNull(result.getStatistics());
+        assertEquals(5, result.getStatistics().get("iterations"));
+    }
+
+        private AlgorithmDefinition builtin(String name) {
         AlgorithmDefinition def = new AlgorithmDefinition();
         def.setSource(AlgorithmSource.BUILTIN);
         def.setBuiltinServiceName(name);

@@ -209,6 +209,18 @@ public class ShortestPathService {
                             discoveredOrder.add(v);
                         }
                     }
+                    // undirected: edge is bidirectional — relax reverse too
+                    if (jgraph.getType().isUndirected() && dist.get(v) + w < dist.get(u)) {
+                        dist.put(u, dist.get(v) + w);
+                        parent.put(u, v);
+                        updated = true;
+                        if (!updatedVerts.contains(u)) {
+                            updatedVerts.add(u);
+                        }
+                        if (Double.isFinite(dist.get(u)) && !discoveredOrder.contains(u)) {
+                            discoveredOrder.add(u);
+                        }
+                    }
                 }
                 if (!updated) {
                     pass--; // converged early — this pass did nothing
@@ -286,6 +298,10 @@ public class ShortestPathService {
             String u = jgraph.getEdgeSource(edge);
             String v = jgraph.getEdgeTarget(edge);
             if (dist.get(u) + jgraph.getEdgeWeight(edge) < dist.get(v)) {
+                return true;
+            }
+            if (jgraph.getType().isUndirected()
+                    && dist.get(v) + jgraph.getEdgeWeight(edge) < dist.get(u)) {
                 return true;
             }
         }

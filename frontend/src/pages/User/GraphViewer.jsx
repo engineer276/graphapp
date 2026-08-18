@@ -240,17 +240,45 @@ const GraphViewer = () => {
 
       case 'subgraph': {
         // FINAL_SUBGRAPH — Kruskal/Prim/Bron-Kerbosch: highlight tree/clique edges
-        const edgeList = algorithmResult?.result?.mstEdges
-          || algorithmResult?.result?.edges
-          || algorithmResult?.result?.cliqueEdges
-          || [];
-        const mst = edgeList.map(e => {
-          if (typeof e === 'string') {
-            const parsed = e.match(/^(.+?)-(.+?)\s*\((.+?)\)$/);
-            return parsed ? { from: parsed[1].trim(), to: parsed[2].trim() } : null;
+        // Handles: array of edge strings ["A-B (1.50)"], array of {from,to} objects,
+        // array of vertex strings ["A","B","C"] (clique → complete subgraph), and
+        // legacy object-key results {mstEdges: [...]}/{edges: [...]}/{cliqueEdges: [...]}
+        const raw = algorithmResult?.result;
+        let mst;
+        if (Array.isArray(raw)) {
+          const edgePattern = /^(.+?)\s*-\s*(.+?)\s*\(/;
+          const isEdgeString = raw.length > 0 && typeof raw[0] === 'string' && edgePattern.test(raw[0]);
+          const isObjectEdge = raw.length > 0 && typeof raw[0] === 'object' && (raw[0].from != null || raw[0].source != null);
+          if (isEdgeString) {
+            // Built-in Kruskal/Prim: ["A-B (1.50)", "B-C (2.00)"]
+            mst = raw.map(s => {
+              const m = String(s).match(edgePattern);
+              return m ? { from: m[1].trim(), to: m[2].trim() } : null;
+            }).filter(Boolean);
+          } else if (isObjectEdge) {
+            // Contributor: [{from:"A",to:"B",weight:1}]
+            mst = raw.map(e => ({ from: String(e.from || e.source), to: String(e.to || e.target) }));
+          } else {
+            // Built-in MaxClique: ["A","B","C"] — build complete subgraph
+            const verts = raw.map(String);
+            mst = [];
+            for (let i = 0; i < verts.length; i++) {
+              for (let j = i + 1; j < verts.length; j++) {
+                mst.push({ from: verts[i], to: verts[j] });
+              }
+            }
           }
-          return { from: String(e.from || e.source), to: String(e.to || e.target) };
-        }).filter(Boolean);
+        } else {
+          // Legacy object-key shape: {mstEdges:[...]}/{edges:[...]}/{cliqueEdges:[...]}
+          const edgeList = raw?.mstEdges || raw?.edges || raw?.cliqueEdges || [];
+          mst = edgeList.map(e => {
+            if (typeof e === 'string') {
+              const parsed = e.match(/^(.+?)-(.+?)\s*\((.+?)\)$/);
+              return parsed ? { from: parsed[1].trim(), to: parsed[2].trim() } : null;
+            }
+            return { from: String(e.from || e.source), to: String(e.to || e.target) };
+          }).filter(Boolean);
+        }
         const mstE = mst.map(e => edgeKey(e.from, e.to, isDirected));
         const nodeSet = new Set();
         mst.forEach(e => { nodeSet.add(e.from); nodeSet.add(e.to); });

@@ -167,16 +167,19 @@ public class AlgorithmExecutionDispatcher {
                     .build();
         }
 
+        long t0 = System.currentTimeMillis();
         CodeExecutionResult exec = codeExecutionService.execute(
                 definition.getLanguage(), source, input);
+        long execTime = System.currentTimeMillis() - t0;
 
         // ponytail: derive playback steps from contributed stdout JSON (mirrors executeBuiltin).
         // Priority: path → START/VISIT/END; edges|mst → ADD_EDGE; both absent → empty steps.
+        ObjectMapper objectMapper = new ObjectMapper();
         JsonNode root = null;
         try {
             String stdout = exec.getStdout();
             if (stdout != null && !stdout.isBlank()) {
-                root = new ObjectMapper().readTree(stdout);
+                root = objectMapper.readTree(stdout);
             }
         } catch (Exception ignored) {
             // non-JSON stdout → root stays null; steps/path below degrade to empty
@@ -184,6 +187,8 @@ public class AlgorithmExecutionDispatcher {
 
         List<String> extractedPath = null;
         List<String> extractedEdges = new ArrayList<>();
+        Double extractedTotalWeight = null;
+        Map<String, Object> extractedStatistics = null;
         if (root != null) {
             JsonNode pathNode = root.get("path");
             if (pathNode != null && pathNode.isArray() && pathNode.size() > 0) {
@@ -203,20 +208,47 @@ public class AlgorithmExecutionDispatcher {
                     }
                 }
             }
+            if (root.has("totalWeight")) {
+                extractedTotalWeight = root.get("totalWeight").asDouble();
+            }
+            if (root.has("statistics") && root.get("statistics").isObject()) {
+                @SuppressWarnings("unchecked")
+                Map<String, Object> stats = objectMapper.convertValue(root.get("statistics"), Map.class);
+                extractedStatistics = stats;
+            }
         }
 
         List<AlgorithmStep> steps = new ArrayList<>();
-        if (extractedPath != null && !extractedPath.isEmpty()) {
+        if (root != null && root.has("steps") && root.get("steps").isArray()) {
+            for (JsonNode step : root.get("steps")) {
+                @SuppressWarnings("unchecked")
+                Map<String, Object> data = step.has("data")
+                        ? objectMapper.convertValue(step.get("data"), Map.class)
+                        : null;
+                steps.add(AlgorithmStep.builder()
+                        .type(step.has("type") ? step.get("type").asText() : null)
+                        .nodeId(step.has("nodeId") ? step.get("nodeId").asText() : null)
+                        .fromNodeId(step.has("fromNodeId") ? step.get("fromNodeId").asText() : null)
+                        .toNodeId(step.has("toNodeId") ? step.get("toNodeId").asText() : null)
+                        .weight(step.has("weight") ? step.get("weight").asDouble() : null)
+                        .data(data)
+                        .description(step.has("description") ? step.get("description").asText() : null)
+                        .build());
+            }
+        } else if (extractedPath != null && !extractedPath.isEmpty()) {
             steps = buildStepsFromPath(extractedPath);
         } else if (!extractedEdges.isEmpty()) {
             steps = buildStepsFromEdgeList(extractedEdges);
         }
 
         return AlgorithmResult.builder()
-                .success(exec.isSuccess())
+                .success(root != null && exec.isSuccess())
                 .algorithmName(definition.getName())
-                .result(exec.getStdout())
+                .result(root != null ? root : exec.getStdout())
                 .path(extractedPath)
+                .totalWeight(extractedTotalWeight)
+                .statistics(extractedStatistics)
+                .executionTimeMs(execTime)
                 .errorMessage(exec.isSuccess() ? null : exec.getStderr())
                 .steps(steps)
                 .source(exec.isSuccess() ? AlgorithmSource.CONTRIBUTED.name() : null)
@@ -300,7 +332,9 @@ public class AlgorithmExecutionDispatcher {
             if (i > 0) {
                 sb.append(",");
             }
-            sb.append("\"").append(vertices.get(i).getLabel()).append("\"");
+            // ADR-002: vertices are objects {id,label}; label used as both (sandbox contract)
+            String label = vertices.get(i).getLabel();
+            sb.append("{\"id\":\"").append(label).append("\",\"label\":\"").append(label).append("\"}");
         }
         sb.append("],\"edges\":[");
         List<Edge> edges = graph.getEdges();
@@ -313,9 +347,14 @@ public class AlgorithmExecutionDispatcher {
                     .append(e.getSource().getLabel())
                     .append("\",\"to\":\"")
                     .append(e.getTarget().getLabel())
-                    .append("\",\"weight\":")
-                    .append(e.getWeight())
-                    .append("}");
+                    .append("\"");
+            Double w = e.getWeight();
+            if (w != null) {
+                sb.append(",\"weight\":").append(w);
+            } else {
+                sb.append(",\"weight\":1.0"); // ponytail: null weight → 1.0, avoid NPE/"null"
+            }
+            sb.append("}");
         }
         sb.append("]");
         if (sourceVertex != null && !sourceVertex.isBlank()) {

@@ -1,16 +1,17 @@
 import sys, json
 
 d = json.loads(sys.stdin.read())
-verts = d.get("vertices", [])
+verts = [v["id"] if isinstance(v, dict) else v for v in d.get("vertices", [])]
 edges = d.get("edges", [])
 
 adj = {v: set() for v in verts}
 for e in edges:
-    adj[e["from"]].add(e["to"])
-    adj[e["to"]].add(e["from"])
+    a, b = e["from"], e["to"]
+    if a in adj:
+        adj[a].add(b)
+    if b in adj:
+        adj[b].add(a)
 
-# Deterministic label propagation: iterate vertices in sorted order,
-# adopt the most frequent neighbor label (ties -> smallest label).
 labels = {v: v for v in verts}
 for _ in range(10):
     changed = False
@@ -28,12 +29,7 @@ for _ in range(10):
     if not changed:
         break
 
-communities = {}
-for v, lbl in labels.items():
-    communities.setdefault(lbl, []).append(v)
-
 print(json.dumps({
-    "labels": labels,
-    "communities": communities,
-    "numCommunities": len(communities),
+    "success": True,
+    "result": [{"vertex": v, "community": labels[v]} for v in sorted(verts)],
 }))

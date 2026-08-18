@@ -1,255 +1,141 @@
-﻿{
-    "schema_version":  2,
-    "active_work_id":  "shortest-path-result-reveal",
-    "works":  {
-                  "usecase-diagram-357d6a9d":  {
-                                                   "work_id":  "usecase-diagram-357d6a9d",
-                                                   "active_plan":  "D:\\graphappbackup\\graphapp\\.omo\\plans\\usecase-diagram.md",
-                                                   "plan_name":  "usecase-diagram",
-                                                   "status":  "active",
-                                                   "started_at":  "2026-08-10T04:30:55.910Z",
-                                                   "updated_at":  "2026-08-10T04:34:39.093Z",
-                                                   "session_ids":  [
-                                                                       "opencode:ses_01613b551ffe933vB6uK0hikMO"
-                                                                   ],
-                                                   "session_origins":  {
-                                                                           "opencode:ses_01613b551ffe933vB6uK0hikMO":  "direct"
-                                                                       },
-                                                   "agent":  "atlas",
-                                                   "task_sessions":  {
-
-                                                                     }
-                                               },
-                  "paper-viz-enhancements":  {
-                                                 "work_id":  "paper-viz-enhancements",
-                                                 "active_plan":  "D:\\graphappbackup\\graphapp\\.omo\\plans\\paper-viz-enhancements.md",
-                                                 "plan_name":  "paper-viz-enhancements",
-                                                 "status":  "completed",
-                                                 "started_at":  "2026-08-13T05:10:00.000Z",
-                                                 "updated_at":  "2026-08-13T07:17:48.080Z",
-                                                 "ended_at":  "2026-08-13T07:17:48.080Z",
-                                                 "session_ids":  [
-                                                                     "opencode:ses_00684745cffeNDO3SbEcDenlKg"
-                                                                 ],
-                                                 "session_origins":  {
-                                                                         "opencode:ses_00684745cffeNDO3SbEcDenlKg":  "direct"
-                                                                     },
-                                                 "agent":  "atlas",
-                                                 "task_sessions":  {
-
-                                                                   },
-                                                 "elapsed_ms":  7668080
-                                             },
-                  "visualization-type-refactor":  {
-                                                      "work_id":  "visualization-type-refactor",
-                                                      "active_plan":  "D:\\graphappbackup\\graphapp\\.omo\\plans\\visualization-type-refactor.md",
-                                                      "plan_name":  "visualization-type-refactor",
-                                                      "status":  "completed",
-                                                      "started_at":  "2026-08-15T05:27:04.025Z",
-                                                      "updated_at":  "2026-08-15T06:57:32.998Z",
-                                                      "session_ids":  [
-                                                                          "opencode:ses_ffc31b415ffeicfYaOewg0hFxF"
-                                                                      ],
-                                                      "session_origins":  {
-                                                                              "opencode:ses_ffc31b415ffeicfYaOewg0hFxF":  "direct"
-                                                                          },
-                                                      "agent":  "atlas",
-                                                      "task_sessions":  {
-                                                                            "todo:1":  {
-                                                                                           "task_key":  "todo:1",
-                                                                                           "task_label":  "1",
-                                                                                           "task_title":  "`src/main/java/com/graphapp/dto/AlgorithmSubmitRequest.java`: add field `private VisualizationType visualizationType;` + `import com.graphapp.model.VisualizationType;` (Lombok `@Getter/@Setter/@Builder` already present).",
-                                                                                           "session_id":  "opencode:ses_ffc08b1f2ffe80eJTNo5e3WWjY",
-                                                                                           "agent":  "Sisyphus-Junior",
-                                                                                           "category":  "unspecified-high",
-                                                                                           "started_at":  "2026-08-15T05:39:57.306Z",
-                                                                                           "status":  "running",
-                                                                                           "updated_at":  "2026-08-15T05:55:34.483Z"
-                                                                                       },
-                                                                            "todo:9":  {
-                                                                                           "task_key":  "todo:9",
-                                                                                           "task_label":  "9",
-                                                                                           "task_title":  "CREATE `frontend/src/constants/visualizationPatterns.js` â€” single source of truth:",
-                                                                                           "session_id":  "opencode:ses_ffc19e559ffegvrOT39u4LzUnF",
-                                                                                           "agent":  "Sisyphus-Junior",
-                                                                                           "category":  "visual-engineering",
-                                                                                           "updated_at":  "2026-08-15T05:43:10.585Z",
-                                                                                           "started_at":  "2026-08-15T05:43:10.585Z",
-                                                                                           "status":  "running"
-                                                                                       },
-                                                                            "final-wave:f1":  {
-                                                                                                  "task_key":  "final-wave:f1",
-                                                                                                  "task_label":  "F1",
-                                                                                                  "task_title":  "**Backend reviewer:** VisualizationType enum + entity/DTO fields + DataSeeder mapping + Dispatcher forwarding + approval validation are correct, compile, and `mvn test` (excluding DB-dependent context test) passes.",
-                                                                                                  "session_id":  "opencode:ses_ffbd00b68ffetXZQqatLnfbpdd",
-                                                                                                  "agent":  "Sisyphus-Junior",
-                                                                                                  "category":  "unspecified-high",
-                                                                                                  "started_at":  "2026-08-15T06:01:24.904Z",
-                                                                                                  "status":  "completed",
-                                                                                                  "updated_at":  "2026-08-15T06:54:34.711Z",
-                                                                                                  "ended_at":  "2026-08-15T06:54:34.711Z",
-                                                                                                  "elapsed_ms":  3189807
-                                                                                              }
-                                                                        },
-                                                      "ended_at":  "2026-08-15T06:57:32.998Z",
-                                                      "elapsed_ms":  5428973
-                                                  },
-"shortest-path-result-reveal":  {
-                                                        "work_id":  "shortest-path-result-reveal",
-                                                        "active_plan":  "D:\\graphappbackup\\graphapp\\.omo\\plans\\shortest-path-result-reveal.md",
-                                                        "plan_name":  "shortest-path-result-reveal",
-                                                        "status":  "completed",
-                                                        "started_at":  "2026-08-16T10:19:51.907Z",
-                                                        "updated_at":  "2026-08-16T11:24:06.194Z",
-                                                        "ended_at":  "2026-08-16T11:24:06.194Z",
-                                                        "session_ids":  [
-                                                                            "opencode:ses_ffc31b415ffeicfYaOewg0hFxF"
-                                                                        ],
-                                                        "session_origins":  {
-                                                                                "opencode:ses_ffc31b415ffeicfYaOewg0hFxF":  "direct"
-                                                                            },
-                                                        "agent":  "atlas",
-                                                        "task_sessions":  {
-                                                                            "todo:1":  {
-                                                                                           "task_key":  "todo:1",
-                                                                                           "task_label":  "1",
-                                                                                           "task_title":  "Add ShortestPathResult component to ResultsViewer.jsx",
-                                                                                           "session_id":  "opencode:ses_ff5e51a29ffe1c1hpxMLpusntI",
-                                                                                           "agent":  "Sisyphus-Junior",
-                                                                                           "category":  "visual-engineering",
-                                                                                           "started_at":  "2026-08-16T10:20:00.000Z",
-                                                                                           "status":  "completed",
-                                                                                           "updated_at":  "2026-08-16T10:25:24.000Z",
-                                                                                           "ended_at":  "2026-08-16T10:25:24.000Z",
-                                                                                           "elapsed_ms":  324000
-                                                                                       },
-                                                                            "todo:2":  {
-                                                                                           "task_key":  "todo:2",
-                                                                                           "task_label":  "2",
-                                                                                           "task_title":  "Add 1 to totalSteps in GraphViewer.jsx",
-                                                                                           "session_id":  "opencode:ses_ff5e4b066ffecNEQJPQJfR35Am",
-                                                                                           "agent":  "Sisyphus-Junior",
-                                                                                           "category":  "visual-engineering",
-                                                                                           "started_at":  "2026-08-16T10:20:00.000Z",
-                                                                                           "status":  "completed",
-                                                                                           "updated_at":  "2026-08-16T10:24:27.000Z",
-                                                                                           "ended_at":  "2026-08-16T10:24:27.000Z",
-                                                                                           "elapsed_ms":  267000
-                                                                                       },
-                                                                            "todo:3":  {
-                                                                                           "task_key":  "todo:3",
-                                                                                           "task_label":  "3",
-                                                                                           "task_title":  "Polish reveal-step highlight in GraphCanvas.jsx",
-                                                                                           "session_id":  "opencode:ses_ff5c69ab1ffejt9UUyY0Rpreg7",
-                                                                                           "agent":  "Sisyphus-Junior",
-                                                                                           "category":  "visual-engineering",
-                                                                                           "started_at":  "2026-08-16T10:20:00.000Z",
-                                                                                           "status":  "completed",
-                                                                                           "updated_at":  "2026-08-16T10:56:15.000Z",
-                                                                                           "ended_at":  "2026-08-16T10:56:15.000Z",
-                                                                                           "elapsed_ms":  2175000
-                                                                                       },
-                                                                            "todo:4":  {
-                                                                                           "task_key":  "todo:4",
-                                                                                           "task_label":  "4",
-                                                                                           "task_title":  "Verify - build/lint + 3 manual browser tests",
-                                                                                           "session_id":  "opencode:ses_ff5bf5c9affe3wJ0pdS7JX3HQw",
-                                                                                           "agent":  "Sisyphus-Junior",
-                                                                                           "category":  "unspecified-high",
-                                                                                           "started_at":  "2026-08-16T10:57:00.000Z",
-                                                                                           "status":  "completed",
-                                                                                           "updated_at":  "2026-08-16T11:13:27.000Z",
-                                                                                           "ended_at":  "2026-08-16T11:13:27.000Z",
-                                                                                           "elapsed_ms":  987000
-                                                                                       }
-                                                                         },
-                                                        "elapsed_ms":  3854287
-                                                    },
-                   "shortest-path-end-reveal":  {
-                                                   "work_id":  "shortest-path-end-reveal",
-                                                   "active_plan":  "D:\\graphappbackup\\graphapp\\.omo\\plans\\shortest-path-end-reveal.md",
-                                                   "plan_name":  "shortest-path-end-reveal",
-                                                   "status":  "active",
-                                                   "started_at":  "2026-08-15T07:37:29.718Z",
-                                                   "updated_at":  "2026-08-15T07:37:29.718Z",
-                                                   "session_ids":  [
-                                                                       "opencode:ses_ffc31b415ffeicfYaOewg0hFxF"
-                                                                   ],
-                                                   "session_origins":  {
-                                                                           "opencode:ses_ffc31b415ffeicfYaOewg0hFxF":  "direct"
-                                                                       },
-                                                   "agent":  "atlas",
-                                                   "task_sessions":  {
-
-                                                                     }
-                                               }
-              },
-    "active_plan":  "D:\\graphappbackup\\graphapp\\.omo\\plans\\shortest-path-result-reveal.md",
-    "started_at":  "2026-08-16T10:19:51.907Z",
-    "status":  "completed",
-    "updated_at":  "2026-08-16T11:24:06.194Z",
-    "ended_at":  "2026-08-16T11:24:06.194Z",
-    "elapsed_ms":  3854287,
-    "session_ids":  [
-                        "opencode:ses_ffc31b415ffeicfYaOewg0hFxF"
-                    ],
-    "plan_name":  "shortest-path-result-reveal",
-    "task_sessions":  {
-                          "todo:1":  {
-                                         "task_key":  "todo:1",
-                                         "task_label":  "1",
-                                         "task_title":  "Add ShortestPathResult component to ResultsViewer.jsx",
-                                         "session_id":  "opencode:ses_ff5e51a29ffe1c1hpxMLpusntI",
-                                         "agent":  "Sisyphus-Junior",
-                                         "category":  "visual-engineering",
-                                         "started_at":  "2026-08-16T10:20:00.000Z",
-                                         "status":  "completed",
-                                         "updated_at":  "2026-08-16T10:25:24.000Z",
-                                         "ended_at":  "2026-08-16T10:25:24.000Z",
-                                         "elapsed_ms":  324000
-                                     },
-                          "todo:2":  {
-                                         "task_key":  "todo:2",
-                                         "task_label":  "2",
-                                         "task_title":  "Add 1 to totalSteps in GraphViewer.jsx",
-                                         "session_id":  "opencode:ses_ff5e4b066ffecNEQJPQJfR35Am",
-                                         "agent":  "Sisyphus-Junior",
-                                         "category":  "visual-engineering",
-                                         "started_at":  "2026-08-16T10:20:00.000Z",
-                                         "status":  "completed",
-                                         "updated_at":  "2026-08-16T10:24:27.000Z",
-                                         "ended_at":  "2026-08-16T10:24:27.000Z",
-                                         "elapsed_ms":  267000
-                                     },
-                          "todo:3":  {
-                                         "task_key":  "todo:3",
-                                         "task_label":  "3",
-                                         "task_title":  "Polish reveal-step highlight in GraphCanvas.jsx",
-                                         "session_id":  "opencode:ses_ff5c69ab1ffejt9UUyY0Rpreg7",
-                                         "agent":  "Sisyphus-Junior",
-                                         "category":  "visual-engineering",
-                                         "started_at":  "2026-08-16T10:20:00.000Z",
-                                         "status":  "completed",
-                                         "updated_at":  "2026-08-16T10:56:15.000Z",
-                                         "ended_at":  "2026-08-16T10:56:15.000Z",
-                                         "elapsed_ms":  2175000
-                                     },
-                          "todo:4":  {
-                                         "task_key":  "todo:4",
-                                         "task_label":  "4",
-                                         "task_title":  "Verify - build/lint + 3 manual browser tests",
-                                         "session_id":  "opencode:ses_ff5bf5c9affe3wJ0pdS7JX3HQw",
-                                         "agent":  "Sisyphus-Junior",
-                                         "category":  "unspecified-high",
-                                         "started_at":  "2026-08-16T10:57:00.000Z",
-                                         "status":  "completed",
-                                         "updated_at":  "2026-08-16T11:13:27.000Z",
-                                         "ended_at":  "2026-08-16T11:13:27.000Z",
-                                         "elapsed_ms":  987000
-                                     }
-                       },
-    "agent":  "atlas",
-    "session_origins":  {
-                            "opencode:ses_ffc31b415ffeicfYaOewg0hFxF":  "direct"
-                        }
+{
+  "schema_version": 2,
+  "active_work_id": "algo-unification-role-fixes-6604d3b8",
+  "works": {
+    "algo-unification-role-fixes-6604d3b8": {
+      "work_id": "algo-unification-role-fixes-6604d3b8",
+      "active_plan": "D:\\graphappbackup\\graphapp\\.omo\\plans\\algo-unification-role-fixes.md",
+      "plan_name": "algo-unification-role-fixes",
+      "status": "completed",
+      "started_at": "2026-08-18T02:01:02.610Z",
+      "ended_at": "2026-08-18T10:13:20.348Z",
+      "elapsed_ms": 29537738,
+      "updated_at": "2026-08-18T10:13:20.348Z",
+      "session_ids": [
+        "opencode:ses_fed663a8dffeCY0HEkNCNxCqWN"
+      ],
+      "session_origins": {
+        "opencode:ses_fed663a8dffeCY0HEkNCNxCqWN": "direct"
+      },
+      "agent": "atlas",
+      "task_sessions": {
+        "todo:1": {
+          "task_key": "todo:1",
+          "task_label": "1",
+          "task_title": "Write ADR-002 (unified I/O contract) + glossary-algo.md",
+          "session_id": "opencode:ses_fed6382bfffe6Ss9AbFT3McowY",
+          "agent": "Sisyphus-Junior",
+          "category": "writing",
+          "updated_at": "2026-08-18T02:08:13.199Z",
+          "started_at": "2026-08-18T02:07:06.526Z",
+          "status": "completed",
+          "ended_at": "2026-08-18T02:08:13.199Z",
+          "elapsed_ms": 66673
+        },
+        "todo:3": {
+          "task_key": "todo:3",
+          "task_label": "3",
+          "task_title": "Rewrite 12 Python templates to read object vertices and output hybrid schema",
+          "session_id": "opencode:ses_fed5f574bffe7vJK9o72P6Xb2x",
+          "agent": "Sisyphus-Junior",
+          "category": "unspecified-high",
+          "updated_at": "2026-08-18T02:11:06.578Z",
+          "started_at": "2026-08-18T02:10:29.898Z",
+          "status": "completed",
+          "ended_at": "2026-08-18T02:11:06.578Z",
+          "elapsed_ms": 36680
+        },
+        "todo:4": {
+          "task_key": "todo:4",
+          "task_label": "4",
+          "task_title": "Write `frontend/src/data/templates/README.md` explaining I/O contract + per-category examples",
+          "session_id": "opencode:ses_fed5ccd68ffePalkdMTFUYdmYr",
+          "agent": "Sisyphus-Junior",
+          "category": "writing",
+          "updated_at": "2026-08-18T02:15:12.183Z",
+          "started_at": "2026-08-18T02:14:58.341Z",
+          "status": "completed",
+          "ended_at": "2026-08-18T02:15:12.183Z",
+          "elapsed_ms": 13842
+        },
+        "todo:5": {
+          "task_key": "todo:5",
+          "task_label": "5",
+          "task_title": "Fix `bellmanFord` to relax both directions on undirected graphs (ShortestPathService.java)",
+          "session_id": "opencode:ses_fed58aa47ffeUOCCvKpl0CLPgy",
+          "agent": "Sisyphus-Junior",
+          "started_at": "2026-08-18T02:17:53.720Z",
+          "status": "completed",
+          "ended_at": "2026-08-18T02:27:00.000Z",
+          "elapsed_ms": 546280,
+          "updated_at": "2026-08-18T10:13:20.348Z"
+        }
+      }
+    }
+  },
+  "active_plan": "D:\\graphappbackup\\graphapp\\.omo\\plans\\algo-unification-role-fixes.md",
+  "started_at": "2026-08-18T02:01:02.610Z",
+  "ended_at": "2026-08-18T10:13:20.348Z",
+  "elapsed_ms": 29537738,
+  "status": "completed",
+  "updated_at": "2026-08-18T10:13:20.348Z",
+  "session_ids": [
+    "opencode:ses_fed663a8dffeCY0HEkNCNxCqWN"
+  ],
+  "session_origins": {
+    "opencode:ses_fed663a8dffeCY0HEkNCNxCqWN": "direct"
+  },
+  "plan_name": "algo-unification-role-fixes",
+  "task_sessions": {
+    "todo:1": {
+      "task_key": "todo:1",
+      "task_label": "1",
+      "task_title": "Write ADR-002 (unified I/O contract) + glossary-algo.md",
+      "session_id": "opencode:ses_fed6382bfffe6Ss9AbFT3McowY",
+      "agent": "Sisyphus-Junior",
+      "category": "writing",
+      "updated_at": "2026-08-18T02:08:13.199Z",
+      "started_at": "2026-08-18T02:07:06.526Z",
+      "status": "completed",
+      "ended_at": "2026-08-18T02:08:13.199Z",
+      "elapsed_ms": 66673
+    },
+    "todo:3": {
+      "task_key": "todo:3",
+      "task_label": "3",
+      "task_title": "Rewrite 12 Python templates to read object vertices and output hybrid schema",
+      "session_id": "opencode:ses_fed5f574bffe7vJK9o72P6Xb2x",
+      "agent": "Sisyphus-Junior",
+      "category": "unspecified-high",
+      "updated_at": "2026-08-18T02:11:06.578Z",
+      "started_at": "2026-08-18T02:10:29.898Z",
+      "status": "completed",
+      "ended_at": "2026-08-18T02:11:06.578Z",
+      "elapsed_ms": 36680
+    },
+    "todo:4": {
+      "task_key": "todo:4",
+      "task_label": "4",
+      "task_title": "Write `frontend/src/data/templates/README.md` explaining I/O contract + per-category examples",
+      "session_id": "opencode:ses_fed5ccd68ffePalkdMTFUYdmYr",
+      "agent": "Sisyphus-Junior",
+      "category": "writing",
+      "updated_at": "2026-08-18T02:15:12.183Z",
+      "started_at": "2026-08-18T02:14:58.341Z",
+      "status": "completed",
+      "ended_at": "2026-08-18T02:15:12.183Z",
+      "elapsed_ms": 13842
+    },
+    "todo:5": {
+      "task_key": "todo:5",
+      "task_label": "5",
+      "task_title": "Fix `bellmanFord` to relax both directions on undirected graphs (ShortestPathService.java)",
+      "session_id": "opencode:ses_fed58aa47ffeUOCCvKpl0CLPgy",
+      "agent": "Sisyphus-Junior",
+      "started_at": "2026-08-18T02:17:53.720Z",
+      "status": "running",
+      "updated_at": "2026-08-18T02:22:27.400Z"
+    }
+  },
+  "agent": "atlas"
 }

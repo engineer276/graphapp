@@ -1,0 +1,17 @@
+- generic [ref=f4e3]:
+  - banner [ref=f4e4]:
+    - generic [ref=f4e5]:
+      - generic [ref=f4e6]: GraphGen
+      - navigation [ref=f4e13]:
+        - link "My Graphs" [ref=f4e14] [cursor=pointer]:
+          - /url: /user/graphs
+        - link "Create New" [ref=f4e20] [cursor=pointer]:
+          - /url: /user/graphs/new
+        - link "History" [ref=f4e23] [cursor=pointer]:
+          - /url: /user/history
+    - generic [ref=f4e28]:
+      - button "Notifications" [ref=f4e30] [cursor=pointer]
+      - button "QU QA User" [ref=f4e35] [cursor=pointer]:
+        - generic [ref=f4e36]: QU
+        - generic [ref=f4e38]: QA User
+  - main [ref=f4e39]

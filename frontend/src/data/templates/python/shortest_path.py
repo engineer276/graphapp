@@ -6,10 +6,14 @@ def norm(w):
     return w
 
 d = json.loads(sys.stdin.read())
-verts = d.get("vertices", [])
+verts = [v["id"] if isinstance(v, dict) else v for v in d.get("vertices", [])]
 edges = d.get("edges", [])
 src = d.get("source") or (verts[0] if verts else None)
 tgt = d.get("target")
+
+if not verts or src is None:
+    print(json.dumps({"success": True, "path": [], "totalWeight": 0, "distances": {}}))
+    sys.exit(0)
 
 adj = {}
 for e in edges:
@@ -40,7 +44,7 @@ else:
     end = max(reachable, key=lambda v: (dist[v], v)) if reachable else src
 
 path = []
-if dist[end] != INF:
+if dist.get(end, INF) != INF:
     cur = end
     while cur != src:
         path.append(cur)
@@ -48,15 +52,14 @@ if dist[end] != INF:
         if cur is None:
             path = []
             break
-    if path:
+    if path or end == src:
         path.append(src)
         path.reverse()
 
-total = dist[end] if dist[end] != INF else 0
+total = dist[end] if dist.get(end, INF) != INF else 0
 print(json.dumps({
-    "distances": {v: dist[v] if dist[v] != INF else -1 for v in verts},
+    "success": True,
     "path": path,
-    "source": src,
-    "target": tgt,
     "totalWeight": total,
+    "distances": {v: dist[v] if dist[v] != INF else -1 for v in verts},
 }))

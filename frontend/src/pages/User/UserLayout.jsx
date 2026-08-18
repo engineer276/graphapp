@@ -1,6 +1,6 @@
 import React, { useState, useRef, useEffect } from 'react';
 import { NavLink, Outlet, useNavigate } from 'react-router-dom';
-import { LayoutDashboard, PlusCircle, History, Network, LogOut, User as UserIcon, ListChecks } from 'lucide-react';
+import { LayoutDashboard, PlusCircle, History, Network, LogOut, User as UserIcon, ListChecks, ArrowUpCircle } from 'lucide-react';
 import { useAuthStore } from '../../store/authStore';
 import NotificationBell from '../../components/NotificationBell';
 
@@ -19,7 +19,7 @@ function navFor(role) {
   if (role === 'contributor' || role === 'admin') {
     return [...BASE_NAV, ...CONTRIBUTOR_NAV];
   }
-  return BASE_NAV;
+  return [...BASE_NAV, { to: '/user/change-role', label: 'Become Contributor', icon: ArrowUpCircle, end: true }];
 }
 
 const ROLE_BADGE = {
@@ -118,7 +118,7 @@ const UserLayout = () => {
               <button
                 type="button"
                 role="menuitem"
-                onClick={() => navigate('/profile')}
+                onClick={() => navigate('/user/profile')}
                 className="flex w-full items-center gap-2 px-4 py-2.5 text-sm text-gray-600 transition-colors hover:bg-surface-container-high"
               >
                 <UserIcon className="h-4 w-4" />

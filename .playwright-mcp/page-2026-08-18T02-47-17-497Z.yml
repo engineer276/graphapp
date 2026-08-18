@@ -1,0 +1,26 @@
+- generic [ref=f2e3]:
+  - banner [ref=f2e4]:
+    - generic [ref=f2e5]: GraphGen
+    - generic [ref=f2e12]:
+      - button "Login" [ref=f2e13] [cursor=pointer]
+      - button "Register" [ref=f2e17] [cursor=pointer]
+  - main [ref=f2e21]:
+    - generic [ref=f2e22]:
+      - heading "Graph Algorithm Visualization" [level=1] [ref=f2e23]
+      - paragraph [ref=f2e24]: Generate, visualize, and analyze graphs with powerful algorithms. Perfect for learning, teaching, and research.
+      - generic [ref=f2e25]:
+        - button "Get Started" [ref=f2e26] [cursor=pointer]
+        - button "Sign In" [ref=f2e30] [cursor=pointer]
+    - generic [ref=f2e34]:
+      - generic [ref=f2e35]:
+        - heading "Graph Generation" [level=3] [ref=f2e41]
+        - paragraph [ref=f2e42]: Create graphs with customizable parameters
+      - generic [ref=f2e43]:
+        - heading "Multiple Algorithms" [level=3] [ref=f2e46]
+        - paragraph [ref=f2e47]: Run Dijkstra, Bellman-Ford, A*, MST, PageRank and more
+      - generic [ref=f2e48]:
+        - heading "Performance Comparison" [level=3] [ref=f2e51]
+        - paragraph [ref=f2e52]: Compare algorithm execution times and results
+      - generic [ref=f2e53]:
+        - heading "Import/Export" [level=3] [ref=f2e57]
+        - paragraph [ref=f2e58]: Import from JSON/CSV and export results
