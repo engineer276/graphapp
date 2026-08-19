@@ -653,6 +653,16 @@ const GraphCanvas = forwardRef(({
     }
   }), []);
 
+  // Re-run layout + auto-fit whenever the graph instance changes (new graph loaded),
+  // so nodes never stay clumped in a corner from the previous layout.
+  useEffect(() => {
+    const cy = cyRef.current;
+    if (!cyReady || !cy || !graph) return;
+    const lay = cy.layout(cyLayout);
+    lay.run();
+    lay.one('layoutstop', () => cy.fit(undefined, 50));
+  }, [graph, cyReady, cyLayout]);
+
   if (!graph) return null;
 
   return (
