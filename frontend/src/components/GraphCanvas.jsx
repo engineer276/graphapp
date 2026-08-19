@@ -59,6 +59,8 @@ const buildLayout = (name) => {
         spacingFactor: 1.5,
         randomize: true,
         animate: false,
+        nodeOverlap: 2000,
+        numIter: 2000,
       };
   }
 };
