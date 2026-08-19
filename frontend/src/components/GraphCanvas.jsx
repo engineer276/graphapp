@@ -35,21 +35,31 @@ const CLUSTER_COLORS = [
 ];
 
 const buildLayout = (name) => {
-  const base = { padding: 40 };
+  const base = { padding: 50, animate: false, fit: true };
   switch (name) {
     case 'breadthfirst':
-      return { ...base, name: 'breadthfirst', directed: true, spacingFactor: 1.2 };
+      return { ...base, name: 'breadthfirst', directed: true, spacingFactor: 1.5 };
     case 'circle':
-      return { ...base, name: 'circle' };
+      return { ...base, name: 'circle', spacingFactor: 1.3 };
     case 'concentric':
-      return { ...base, name: 'concentric', minNodeSpacing: 40, spacingFactor: 1.4 };
+      return { ...base, name: 'concentric', minNodeSpacing: 60, spacingFactor: 1.5 };
     case 'grid':
-      return { ...base, name: 'grid', avoidOverlap: true };
+      return { ...base, name: 'grid', avoidOverlap: true, spacingFactor: 1.2 };
     case 'dagre':
-      return { ...base, name: 'dagre', rankDir: 'TB', spacingFactor: 1.2, nodeSep: 50, edgeSep: 20, rankSep: 80 };
+      return { ...base, name: 'dagre', rankDir: 'TB', spacingFactor: 1.2, nodeSep: 70, edgeSep: 30, rankSep: 90 };
     case 'cose':
     default:
-      return { ...base, name: 'cose', nodeRepulsion: 8000, idealEdgeLength: 120 };
+      return {
+        ...base,
+        name: 'cose',
+        nodeRepulsion: 40000,
+        idealEdgeLength: 200,
+        nodeSeparation: 60,
+        edgeSeparation: 40,
+        spacingFactor: 1.5,
+        randomize: true,
+        animate: false,
+      };
   }
 };
 
