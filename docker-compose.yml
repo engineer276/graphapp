@@ -53,6 +53,9 @@ services:
 
       # CORS for frontend
       APP_CORS_ALLOWED_ORIGINS: http://localhost,http://localhost:3000,http://localhost:80
+
+      # Seed admin + builtin algorithms on first boot; install.bat/.sh set this to true
+      APP_SEED_DATA_ENABLED: ${APP_SEED_DATA_ENABLED:-false}
     depends_on:
       mysql:
         condition: service_healthy
