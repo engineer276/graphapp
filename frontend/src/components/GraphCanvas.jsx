@@ -196,6 +196,7 @@ const GraphCanvas = forwardRef(({
         'line-color': '#94a3b8',
         'opacity': 0.7,
         'curve-style': 'bezier',
+        'control-point-step-size': 60,
         'label': 'data(weight)',
         'font-size': '11px',
         'font-weight': '500',
