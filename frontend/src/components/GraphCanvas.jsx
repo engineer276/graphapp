@@ -35,7 +35,7 @@ const CLUSTER_COLORS = [
 ];
 
 const buildLayout = (name) => {
-  const base = { padding: 50, animate: false, fit: true };
+  const base = { padding: 50, animate: false, fit: true, nodeDimensionsIncludeLabels: true };
   switch (name) {
     case 'breadthfirst':
       return { ...base, name: 'breadthfirst', directed: true, spacingFactor: 1.5 };
