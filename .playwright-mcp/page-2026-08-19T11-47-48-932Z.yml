@@ -1,0 +1,470 @@
+- generic [ref=f7e2]:
+  - status [ref=f7e322]: Algorithm executed successfully!
+  - generic [ref=f7e3]:
+    - banner [ref=f7e4]:
+      - generic [ref=f7e5]:
+        - generic [ref=f7e6]: GraphGen
+        - navigation [ref=f7e13]:
+          - link "My Graphs" [ref=f7e14] [cursor=pointer]:
+            - /url: /user/graphs
+          - link "Create New" [ref=f7e20] [cursor=pointer]:
+            - /url: /user/graphs/new
+          - link "History" [ref=f7e23] [cursor=pointer]:
+            - /url: /user/history
+          - link "Become Contributor" [ref=f7e28] [cursor=pointer]:
+            - /url: /user/change-role
+      - generic [ref=f7e32]:
+        - button "Notifications" [ref=f7e34] [cursor=pointer]
+        - button "QT QA Tester" [ref=f7e39] [cursor=pointer]:
+          - generic [ref=f7e40]: QT
+          - generic [ref=f7e42]: QA Tester
+    - main [ref=f7e43]:
+      - generic [ref=f7e44]:
+        - generic [ref=f7e45]:
+          - generic [ref=f7e323]:
+            - heading "Graph Workspace" [level=2] [ref=f7e324]
+            - paragraph [ref=f7e325]: QA Dense Fixture
+          - generic [ref=f7e326]:
+            - generic [ref=f7e327]: BFS
+            - combobox [ref=f7e328]:
+              - option "Cose" [selected]
+              - option "Breadthfirst"
+              - option "Circle"
+              - option "Concentric"
+              - option "Grid"
+              - option "Dagre"
+            - generic [ref=f7e329]:
+              - button "JSON" [ref=f7e330] [cursor=pointer]
+              - button "CSV" [ref=f7e336] [cursor=pointer]
+              - button "PNG" [ref=f7e340] [cursor=pointer]
+              - button "SVG" [ref=f7e345] [cursor=pointer]
+        - generic [ref=f7e351]:
+          - generic [ref=f7e352]:
+            - generic [ref=f7e353]:
+              - generic [ref=f7e361]:
+                - button "Zoom in" [ref=f7e362] [cursor=pointer]
+                - button "Zoom out" [ref=f7e366] [cursor=pointer]
+                - button "Reset view" [ref=f7e370] [cursor=pointer]
+                - button "Toggle drag mode" [ref=f7e376] [cursor=pointer]
+              - generic [ref=f7e386]:
+                - generic [ref=f7e387]:
+                  - button "Về đầu" [ref=f7e388] [cursor=pointer]
+                  - button "Bước trước" [ref=f7e391] [cursor=pointer]
+                  - button "Tạm dừng" [ref=f7e394] [cursor=pointer]
+                  - button "Bước sau" [ref=f7e398] [cursor=pointer]
+                  - button "Về cuối" [ref=f7e401] [cursor=pointer]
+                - generic [ref=f7e404]: Bước 2/25
+                - generic [ref=f7e405]:
+                  - slider "Tốc độ phát" [ref=f7e409]: "1"
+                  - generic [ref=f7e410]: 1x
+            - generic [ref=f7e411]:
+              - heading "BFS" [level=3] [ref=f7e413]
+              - generic [ref=f7e414]:
+                - generic [ref=f7e415]: ⏱ 1 ms
+                - generic [ref=f7e416]: "Bước: 25"
+              - generic [ref=f7e417]:
+                - heading "Quá Trình Duyệt BFS (25 bước)" [level=4] [ref=f7e418]:
+                  - text: Quá Trình Duyệt BFS
+                  - generic [ref=f7e422]: (25 bước)
+                - generic [ref=f7e425]:
+                  - generic [ref=f7e430]:
+                    - generic [ref=f7e431]: "1"
+                    - generic [ref=f7e432]:
+                      - generic [ref=f7e433]: Bắt đầu
+                      - paragraph [ref=f7e434]: A
+                      - paragraph [ref=f7e435]: "Bước 1: Bắt đầu từ A | Hàng chờ: []"
+                  - generic [ref=f7e441]:
+                    - generic [ref=f7e442]: "2"
+                    - generic [ref=f7e443]:
+                      - generic [ref=f7e444]: Duyệt
+                      - paragraph [ref=f7e445]: A→B
+                      - paragraph [ref=f7e446]: "Bước 2: A → B | Hàng chờ: [C, E, L]"
+                      - generic [ref=f7e447]:
+                        - generic [ref=f7e452]: "Hàng chờ:"
+                        - generic [ref=f7e453]: "[C, E, L]"
+                  - generic [ref=f7e459]:
+                    - generic [ref=f7e460]: "3"
+                    - generic [ref=f7e461]:
+                      - generic [ref=f7e462]: Duyệt
+                      - paragraph [ref=f7e463]: A→C
+                      - paragraph [ref=f7e464]: "Bước 3: A → C | Hàng chờ: [E, L, F, G, I, J, O, V, X, Y]"
+                      - generic [ref=f7e465]:
+                        - generic [ref=f7e470]: "Hàng chờ:"
+                        - generic [ref=f7e471]: "[E, L, F, G, I, J, O, V, X, Y]"
+                  - generic [ref=f7e477]:
+                    - generic [ref=f7e478]: "4"
+                    - generic [ref=f7e479]:
+                      - generic [ref=f7e480]: Duyệt
+                      - paragraph [ref=f7e481]: A→E
+                      - paragraph [ref=f7e482]: "Bước 4: A → E | Hàng chờ: [L, F, G, I, J, O, V, X, Y, D, N]"
+                      - generic [ref=f7e483]:
+                        - generic [ref=f7e488]: "Hàng chờ:"
+                        - generic [ref=f7e489]: "[L, F, G, I, J, O, V, X, Y, D, N]"
+                  - generic [ref=f7e495]:
+                    - generic [ref=f7e496]: "5"
+                    - generic [ref=f7e497]:
+                      - generic [ref=f7e498]: Duyệt
+                      - paragraph [ref=f7e499]: A→L
+                      - paragraph [ref=f7e500]: "Bước 5: A → L | Hàng chờ: [F, G, I, J, O, V, X, Y, D, N, M]"
+                      - generic [ref=f7e501]:
+                        - generic [ref=f7e506]: "Hàng chờ:"
+                        - generic [ref=f7e507]: "[F, G, I, J, O, V, X, Y, D, N, M]"
+                  - generic [ref=f7e513]:
+                    - generic [ref=f7e514]: "6"
+                    - generic [ref=f7e515]:
+                      - generic [ref=f7e516]: Duyệt
+                      - paragraph [ref=f7e517]: B→F
+                      - paragraph [ref=f7e518]: "Bước 6: B → F | Hàng chờ: [G, I, J, O, V, X, Y, D, N, M, H, P]"
+                      - generic [ref=f7e519]:
+                        - generic [ref=f7e524]: "Hàng chờ:"
+                        - generic [ref=f7e525]: "[G, I, J, O, V, X, Y, D, N, M, H, P]"
+                  - generic [ref=f7e531]:
+                    - generic [ref=f7e532]: "7"
+                    - generic [ref=f7e533]:
+                      - generic [ref=f7e534]: Duyệt
+                      - paragraph [ref=f7e535]: B→G
+                      - paragraph [ref=f7e536]: "Bước 7: B → G | Hàng chờ: [I, J, O, V, X, Y, D, N, M, H, P, U]"
+                      - generic [ref=f7e537]:
+                        - generic [ref=f7e542]: "Hàng chờ:"
+                        - generic [ref=f7e543]: "[I, J, O, V, X, Y, D, N, M, H, P, U]"
+                  - generic [ref=f7e549]:
+                    - generic [ref=f7e550]: "8"
+                    - generic [ref=f7e551]:
+                      - generic [ref=f7e552]: Duyệt
+                      - paragraph [ref=f7e553]: B→I
+                      - paragraph [ref=f7e554]: "Bước 8: B → I | Hàng chờ: [J, O, V, X, Y, D, N, M, H, P, U, R, T]"
+                      - generic [ref=f7e555]:
+                        - generic [ref=f7e560]: "Hàng chờ:"
+                        - generic [ref=f7e561]: "[J, O, V, X, Y, D, N, M, H, P, U, R, T]"
+                  - generic [ref=f7e567]:
+                    - generic [ref=f7e568]: "9"
+                    - generic [ref=f7e569]:
+                      - generic [ref=f7e570]: Duyệt
+                      - paragraph [ref=f7e571]: B→J
+                      - paragraph [ref=f7e572]: "Bước 9: B → J | Hàng chờ: [O, V, X, Y, D, N, M, H, P, U, R, T, K, Q]"
+                      - generic [ref=f7e573]:
+                        - generic [ref=f7e578]: "Hàng chờ:"
+                        - generic [ref=f7e579]: "[O, V, X, Y, D, N, M, H, P, U, R, T, K, Q]"
+                  - generic [ref=f7e585]:
+                    - generic [ref=f7e586]: "10"
+                    - generic [ref=f7e587]:
+                      - generic [ref=f7e588]: Duyệt
+                      - paragraph [ref=f7e589]: B→O
+                      - paragraph [ref=f7e590]: "Bước 10: B → O | Hàng chờ: [V, X, Y, D, N, M, H, P, U, R, T, K, Q, S]"
+                      - generic [ref=f7e591]:
+                        - generic [ref=f7e596]: "Hàng chờ:"
+                        - generic [ref=f7e597]: "[V, X, Y, D, N, M, H, P, U, R, T, K, Q, S]"
+                  - generic [ref=f7e603]:
+                    - generic [ref=f7e604]: "11"
+                    - generic [ref=f7e605]:
+                      - generic [ref=f7e606]: Duyệt
+                      - paragraph [ref=f7e607]: B→V
+                      - paragraph [ref=f7e608]: "Bước 11: B → V | Hàng chờ: [X, Y, D, N, M, H, P, U, R, T, K, Q, S]"
+                      - generic [ref=f7e609]:
+                        - generic [ref=f7e614]: "Hàng chờ:"
+                        - generic [ref=f7e615]: "[X, Y, D, N, M, H, P, U, R, T, K, Q, S]"
+                  - generic [ref=f7e621]:
+                    - generic [ref=f7e622]: "12"
+                    - generic [ref=f7e623]:
+                      - generic [ref=f7e624]: Duyệt
+                      - paragraph [ref=f7e625]: B→X
+                      - paragraph [ref=f7e626]: "Bước 12: B → X | Hàng chờ: [Y, D, N, M, H, P, U, R, T, K, Q, S, W]"
+                      - generic [ref=f7e627]:
+                        - generic [ref=f7e632]: "Hàng chờ:"
+                        - generic [ref=f7e633]: "[Y, D, N, M, H, P, U, R, T, K, Q, S, W]"
+                  - generic [ref=f7e639]:
+                    - generic [ref=f7e640]: "13"
+                    - generic [ref=f7e641]:
+                      - generic [ref=f7e642]: Duyệt
+                      - paragraph [ref=f7e643]: B→Y
+                      - paragraph [ref=f7e644]: "Bước 13: B → Y | Hàng chờ: [D, N, M, H, P, U, R, T, K, Q, S, W]"
+                      - generic [ref=f7e645]:
+                        - generic [ref=f7e650]: "Hàng chờ:"
+                        - generic [ref=f7e651]: "[D, N, M, H, P, U, R, T, K, Q, S, W]"
+                  - generic [ref=f7e657]:
+                    - generic [ref=f7e658]: "14"
+                    - generic [ref=f7e659]:
+                      - generic [ref=f7e660]: Duyệt
+                      - paragraph [ref=f7e661]: C→D
+                      - paragraph [ref=f7e662]: "Bước 14: C → D | Hàng chờ: [N, M, H, P, U, R, T, K, Q, S, W]"
+                      - generic [ref=f7e663]:
+                        - generic [ref=f7e668]: "Hàng chờ:"
+                        - generic [ref=f7e669]: "[N, M, H, P, U, R, T, K, Q, S, W]"
+                  - generic [ref=f7e675]:
+                    - generic [ref=f7e676]: "15"
+                    - generic [ref=f7e677]:
+                      - generic [ref=f7e678]: Duyệt
+                      - paragraph [ref=f7e679]: C→N
+                      - paragraph [ref=f7e680]: "Bước 15: C → N | Hàng chờ: [M, H, P, U, R, T, K, Q, S, W]"
+                      - generic [ref=f7e681]:
+                        - generic [ref=f7e686]: "Hàng chờ:"
+                        - generic [ref=f7e687]: "[M, H, P, U, R, T, K, Q, S, W]"
+                  - generic [ref=f7e693]:
+                    - generic [ref=f7e694]: "16"
+                    - generic [ref=f7e695]:
+                      - generic [ref=f7e696]: Duyệt
+                      - paragraph [ref=f7e697]: E→M
+                      - paragraph [ref=f7e698]: "Bước 16: E → M | Hàng chờ: [H, P, U, R, T, K, Q, S, W]"
+                      - generic [ref=f7e699]:
+                        - generic [ref=f7e704]: "Hàng chờ:"
+                        - generic [ref=f7e705]: "[H, P, U, R, T, K, Q, S, W]"
+                  - generic [ref=f7e711]:
+                    - generic [ref=f7e712]: "17"
+                    - generic [ref=f7e713]:
+                      - generic [ref=f7e714]: Duyệt
+                      - paragraph [ref=f7e715]: L→H
+                      - paragraph [ref=f7e716]: "Bước 17: L → H | Hàng chờ: [P, U, R, T, K, Q, S, W]"
+                      - generic [ref=f7e717]:
+                        - generic [ref=f7e722]: "Hàng chờ:"
+                        - generic [ref=f7e723]: "[P, U, R, T, K, Q, S, W]"
+                  - generic [ref=f7e729]:
+                    - generic [ref=f7e730]: "18"
+                    - generic [ref=f7e731]:
+                      - generic [ref=f7e732]: Duyệt
+                      - paragraph [ref=f7e733]: L→P
+                      - paragraph [ref=f7e734]: "Bước 18: L → P | Hàng chờ: [U, R, T, K, Q, S, W]"
+                      - generic [ref=f7e735]:
+                        - generic [ref=f7e740]: "Hàng chờ:"
+                        - generic [ref=f7e741]: "[U, R, T, K, Q, S, W]"
+                  - generic [ref=f7e747]:
+                    - generic [ref=f7e748]: "19"
+                    - generic [ref=f7e749]:
+                      - generic [ref=f7e750]: Duyệt
+                      - paragraph [ref=f7e751]: F→U
+                      - paragraph [ref=f7e752]: "Bước 19: F → U | Hàng chờ: [R, T, K, Q, S, W]"
+                      - generic [ref=f7e753]:
+                        - generic [ref=f7e758]: "Hàng chờ:"
+                        - generic [ref=f7e759]: "[R, T, K, Q, S, W]"
+                  - generic [ref=f7e765]:
+                    - generic [ref=f7e766]: "20"
+                    - generic [ref=f7e767]:
+                      - generic [ref=f7e768]: Duyệt
+                      - paragraph [ref=f7e769]: G→R
+                      - paragraph [ref=f7e770]: "Bước 20: G → R | Hàng chờ: [T, K, Q, S, W]"
+                      - generic [ref=f7e771]:
+                        - generic [ref=f7e776]: "Hàng chờ:"
+                        - generic [ref=f7e777]: "[T, K, Q, S, W]"
+                  - generic [ref=f7e783]:
+                    - generic [ref=f7e784]: "21"
+                    - generic [ref=f7e785]:
+                      - generic [ref=f7e786]: Duyệt
+                      - paragraph [ref=f7e787]: G→T
+                      - paragraph [ref=f7e788]: "Bước 21: G → T | Hàng chờ: [K, Q, S, W]"
+                      - generic [ref=f7e789]:
+                        - generic [ref=f7e794]: "Hàng chờ:"
+                        - generic [ref=f7e795]: "[K, Q, S, W]"
+                  - generic [ref=f7e801]:
+                    - generic [ref=f7e802]: "22"
+                    - generic [ref=f7e803]:
+                      - generic [ref=f7e804]: Duyệt
+                      - paragraph [ref=f7e805]: I→K
+                      - paragraph [ref=f7e806]: "Bước 22: I → K | Hàng chờ: [Q, S, W]"
+                      - generic [ref=f7e807]:
+                        - generic [ref=f7e812]: "Hàng chờ:"
+                        - generic [ref=f7e813]: "[Q, S, W]"
+                  - generic [ref=f7e819]:
+                    - generic [ref=f7e820]: "23"
+                    - generic [ref=f7e821]:
+                      - generic [ref=f7e822]: Duyệt
+                      - paragraph [ref=f7e823]: I→Q
+                      - paragraph [ref=f7e824]: "Bước 23: I → Q | Hàng chờ: [S, W]"
+                      - generic [ref=f7e825]:
+                        - generic [ref=f7e830]: "Hàng chờ:"
+                        - generic [ref=f7e831]: "[S, W]"
+                  - generic [ref=f7e837]:
+                    - generic [ref=f7e838]: "24"
+                    - generic [ref=f7e839]:
+                      - generic [ref=f7e840]: Duyệt
+                      - paragraph [ref=f7e841]: J→S
+                      - paragraph [ref=f7e842]: "Bước 24: J → S | Hàng chờ: [W]"
+                      - generic [ref=f7e843]:
+                        - generic [ref=f7e848]: "Hàng chờ:"
+                        - generic [ref=f7e849]: "[W]"
+                  - generic [ref=f7e855]:
+                    - generic [ref=f7e856]: "25"
+                    - generic [ref=f7e857]:
+                      - generic [ref=f7e858]: Duyệt
+                      - paragraph [ref=f7e859]: V→W
+                      - paragraph [ref=f7e860]: "Bước 25: V → W | Hàng chờ: []"
+                - generic [ref=f7e861]:
+                  - heading "Thống kê duyệt BFS" [level=5] [ref=f7e862]
+                  - generic [ref=f7e867]:
+                    - generic [ref=f7e868]:
+                      - generic [ref=f7e869]: "25"
+                      - generic [ref=f7e870]: Đã duyệt
+                    - generic [ref=f7e871]:
+                      - generic [ref=f7e872]: "25"
+                      - generic [ref=f7e873]: Tổng đỉnh
+                    - generic [ref=f7e874]:
+                      - generic [ref=f7e875]: "25"
+                      - generic [ref=f7e876]: Tổng bước
+                    - generic [ref=f7e877]:
+                      - generic "A" [ref=f7e878]
+                      - generic [ref=f7e879]: Bắt đầu
+                  - generic [ref=f7e880]:
+                    - generic [ref=f7e881]: "Thứ tự duyệt:"
+                    - generic [ref=f7e882]:
+                      - generic [ref=f7e883]: A
+                      - generic [ref=f7e884]: →
+                      - generic [ref=f7e885]: B
+                      - generic [ref=f7e886]: →
+                      - generic [ref=f7e887]: C
+                      - generic [ref=f7e888]: →
+                      - generic [ref=f7e889]: E
+                      - generic [ref=f7e890]: →
+                      - generic [ref=f7e891]: L
+                      - generic [ref=f7e892]: →
+                      - generic [ref=f7e893]: F
+                      - generic [ref=f7e894]: →
+                      - generic [ref=f7e895]: G
+                      - generic [ref=f7e896]: →
+                      - generic [ref=f7e897]: I
+                      - generic [ref=f7e898]: →
+                      - generic [ref=f7e899]: J
+                      - generic [ref=f7e900]: →
+                      - generic [ref=f7e901]: O
+                      - generic [ref=f7e902]: →
+                      - generic [ref=f7e903]: V
+                      - generic [ref=f7e904]: →
+                      - generic [ref=f7e905]: X
+                      - generic [ref=f7e906]: →
+                      - generic [ref=f7e907]: "Y"
+                      - generic [ref=f7e908]: →
+                      - generic [ref=f7e909]: D
+                      - generic [ref=f7e910]: →
+                      - generic [ref=f7e911]: "N"
+                      - generic [ref=f7e912]: →
+                      - generic [ref=f7e913]: M
+                      - generic [ref=f7e914]: →
+                      - generic [ref=f7e915]: H
+                      - generic [ref=f7e916]: →
+                      - generic [ref=f7e917]: P
+                      - generic [ref=f7e918]: →
+                      - generic [ref=f7e919]: U
+                      - generic [ref=f7e920]: →
+                      - generic [ref=f7e921]: R
+                      - generic [ref=f7e922]: →
+                      - generic [ref=f7e923]: T
+                      - generic [ref=f7e924]: →
+                      - generic [ref=f7e925]: K
+                      - generic [ref=f7e926]: →
+                      - generic [ref=f7e927]: Q
+                      - generic [ref=f7e928]: →
+                      - generic [ref=f7e929]: S
+                      - generic [ref=f7e930]: →
+                      - generic [ref=f7e931]: W
+          - generic [ref=f7e933]:
+            - generic [ref=f7e934]:
+              - heading "Run Algorithm" [level=3] [ref=f7e935]
+              - button "Refresh algorithm list" [ref=f7e938] [cursor=pointer]
+            - generic [ref=f7e944]:
+              - generic [ref=f7e945]:
+                - generic [ref=f7e946]:
+                  - generic [ref=f7e950]: Shortest Path
+                  - generic [ref=f7e951]: "4"
+                - generic [ref=f7e952]:
+                  - button "Dijkstra Shortest Path O((V+E) log V) O(V)" [ref=f7e953] [cursor=pointer]:
+                    - generic [ref=f7e956]: Dijkstra Shortest Path
+                    - generic [ref=f7e957]:
+                      - generic "O((V+E) log V)" [ref=f7e958]
+                      - generic "O(V)" [ref=f7e959]
+                  - button "Bellman-Ford O(VE) O(V)" [ref=f7e960] [cursor=pointer]:
+                    - generic [ref=f7e963]: Bellman-Ford
+                    - generic [ref=f7e964]:
+                      - generic "O(VE)" [ref=f7e965]
+                      - generic "O(V)" [ref=f7e966]
+                  - button "A* Search O(E) O(V)" [ref=f7e967] [cursor=pointer]:
+                    - generic [ref=f7e970]: A* Search
+                    - generic [ref=f7e971]:
+                      - generic "O(E)" [ref=f7e972]
+                      - generic "O(V)" [ref=f7e973]
+                  - button "Dijkstra Python O((V + E) log V) O(V)" [ref=f7e974] [cursor=pointer]:
+                    - generic [ref=f7e977]: Dijkstra Python
+                    - generic [ref=f7e978]:
+                      - generic "O((V + E) log V)" [ref=f7e979]
+                      - generic "O(V)" [ref=f7e980]
+              - generic [ref=f7e981]:
+                - generic [ref=f7e982]:
+                  - generic [ref=f7e988]: Minimum Spanning Tree
+                  - generic [ref=f7e989]: "2"
+                - generic [ref=f7e990]:
+                  - button "Kruskal MST O(E log E) O(V)" [ref=f7e991] [cursor=pointer]:
+                    - generic [ref=f7e994]: Kruskal MST
+                    - generic [ref=f7e995]:
+                      - generic "O(E log E)" [ref=f7e996]
+                      - generic "O(V)" [ref=f7e997]
+                  - button "Prim MST O((V+E) log V) O(V)" [ref=f7e998] [cursor=pointer]:
+                    - generic [ref=f7e1001]: Prim MST
+                    - generic [ref=f7e1002]:
+                      - generic "O((V+E) log V)" [ref=f7e1003]
+                      - generic "O(V)" [ref=f7e1004]
+              - generic [ref=f7e1005]:
+                - generic [ref=f7e1006]:
+                  - generic [ref=f7e1012]: Traversal
+                  - generic [ref=f7e1013]: "2"
+                - generic [ref=f7e1014]:
+                  - button "Breadth-First Search O(V+E) O(V)" [ref=f7e1015] [cursor=pointer]:
+                    - generic [ref=f7e1018]: Breadth-First Search
+                    - generic [ref=f7e1019]:
+                      - generic "O(V+E)" [ref=f7e1020]
+                      - generic "O(V)" [ref=f7e1021]
+                  - button "Depth-First Search O(V+E) O(V)" [ref=f7e1022] [cursor=pointer]:
+                    - generic [ref=f7e1025]: Depth-First Search
+                    - generic [ref=f7e1026]:
+                      - generic "O(V+E)" [ref=f7e1027]
+                      - generic "O(V)" [ref=f7e1028]
+              - generic [ref=f7e1029]:
+                - generic [ref=f7e1030]:
+                  - generic [ref=f7e1033]: Centrality
+                  - generic [ref=f7e1034]: "1"
+                - button "PageRank O(E k) O(V)" [ref=f7e1036] [cursor=pointer]:
+                  - generic [ref=f7e1039]: PageRank
+                  - generic [ref=f7e1040]:
+                    - generic "O(E k)" [ref=f7e1041]
+                    - generic "O(V)" [ref=f7e1042]
+              - generic [ref=f7e1043]:
+                - generic [ref=f7e1044]:
+                  - generic [ref=f7e1050]: Clique
+                  - generic [ref=f7e1051]: "1"
+                - button "Max Clique O(2^V) (worst case) O(2^V)" [ref=f7e1053] [cursor=pointer]:
+                  - generic [ref=f7e1056]: Max Clique
+                  - generic [ref=f7e1057]:
+                    - generic "O(2^V) (worst case)" [ref=f7e1058]
+                    - generic "O(2^V)" [ref=f7e1059]
+              - generic [ref=f7e1060]:
+                - generic [ref=f7e1061]:
+                  - generic [ref=f7e1068]: Graph Coloring
+                  - generic [ref=f7e1069]: "1"
+                - button "Graph Coloring O(V²+VE) O(V)" [ref=f7e1071] [cursor=pointer]:
+                  - generic [ref=f7e1074]: Graph Coloring
+                  - generic [ref=f7e1075]:
+                    - generic "O(V²+VE)" [ref=f7e1076]
+                    - generic "O(V)" [ref=f7e1077]
+              - generic [ref=f7e1078]:
+                - generic [ref=f7e1079]:
+                  - generic [ref=f7e1090]: Community Detection
+                  - generic [ref=f7e1091]: "1"
+                - button "Louvain Community Detection O(E) per iteration O(V)" [ref=f7e1093] [cursor=pointer]:
+                  - generic [ref=f7e1096]: Louvain Community Detection
+                  - generic [ref=f7e1097]:
+                    - generic "O(E) per iteration" [ref=f7e1098]
+                    - generic "O(V)" [ref=f7e1099]
+              - generic [ref=f7e1100]:
+                - generic [ref=f7e1101]:
+                  - generic [ref=f7e1104]: CONSTRAINT_PROGRAMMING
+                  - generic [ref=f7e1105]: "1"
+                - button "CP Solver O(d^n) (worst case) O(n)" [ref=f7e1107] [cursor=pointer]:
+                  - generic [ref=f7e1110]: CP Solver
+                  - generic [ref=f7e1111]:
+                    - generic "O(d^n) (worst case)" [ref=f7e1112]
+                    - generic "O(n)" [ref=f7e1113]
+              - generic [ref=f7e1114]:
+                - generic [ref=f7e1115]:
+                  - generic [ref=f7e1126]: Constrained Clustering
+                  - generic [ref=f7e1127]: "1"
+                - button "CC++ Constrained Clustering O(V+E) α(V) O(V)" [ref=f7e1129] [cursor=pointer]:
+                  - generic [ref=f7e1132]: CC++ Constrained Clustering
+                  - generic [ref=f7e1133]:
+                    - generic "O(V+E) α(V)" [ref=f7e1134]
+                    - generic "O(V)" [ref=f7e1135]
+              - button "Run Algorithm" [ref=f7e1136] [cursor=pointer]

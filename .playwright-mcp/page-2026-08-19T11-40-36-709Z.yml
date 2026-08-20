@@ -1,0 +1,19 @@
+- generic [ref=f6e3]:
+  - banner [ref=f6e4]:
+    - generic [ref=f6e5]:
+      - generic [ref=f6e6]: GraphGen
+      - navigation [ref=f6e13]:
+        - link "My Graphs" [ref=f6e14] [cursor=pointer]:
+          - /url: /user/graphs
+        - link "Create New" [ref=f6e20] [cursor=pointer]:
+          - /url: /user/graphs/new
+        - link "History" [ref=f6e23] [cursor=pointer]:
+          - /url: /user/history
+        - link "Become Contributor" [ref=f6e28] [cursor=pointer]:
+          - /url: /user/change-role
+    - generic [ref=f6e32]:
+      - button "Notifications" [ref=f6e34] [cursor=pointer]
+      - button "QT QA Tester" [ref=f6e39] [cursor=pointer]:
+        - generic [ref=f6e40]: QT
+        - generic [ref=f6e42]: QA Tester
+  - main [ref=f6e43]

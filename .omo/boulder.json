@@ -1,6 +1,6 @@
 {
   "schema_version": 2,
-  "active_work_id": "algo-unification-role-fixes-6604d3b8",
+  "active_work_id": "graph-layout-overlap-fix-8b3f1a9e",
   "works": {
     "algo-unification-role-fixes-6604d3b8": {
       "work_id": "algo-unification-role-fixes-6604d3b8",
@@ -22,119 +22,246 @@
         "todo:1": {
           "task_key": "todo:1",
           "task_label": "1",
-          "task_title": "Write ADR-002 (unified I/O contract) + glossary-algo.md",
-          "session_id": "opencode:ses_fed6382bfffe6Ss9AbFT3McowY",
+          "task_title": "Tune buildLayout params for all 6 layouts",
+          "session_id": "opencode:ses_fe657b990ffemev17oV4b5wCrP",
           "agent": "Sisyphus-Junior",
-          "category": "writing",
-          "updated_at": "2026-08-18T02:08:13.199Z",
-          "started_at": "2026-08-18T02:07:06.526Z",
+          "category": "visual-engineering",
+          "started_at": "2026-08-19T01:05:00.000Z",
           "status": "completed",
-          "ended_at": "2026-08-18T02:08:13.199Z",
-          "elapsed_ms": 66673
+          "ended_at": "2026-08-19T01:07:37.000Z",
+          "elapsed_ms": 157000,
+          "updated_at": "2026-08-19T01:07:37.000Z"
+        },
+        "todo:2": {
+          "task_key": "todo:2",
+          "task_label": "2",
+          "task_title": "Add control-point-step-size to edge stylesheet",
+          "session_id": "opencode:ses_fe657b990ffemev17oV4b5wCrP",
+          "agent": "Sisyphus-Junior",
+          "category": "visual-engineering",
+          "started_at": "2026-08-19T01:05:00.000Z",
+          "status": "completed",
+          "ended_at": "2026-08-19T01:07:37.000Z",
+          "elapsed_ms": 157000,
+          "updated_at": "2026-08-19T01:07:37.000Z"
         },
         "todo:3": {
           "task_key": "todo:3",
           "task_label": "3",
-          "task_title": "Rewrite 12 Python templates to read object vertices and output hybrid schema",
-          "session_id": "opencode:ses_fed5f574bffe7vJK9o72P6Xb2x",
+          "task_title": "Add re-layout + auto-fit effect on graph change",
+          "session_id": "opencode:ses_fe657b990ffemev17oV4b5wCrP",
           "agent": "Sisyphus-Junior",
-          "category": "unspecified-high",
-          "updated_at": "2026-08-18T02:11:06.578Z",
-          "started_at": "2026-08-18T02:10:29.898Z",
+          "category": "visual-engineering",
+          "started_at": "2026-08-19T01:05:00.000Z",
           "status": "completed",
-          "ended_at": "2026-08-18T02:11:06.578Z",
-          "elapsed_ms": 36680
+          "ended_at": "2026-08-19T01:07:37.000Z",
+          "elapsed_ms": 157000,
+          "updated_at": "2026-08-19T01:07:37.000Z"
+        },
+        "F1": {
+          "task_key": "F1",
+          "task_label": "F1",
+          "task_title": "Lint clean",
+          "session_id": "opencode:ses_fe657b990ffemev17oV4b5wCrP",
+          "agent": "Sisyphus-Junior",
+          "category": "visual-engineering",
+          "started_at": "2026-08-19T01:05:00.000Z",
+          "status": "completed",
+          "ended_at": "2026-08-19T01:07:37.000Z",
+          "elapsed_ms": 157000,
+          "updated_at": "2026-08-19T01:07:37.000Z"
+        }
+      }
+    },
+    "graph-layout-overlap-fix-8b3f1a9e": {
+      "work_id": "graph-layout-overlap-fix-8b3f1a9e",
+      "active_plan": "D:\\graphappbackup\\graphapp\\.omo\\plans\\graph-layout-overlap-fix.md",
+      "plan_name": "graph-layout-overlap-fix",
+      "status": "completed",
+      "started_at": "2026-08-19T01:00:00.000Z",
+      "ended_at": "2026-08-19T12:25:56.607Z",
+      "elapsed_ms": 41156607,
+      "updated_at": "2026-08-19T12:25:56.607Z",
+      "session_ids": [
+        "opencode:ses_fed0c51c7ffeEEi32PY9cmMMaY"
+      ],
+      "session_origins": {
+        "opencode:ses_fed0c51c7ffeEEi32PY9cmMMaY": "direct"
+      },
+      "agent": "atlas",
+      "task_sessions": {
+        "todo:1": {
+          "task_key": "todo:1",
+          "task_label": "1",
+          "task_title": "Tune `buildLayout` params cho cả 6 layout",
+          "session_id": "opencode:ses_fe657b990ffemev17oV4b5wCrP",
+          "agent": "Sisyphus-Junior",
+          "category": "visual-engineering",
+          "updated_at": "2026-08-19T10:57:24.656Z",
+          "started_at": "2026-08-19T10:56:50.859Z",
+          "status": "completed",
+          "ended_at": "2026-08-19T10:57:24.656Z",
+          "elapsed_ms": 33797
+        },
+        "todo:2": {
+          "task_key": "todo:2",
+          "task_label": "2",
+          "task_title": "Add control-point-step-size to edge stylesheet",
+          "session_id": "opencode:ses_fe657b990ffemev17oV4b5wCrP",
+          "agent": "Sisyphus-Junior",
+          "category": "visual-engineering",
+          "updated_at": "2026-08-19T10:57:24.656Z",
+          "started_at": "2026-08-19T10:56:50.859Z",
+          "status": "completed",
+          "ended_at": "2026-08-19T10:57:24.656Z",
+          "elapsed_ms": 33797
+        },
+        "todo:3": {
+          "task_key": "todo:3",
+          "task_label": "3",
+          "task_title": "Add re-layout + auto-fit effect on graph change",
+          "session_id": "opencode:ses_fe657b990ffemev17oV4b5wCrP",
+          "agent": "Sisyphus-Junior",
+          "category": "visual-engineering",
+          "updated_at": "2026-08-19T10:57:24.656Z",
+          "started_at": "2026-08-19T10:56:50.859Z",
+          "status": "completed",
+          "ended_at": "2026-08-19T10:57:24.656Z",
+          "elapsed_ms": 33797
+        },
+        "F1": {
+          "task_key": "F1",
+          "task_label": "F1",
+          "task_title": "Lint clean",
+          "session_id": "opencode:ses_fe657b990ffemev17oV4b5wCrP",
+          "agent": "Sisyphus-Junior",
+          "category": "visual-engineering",
+          "updated_at": "2026-08-19T10:57:24.656Z",
+          "started_at": "2026-08-19T10:56:50.859Z",
+          "status": "completed",
+          "ended_at": "2026-08-19T10:57:24.656Z",
+          "elapsed_ms": 33797
         },
         "todo:4": {
           "task_key": "todo:4",
           "task_label": "4",
-          "task_title": "Write `frontend/src/data/templates/README.md` explaining I/O contract + per-category examples",
-          "session_id": "opencode:ses_fed5ccd68ffePalkdMTFUYdmYr",
+          "task_title": "QA - render fixture dense graph + multi-edge, assert no overlap",
+          "session_id": "opencode:ses_fe6539854ffe7cZi9Zo5rh2PlJ",
           "agent": "Sisyphus-Junior",
-          "category": "writing",
-          "updated_at": "2026-08-18T02:15:12.183Z",
-          "started_at": "2026-08-18T02:14:58.341Z",
+          "category": "visual-engineering",
+          "started_at": "2026-08-19T11:30:00.000Z",
           "status": "completed",
-          "ended_at": "2026-08-18T02:15:12.183Z",
-          "elapsed_ms": 13842
+          "ended_at": "2026-08-19T12:25:56.607Z",
+          "elapsed_ms": 1800000,
+          "updated_at": "2026-08-19T12:25:56.607Z"
         },
-        "todo:5": {
-          "task_key": "todo:5",
-          "task_label": "5",
-          "task_title": "Fix `bellmanFord` to relax both directions on undirected graphs (ShortestPathService.java)",
-          "session_id": "opencode:ses_fed58aa47ffeUOCCvKpl0CLPgy",
-          "agent": "Sisyphus-Junior",
-          "started_at": "2026-08-18T02:17:53.720Z",
+        "F2": {
+          "task_key": "F2",
+          "task_label": "F2",
+          "task_title": "Existing features intact (tooltip / highlight / playback)",
+          "session_id": "opencode:ses_fed0c51c7ffeEEi32PY9cmMMaY",
+          "agent": "atlas",
+          "category": "visual-engineering",
+          "started_at": "2026-08-19T11:45:00.000Z",
           "status": "completed",
-          "ended_at": "2026-08-18T02:27:00.000Z",
-          "elapsed_ms": 546280,
-          "updated_at": "2026-08-18T10:13:20.348Z"
+          "ended_at": "2026-08-19T12:25:56.607Z",
+          "elapsed_ms": 2100000,
+          "updated_at": "2026-08-19T12:25:56.607Z"
         }
       }
     }
   },
-  "active_plan": "D:\\graphappbackup\\graphapp\\.omo\\plans\\algo-unification-role-fixes.md",
-  "started_at": "2026-08-18T02:01:02.610Z",
-  "ended_at": "2026-08-18T10:13:20.348Z",
-  "elapsed_ms": 29537738,
+  "active_plan": "D:\\graphappbackup\\graphapp\\.omo\\plans\\graph-layout-overlap-fix.md",
+  "plan_name": "graph-layout-overlap-fix",
   "status": "completed",
-  "updated_at": "2026-08-18T10:13:20.348Z",
+  "started_at": "2026-08-19T01:00:00.000Z",
+  "ended_at": "2026-08-19T12:25:56.607Z",
+  "elapsed_ms": 41156607,
+  "updated_at": "2026-08-19T12:25:56.607Z",
   "session_ids": [
-    "opencode:ses_fed663a8dffeCY0HEkNCNxCqWN"
+    "opencode:ses_fed0c51c7ffeEEi32PY9cmMMaY"
   ],
   "session_origins": {
-    "opencode:ses_fed663a8dffeCY0HEkNCNxCqWN": "direct"
+    "opencode:ses_fed0c51c7ffeEEi32PY9cmMMaY": "direct"
   },
-  "plan_name": "algo-unification-role-fixes",
   "task_sessions": {
     "todo:1": {
       "task_key": "todo:1",
       "task_label": "1",
-      "task_title": "Write ADR-002 (unified I/O contract) + glossary-algo.md",
-      "session_id": "opencode:ses_fed6382bfffe6Ss9AbFT3McowY",
+      "task_title": "Tune `buildLayout` params cho cả 6 layout",
+      "session_id": "opencode:ses_fe657b990ffemev17oV4b5wCrP",
       "agent": "Sisyphus-Junior",
-      "category": "writing",
-      "updated_at": "2026-08-18T02:08:13.199Z",
-      "started_at": "2026-08-18T02:07:06.526Z",
+      "category": "visual-engineering",
+      "updated_at": "2026-08-19T10:57:24.656Z",
+      "started_at": "2026-08-19T10:56:50.859Z",
       "status": "completed",
-      "ended_at": "2026-08-18T02:08:13.199Z",
-      "elapsed_ms": 66673
+      "ended_at": "2026-08-19T10:57:24.656Z",
+      "elapsed_ms": 33797
+    },
+    "todo:2": {
+      "task_key": "todo:2",
+      "task_label": "2",
+      "task_title": "Add control-point-step-size to edge stylesheet",
+      "session_id": "opencode:ses_fe657b990ffemev17oV4b5wCrP",
+      "agent": "Sisyphus-Junior",
+      "category": "visual-engineering",
+      "updated_at": "2026-08-19T10:57:24.656Z",
+      "started_at": "2026-08-19T10:56:50.859Z",
+      "status": "completed",
+      "ended_at": "2026-08-19T10:57:24.656Z",
+      "elapsed_ms": 33797
     },
     "todo:3": {
       "task_key": "todo:3",
       "task_label": "3",
-      "task_title": "Rewrite 12 Python templates to read object vertices and output hybrid schema",
-      "session_id": "opencode:ses_fed5f574bffe7vJK9o72P6Xb2x",
+      "task_title": "Add re-layout + auto-fit effect on graph change",
+      "session_id": "opencode:ses_fe657b990ffemev17oV4b5wCrP",
       "agent": "Sisyphus-Junior",
-      "category": "unspecified-high",
-      "updated_at": "2026-08-18T02:11:06.578Z",
-      "started_at": "2026-08-18T02:10:29.898Z",
+      "category": "visual-engineering",
+      "updated_at": "2026-08-19T10:57:24.656Z",
+      "started_at": "2026-08-19T10:56:50.859Z",
       "status": "completed",
-      "ended_at": "2026-08-18T02:11:06.578Z",
-      "elapsed_ms": 36680
+      "ended_at": "2026-08-19T10:57:24.656Z",
+      "elapsed_ms": 33797
+    },
+    "F1": {
+      "task_key": "F1",
+      "task_label": "F1",
+      "task_title": "Lint clean",
+      "session_id": "opencode:ses_fe657b990ffemev17oV4b5wCrP",
+      "agent": "Sisyphus-Junior",
+      "category": "visual-engineering",
+      "updated_at": "2026-08-19T10:57:24.656Z",
+      "started_at": "2026-08-19T10:56:50.859Z",
+      "status": "completed",
+      "ended_at": "2026-08-19T10:57:24.656Z",
+      "elapsed_ms": 33797
     },
     "todo:4": {
       "task_key": "todo:4",
       "task_label": "4",
-      "task_title": "Write `frontend/src/data/templates/README.md` explaining I/O contract + per-category examples",
-      "session_id": "opencode:ses_fed5ccd68ffePalkdMTFUYdmYr",
+      "task_title": "QA - render fixture dense graph + multi-edge, assert no overlap",
+      "session_id": "opencode:ses_fe6539854ffe7cZi9Zo5rh2PlJ",
       "agent": "Sisyphus-Junior",
-      "category": "writing",
-      "updated_at": "2026-08-18T02:15:12.183Z",
-      "started_at": "2026-08-18T02:14:58.341Z",
+      "category": "visual-engineering",
+      "started_at": "2026-08-19T11:30:00.000Z",
       "status": "completed",
-      "ended_at": "2026-08-18T02:15:12.183Z",
-      "elapsed_ms": 13842
+      "ended_at": "2026-08-19T12:25:56.607Z",
+      "elapsed_ms": 1800000,
+      "updated_at": "2026-08-19T12:25:56.607Z"
     },
-    "todo:5": {
-      "task_key": "todo:5",
-      "task_label": "5",
-      "task_title": "Fix `bellmanFord` to relax both directions on undirected graphs (ShortestPathService.java)",
-      "session_id": "opencode:ses_fed58aa47ffeUOCCvKpl0CLPgy",
-      "agent": "Sisyphus-Junior",
-      "started_at": "2026-08-18T02:17:53.720Z",
-      "status": "running",
-      "updated_at": "2026-08-18T02:22:27.400Z"
+    "F2": {
+      "task_key": "F2",
+      "task_label": "F2",
+      "task_title": "Existing features intact (tooltip / highlight / playback)",
+      "session_id": "opencode:ses_fed0c51c7ffeEEi32PY9cmMMaY",
+      "agent": "atlas",
+      "category": "visual-engineering",
+      "started_at": "2026-08-19T11:45:00.000Z",
+      "status": "completed",
+      "ended_at": "2026-08-19T12:25:56.607Z",
+      "elapsed_ms": 2100000,
+      "updated_at": "2026-08-19T12:25:56.607Z"
     }
   },
   "agent": "atlas"

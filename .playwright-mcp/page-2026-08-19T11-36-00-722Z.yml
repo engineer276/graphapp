@@ -1,0 +1,39 @@
+- generic [ref=f4e40]:
+  - banner [ref=f4e41]:
+    - generic [ref=f4e42]:
+      - generic [ref=f4e43]: GraphGen
+      - navigation [ref=f4e50]:
+        - link "My Graphs" [ref=f4e51] [cursor=pointer]:
+          - /url: /user/graphs
+        - link "Create New" [ref=f4e57] [cursor=pointer]:
+          - /url: /user/graphs/new
+        - link "History" [ref=f4e60] [cursor=pointer]:
+          - /url: /user/history
+        - link "Become Contributor" [ref=f4e65] [cursor=pointer]:
+          - /url: /user/change-role
+    - generic [ref=f4e69]:
+      - button "Notifications" [ref=f4e71] [cursor=pointer]
+      - button "QT QA Tester" [ref=f4e76] [cursor=pointer]:
+        - generic [ref=f4e77]: QT
+        - generic [ref=f4e79]: QA Tester
+  - main [ref=f4e80]:
+    - generic [ref=f4e81]:
+      - generic [ref=f4e82]:
+        - generic [ref=f4e83]:
+          - heading "My Graphs" [level=1] [ref=f4e84]
+          - paragraph [ref=f4e85]: Manage and view your created graphs
+        - generic [ref=f4e86]:
+          - button "Import" [ref=f4e87] [cursor=pointer]
+          - button "Create New" [ref=f4e91] [cursor=pointer]
+      - generic [ref=f4e94]:
+        - generic [ref=f4e96]:
+          - heading "QA Dense Fixture" [level=3] [ref=f4e97]
+          - generic [ref=f4e98]:
+            - paragraph [ref=f4e99]: 25 vertices • 60 edges
+            - paragraph [ref=f4e100]: Undirected • Weighted
+        - generic [ref=f4e107]: "Created: 8/19/2026"
+        - generic [ref=f4e108]:
+          - button "View" [ref=f4e109] [cursor=pointer]
+          - button "Export JSON" [ref=f4e113] [cursor=pointer]
+          - button "Export CSV" [ref=f4e119] [cursor=pointer]
+          - button [ref=f4e123] [cursor=pointer]
