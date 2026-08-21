@@ -1,0 +1,164 @@
+- generic [ref=f5e2]:
+  - status [ref=f5e132]: Graph generated successfully!
+  - generic [ref=f5e3]:
+    - banner [ref=f5e4]:
+      - generic [ref=f5e5]:
+        - generic [ref=f5e6]: GraphGen
+        - navigation [ref=f5e13]:
+          - link "My Graphs" [ref=f5e14] [cursor=pointer]:
+            - /url: /user/graphs
+          - link "Create New" [ref=f5e20] [cursor=pointer]:
+            - /url: /user/graphs/new
+          - link "History" [ref=f5e23] [cursor=pointer]:
+            - /url: /user/history
+          - link "Compare" [ref=f5e28] [cursor=pointer]:
+            - /url: /user/compare
+          - link "Become Contributor" [ref=f5e36] [cursor=pointer]:
+            - /url: /user/change-role
+      - generic [ref=f5e40]:
+        - button "Notifications" [ref=f5e42] [cursor=pointer]
+        - button "Q QATester" [ref=f5e47] [cursor=pointer]:
+          - generic [ref=f5e48]: Q
+          - generic [ref=f5e50]: QATester
+    - main [ref=f5e51]:
+      - generic [ref=f5e133]:
+        - generic [ref=f5e134]:
+          - generic [ref=f5e135]:
+            - heading "Graph Workspace" [level=2] [ref=f5e136]
+            - paragraph [ref=f5e137]: QA Compare Test 2026
+          - generic [ref=f5e138]:
+            - combobox [ref=f5e139]:
+              - option "Cose" [selected]
+              - option "Breadthfirst"
+              - option "Circle"
+              - option "Concentric"
+              - option "Grid"
+              - option "Dagre"
+            - generic [ref=f5e140]:
+              - button "JSON" [ref=f5e141] [cursor=pointer]
+              - button "CSV" [ref=f5e147] [cursor=pointer]
+              - button "PNG" [ref=f5e151] [cursor=pointer]
+              - button "SVG" [ref=f5e156] [cursor=pointer]
+        - generic [ref=f5e162]:
+          - generic [ref=f5e163]:
+            - generic [ref=f5e172]:
+              - button "Zoom in" [ref=f5e173] [cursor=pointer]
+              - button "Zoom out" [ref=f5e177] [cursor=pointer]
+              - button "Reset view" [ref=f5e181] [cursor=pointer]
+              - button "Toggle drag mode" [ref=f5e187] [cursor=pointer]
+            - paragraph [ref=f5e194]: No algorithm result yet
+          - generic [ref=f5e196]:
+            - generic [ref=f5e197]:
+              - heading "Run Algorithm" [level=3] [ref=f5e198]
+              - button "Refresh algorithm list" [ref=f5e201] [cursor=pointer]
+            - generic [ref=f5e207]:
+              - generic [ref=f5e208]:
+                - generic [ref=f5e209]:
+                  - generic [ref=f5e213]: Shortest Path
+                  - generic [ref=f5e214]: "4"
+                - generic [ref=f5e215]:
+                  - button "Dijkstra Shortest Path O((V+E) log V) O(V)" [ref=f5e216] [cursor=pointer]:
+                    - generic [ref=f5e219]: Dijkstra Shortest Path
+                    - generic [ref=f5e220]:
+                      - generic "O((V+E) log V)" [ref=f5e221]
+                      - generic "O(V)" [ref=f5e222]
+                  - button "Bellman-Ford O(VE) O(V)" [ref=f5e223] [cursor=pointer]:
+                    - generic [ref=f5e226]: Bellman-Ford
+                    - generic [ref=f5e227]:
+                      - generic "O(VE)" [ref=f5e228]
+                      - generic "O(V)" [ref=f5e229]
+                  - button "A* Search O(E) O(V)" [ref=f5e230] [cursor=pointer]:
+                    - generic [ref=f5e233]: A* Search
+                    - generic [ref=f5e234]:
+                      - generic "O(E)" [ref=f5e235]
+                      - generic "O(V)" [ref=f5e236]
+                  - button "Dijkstra Python O((V + E) log V) O(V)" [ref=f5e237] [cursor=pointer]:
+                    - generic [ref=f5e240]: Dijkstra Python
+                    - generic [ref=f5e241]:
+                      - generic "O((V + E) log V)" [ref=f5e242]
+                      - generic "O(V)" [ref=f5e243]
+              - generic [ref=f5e244]:
+                - generic [ref=f5e245]:
+                  - generic [ref=f5e251]: Minimum Spanning Tree
+                  - generic [ref=f5e252]: "2"
+                - generic [ref=f5e253]:
+                  - button "Kruskal MST O(E log E) O(V)" [ref=f5e254] [cursor=pointer]:
+                    - generic [ref=f5e257]: Kruskal MST
+                    - generic [ref=f5e258]:
+                      - generic "O(E log E)" [ref=f5e259]
+                      - generic "O(V)" [ref=f5e260]
+                  - button "Prim MST O((V+E) log V) O(V)" [ref=f5e261] [cursor=pointer]:
+                    - generic [ref=f5e264]: Prim MST
+                    - generic [ref=f5e265]:
+                      - generic "O((V+E) log V)" [ref=f5e266]
+                      - generic "O(V)" [ref=f5e267]
+              - generic [ref=f5e268]:
+                - generic [ref=f5e269]:
+                  - generic [ref=f5e275]: Traversal
+                  - generic [ref=f5e276]: "2"
+                - generic [ref=f5e277]:
+                  - button "Breadth-First Search O(V+E) O(V)" [ref=f5e278] [cursor=pointer]:
+                    - generic [ref=f5e281]: Breadth-First Search
+                    - generic [ref=f5e282]:
+                      - generic "O(V+E)" [ref=f5e283]
+                      - generic "O(V)" [ref=f5e284]
+                  - button "Depth-First Search O(V+E) O(V)" [ref=f5e285] [cursor=pointer]:
+                    - generic [ref=f5e288]: Depth-First Search
+                    - generic [ref=f5e289]:
+                      - generic "O(V+E)" [ref=f5e290]
+                      - generic "O(V)" [ref=f5e291]
+              - generic [ref=f5e292]:
+                - generic [ref=f5e293]:
+                  - generic [ref=f5e296]: Centrality
+                  - generic [ref=f5e297]: "1"
+                - button "PageRank O(E k) O(V)" [ref=f5e299] [cursor=pointer]:
+                  - generic [ref=f5e302]: PageRank
+                  - generic [ref=f5e303]:
+                    - generic "O(E k)" [ref=f5e304]
+                    - generic "O(V)" [ref=f5e305]
+              - generic [ref=f5e306]:
+                - generic [ref=f5e307]:
+                  - generic [ref=f5e313]: Clique
+                  - generic [ref=f5e314]: "1"
+                - button "Max Clique O(2^V) (worst case) O(2^V)" [ref=f5e316] [cursor=pointer]:
+                  - generic [ref=f5e319]: Max Clique
+                  - generic [ref=f5e320]:
+                    - generic "O(2^V) (worst case)" [ref=f5e321]
+                    - generic "O(2^V)" [ref=f5e322]
+              - generic [ref=f5e323]:
+                - generic [ref=f5e324]:
+                  - generic [ref=f5e331]: Graph Coloring
+                  - generic [ref=f5e332]: "1"
+                - button "Graph Coloring O(V²+VE) O(V)" [ref=f5e334] [cursor=pointer]:
+                  - generic [ref=f5e337]: Graph Coloring
+                  - generic [ref=f5e338]:
+                    - generic "O(V²+VE)" [ref=f5e339]
+                    - generic "O(V)" [ref=f5e340]
+              - generic [ref=f5e341]:
+                - generic [ref=f5e342]:
+                  - generic [ref=f5e353]: Community Detection
+                  - generic [ref=f5e354]: "1"
+                - button "Louvain Community Detection O(E) per iteration O(V)" [ref=f5e356] [cursor=pointer]:
+                  - generic [ref=f5e359]: Louvain Community Detection
+                  - generic [ref=f5e360]:
+                    - generic "O(E) per iteration" [ref=f5e361]
+                    - generic "O(V)" [ref=f5e362]
+              - generic [ref=f5e363]:
+                - generic [ref=f5e364]:
+                  - generic [ref=f5e367]: CONSTRAINT_PROGRAMMING
+                  - generic [ref=f5e368]: "1"
+                - button "CP Solver O(d^n) (worst case) O(n)" [ref=f5e370] [cursor=pointer]:
+                  - generic [ref=f5e373]: CP Solver
+                  - generic [ref=f5e374]:
+                    - generic "O(d^n) (worst case)" [ref=f5e375]
+                    - generic "O(n)" [ref=f5e376]
+              - generic [ref=f5e377]:
+                - generic [ref=f5e378]:
+                  - generic [ref=f5e389]: Constrained Clustering
+                  - generic [ref=f5e390]: "1"
+                - button "CC++ Constrained Clustering O(V+E) α(V) O(V)" [ref=f5e392] [cursor=pointer]:
+                  - generic [ref=f5e395]: CC++ Constrained Clustering
+                  - generic [ref=f5e396]:
+                    - generic "O(V+E) α(V)" [ref=f5e397]
+                    - generic "O(V)" [ref=f5e398]
+              - button "Run Algorithm" [ref=f5e399] [cursor=pointer]

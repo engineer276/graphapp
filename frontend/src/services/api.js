@@ -60,6 +60,7 @@ export const algorithmAPI = {
   bfs: (data) => api.post('/user/algorithms/traversal/bfs', data),
   dfs: (data) => api.post('/user/algorithms/traversal/dfs', data),
   execute: (data) => api.post('/user/algorithms/execute', data),
+  compare: (data) => api.post('/user/algorithms/compare', data),
 };
 
 export const userAPI = {

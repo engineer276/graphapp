@@ -41,7 +41,7 @@ class AlgorithmControllerTest {
         // remaining constructor deps are unused here.
         controller = new AlgorithmController(
                 null, null, null, null, null, null, null, null, null,
-                algorithmDefinitionRepository, builtinAlgorithmRegistry);
+                algorithmDefinitionRepository, builtinAlgorithmRegistry, null);
         lenient().when(builtinAlgorithmRegistry.getBuiltins()).thenReturn(List.of());
     }
 

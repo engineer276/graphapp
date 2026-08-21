@@ -1,0 +1,116 @@
+- generic [active] [ref=f3e1]:
+  - generic [ref=f3e40]:
+    - banner [ref=f3e41]:
+      - generic [ref=f3e42]:
+        - generic [ref=f3e43]: GraphGen
+        - navigation [ref=f3e50]:
+          - link "My Graphs" [ref=f3e51] [cursor=pointer]:
+            - /url: /user/graphs
+          - link "Create New" [ref=f3e57] [cursor=pointer]:
+            - /url: /user/graphs/new
+          - link "History" [ref=f3e60] [cursor=pointer]:
+            - /url: /user/history
+          - link "Compare" [ref=f3e65] [cursor=pointer]:
+            - /url: /user/compare
+          - link "Become Contributor" [ref=f3e73] [cursor=pointer]:
+            - /url: /user/change-role
+      - generic [ref=f3e77]:
+        - button "Notifications" [ref=f3e79] [cursor=pointer]
+        - button "MT Mst Test" [ref=f3e84] [cursor=pointer]:
+          - generic [ref=f3e85]: MT
+          - generic [ref=f3e87]: Mst Test
+    - main [ref=f3e88]:
+      - generic [ref=f3e536]:
+        - generic [ref=f3e537]:
+          - heading "Compare Algorithms" [level=1] [ref=f3e538]
+          - paragraph [ref=f3e539]: Comparing on “MST Test” (6V / 9E)
+        - generic [ref=f3e540]:
+          - generic [ref=f3e541]: Algorithm Category
+          - combobox "Algorithm Category" [ref=f3e542]:
+            - option "-- Select category --"
+            - option "Shortest Path (4)"
+            - option "MST (2)" [selected]
+            - option "Traversal (2)"
+            - option "Max Clique (0) — Need >=2 algorithms" [disabled]
+            - option "PageRank (0) — Need >=2 algorithms" [disabled]
+            - option "Graph Coloring (1) — Need >=2 algorithms" [disabled]
+            - option "Community Detection (1) — Need >=2 algorithms" [disabled]
+            - option "Constrained Clustering (1) — Need >=2 algorithms" [disabled]
+            - option "Centrality (1) — Need >=2 algorithms" [disabled]
+        - generic [ref=f3e543]:
+          - heading "Select algorithms to compare (pick at least 2)" [level=3] [ref=f3e544]
+          - generic [ref=f3e545]:
+            - generic [ref=f3e580] [cursor=pointer]:
+              - checkbox "Kruskal MSTO(E log E) / O(V)" [checked] [ref=f3e581]
+              - generic [ref=f3e582]:
+                - text: Kruskal MST
+                - generic [ref=f3e583]: O(E log E) / O(V)
+            - generic [ref=f3e584] [cursor=pointer]:
+              - checkbox "Prim MSTO((V+E) log V) / O(V)" [checked] [ref=f3e585]
+              - generic [ref=f3e586]:
+                - text: Prim MST
+                - generic [ref=f3e587]: O((V+E) log V) / O(V)
+        - button "Compare Algorithms" [ref=f3e589] [cursor=pointer]
+        - generic [ref=f3e597]:
+          - generic [ref=f3e598]:
+            - heading "Recommendation" [level=4] [ref=f3e599]
+            - paragraph [ref=f3e600]: For this graph, Prim MST performed best with 3 ms execution time
+          - generic [ref=f3e601]:
+            - generic [ref=f3e602]:
+              - heading "So Sánh Thuật Toán" [level=3] [ref=f3e603]
+              - paragraph [ref=f3e606]: For this graph, Prim MST performed best with 3 ms execution time
+            - generic [ref=f3e607]:
+              - heading "Chi Tiết Thực Thi" [level=4] [ref=f3e608]
+              - table [ref=f3e612]:
+                - rowgroup [ref=f3e613]:
+                  - row [ref=f3e614]:
+                    - columnheader "Algorithm" [ref=f3e615]
+                    - columnheader "Status" [ref=f3e616]
+                    - columnheader "Time (ms)" [ref=f3e617]
+                    - columnheader "Time Big-O" [ref=f3e618]
+                    - columnheader "Space Big-O" [ref=f3e619]
+                    - columnheader "Steps" [ref=f3e620]
+                    - columnheader "Total Weight" [ref=f3e621]
+                - rowgroup [ref=f3e622]:
+                  - row [ref=f3e623]:
+                    - cell "Kruskal MST" [ref=f3e624]
+                    - cell "SUCCESS" [ref=f3e625]
+                    - cell "5" [ref=f3e626]
+                    - cell "O(E log E)" [ref=f3e627]
+                    - cell "O(V)" [ref=f3e628]
+                    - cell "5" [ref=f3e629]
+                    - cell "19.37" [ref=f3e630]
+                  - row [ref=f3e631]:
+                    - cell "Prim MST" [ref=f3e632]
+                    - cell "SUCCESS" [ref=f3e633]
+                    - cell "3" [ref=f3e634]
+                    - cell "O((V+E) log V)" [ref=f3e635]
+                    - cell "O(V)" [ref=f3e636]
+                    - cell "5" [ref=f3e637]
+                    - cell "19.37" [ref=f3e638]
+            - generic [ref=f3e639]:
+              - generic [ref=f3e640]:
+                - heading "Thời Gian (ms)" [level=4] [ref=f3e641]
+                - img [ref=f3e647]:
+                  - generic [ref=f3e652]:
+                    - generic [ref=f3e653]: Kruskal MST
+                    - generic [ref=f3e655]: Prim MST
+                  - generic [ref=f3e658]:
+                    - generic [ref=f3e659]: "0"
+                    - generic [ref=f3e661]: "2"
+                    - generic [ref=f3e663]: "4"
+                    - generic [ref=f3e665]: "6"
+                    - generic [ref=f3e667]: "8"
+              - generic [ref=f3e676]:
+                - heading "Total Weight" [level=4] [ref=f3e677]
+                - img [ref=f3e683]:
+                  - generic [ref=f3e688]:
+                    - generic [ref=f3e689]: Kruskal MST
+                    - generic [ref=f3e691]: Prim MST
+                  - generic [ref=f3e694]:
+                    - generic [ref=f3e695]: "0"
+                    - generic [ref=f3e697]: "5"
+                    - generic [ref=f3e699]: "10"
+                    - generic [ref=f3e701]: "15"
+                    - generic [ref=f3e703]: "20"
+  - generic [ref=f3e712]: "5"

@@ -1,0 +1,90 @@
+- generic [ref=e96]:
+  - banner [ref=e97]:
+    - generic [ref=e98]:
+      - generic [ref=e99]: GraphGen
+      - navigation [ref=e106]:
+        - link "My Graphs" [ref=e107] [cursor=pointer]:
+          - /url: /user/graphs
+        - link "Create New" [ref=e113] [cursor=pointer]:
+          - /url: /user/graphs/new
+        - link "History" [ref=e116] [cursor=pointer]:
+          - /url: /user/history
+        - link "Compare" [ref=e121] [cursor=pointer]:
+          - /url: /user/compare
+        - link "Become Contributor" [ref=e129] [cursor=pointer]:
+          - /url: /user/change-role
+    - generic [ref=e133]:
+      - button "Notifications" [ref=e135] [cursor=pointer]
+      - button "MT Mst Test" [ref=e140] [cursor=pointer]:
+        - generic [ref=e141]: MT
+        - generic [ref=e143]: Mst Test
+  - main [ref=e144]:
+    - generic [ref=e145]:
+      - generic [ref=e146]:
+        - generic [ref=e147]:
+          - heading "My Graphs" [level=1] [ref=e148]
+          - paragraph [ref=e149]: Manage and view your created graphs
+        - generic [ref=e150]:
+          - button "Import" [ref=e151] [cursor=pointer]
+          - button "Create New" [ref=e155] [cursor=pointer]
+      - generic [ref=e157]:
+        - generic [ref=e158]:
+          - generic [ref=e160]:
+            - heading "Disconnected Test" [level=3] [ref=e161]
+            - generic [ref=e162]:
+              - paragraph [ref=e163]: 0 vertices • 0 edges
+              - paragraph [ref=e164]: Undirected • Weighted
+          - generic [ref=e171]: "Created: 8/16/2026"
+          - generic [ref=e172]:
+            - button "View" [ref=e173] [cursor=pointer]
+            - button "Export JSON" [ref=e177] [cursor=pointer]
+            - button "Export CSV" [ref=e183] [cursor=pointer]
+            - button [ref=e187] [cursor=pointer]
+        - generic [ref=e191]:
+          - generic [ref=e193]:
+            - heading "QA Test Graph" [level=3] [ref=e194]
+            - generic [ref=e195]:
+              - paragraph [ref=e196]: 7 vertices • 10 edges
+              - paragraph [ref=e197]: Undirected • Weighted
+          - generic [ref=e204]: "Created: 8/15/2026"
+          - generic [ref=e205]:
+            - button "View" [ref=e206] [cursor=pointer]
+            - button "Export JSON" [ref=e210] [cursor=pointer]
+            - button "Export CSV" [ref=e216] [cursor=pointer]
+            - button [ref=e220] [cursor=pointer]
+        - generic [ref=e224]:
+          - generic [ref=e226]:
+            - heading "API Verify Graph" [level=3] [ref=e227]
+            - generic [ref=e228]:
+              - paragraph [ref=e229]: 10 vertices • 15 edges
+              - paragraph [ref=e230]: Undirected • Weighted
+          - generic [ref=e237]: "Created: 7/30/2026"
+          - generic [ref=e238]:
+            - button "View" [ref=e239] [cursor=pointer]
+            - button "Export JSON" [ref=e243] [cursor=pointer]
+            - button "Export CSV" [ref=e249] [cursor=pointer]
+            - button [ref=e253] [cursor=pointer]
+        - generic [ref=e257]:
+          - generic [ref=e259]:
+            - heading "Directed Test" [level=3] [ref=e260]
+            - generic [ref=e261]:
+              - paragraph [ref=e262]: 6 vertices • 9 edges
+              - paragraph [ref=e263]: Directed • Weighted
+          - generic [ref=e270]: "Created: 7/30/2026"
+          - generic [ref=e271]:
+            - button "View" [ref=e272] [cursor=pointer]
+            - button "Export JSON" [ref=e276] [cursor=pointer]
+            - button "Export CSV" [ref=e282] [cursor=pointer]
+            - button [ref=e286] [cursor=pointer]
+        - generic [ref=e290]:
+          - generic [ref=e292]:
+            - heading "MST Test" [level=3] [ref=e293]
+            - generic [ref=e294]:
+              - paragraph [ref=e295]: 6 vertices • 9 edges
+              - paragraph [ref=e296]: Undirected • Weighted
+          - generic [ref=e303]: "Created: 7/30/2026"
+          - generic [ref=e304]:
+            - button "View" [ref=e305] [cursor=pointer]
+            - button "Export JSON" [ref=e309] [cursor=pointer]
+            - button "Export CSV" [ref=e315] [cursor=pointer]
+            - button [ref=e319] [cursor=pointer]

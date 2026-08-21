@@ -1,6 +1,6 @@
 import React, { useState, useRef, useEffect } from 'react';
 import { NavLink, Outlet, useNavigate } from 'react-router-dom';
-import { LayoutDashboard, PlusCircle, History, Network, LogOut, User as UserIcon, ListChecks, ArrowUpCircle } from 'lucide-react';
+import { LayoutDashboard, PlusCircle, History, GitCompareArrows, Network, LogOut, User as UserIcon, ListChecks, ArrowUpCircle } from 'lucide-react';
 import { useAuthStore } from '../../store/authStore';
 import NotificationBell from '../../components/NotificationBell';
 
@@ -8,6 +8,7 @@ const BASE_NAV = [
   { to: '/user/graphs', label: 'My Graphs', icon: LayoutDashboard, end: false },
   { to: '/user/graphs/new', label: 'Create New', icon: PlusCircle, end: true },
   { to: '/user/history', label: 'History', icon: History, end: true },
+  { to: '/user/compare', label: 'Compare', icon: GitCompareArrows, end: true },
 ];
 
 const CONTRIBUTOR_NAV = [

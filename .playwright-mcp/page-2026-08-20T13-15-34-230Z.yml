@@ -1,0 +1,33 @@
+- generic [ref=f2e3]:
+  - banner [ref=f2e4]:
+    - generic [ref=f2e5]:
+      - generic [ref=f2e6]: GraphGen
+      - navigation [ref=f2e13]:
+        - link "My Graphs" [ref=f2e14] [cursor=pointer]:
+          - /url: /user/graphs
+        - link "Create New" [ref=f2e20] [cursor=pointer]:
+          - /url: /user/graphs/new
+        - link "History" [ref=f2e23] [cursor=pointer]:
+          - /url: /user/history
+        - link "Compare" [ref=f2e28] [cursor=pointer]:
+          - /url: /user/compare
+        - link "Become Contributor" [ref=f2e36] [cursor=pointer]:
+          - /url: /user/change-role
+    - generic [ref=f2e40]:
+      - button "Notifications" [ref=f2e42] [cursor=pointer]
+      - button "Q QATester" [ref=f2e47] [cursor=pointer]:
+        - generic [ref=f2e48]: Q
+        - generic [ref=f2e50]: QATester
+  - main [ref=f2e51]:
+    - generic [ref=f2e66]:
+      - generic [ref=f2e67]:
+        - generic [ref=f2e68]:
+          - heading "My Graphs" [level=1] [ref=f2e69]
+          - paragraph [ref=f2e70]: Manage and view your created graphs
+        - generic [ref=f2e71]:
+          - button "Import" [ref=f2e72] [cursor=pointer]
+          - button "Create New" [ref=f2e76] [cursor=pointer]
+      - generic [ref=f2e78]:
+        - heading "No graphs yet" [level=3] [ref=f2e84]
+        - paragraph [ref=f2e85]: Create your first graph to get started
+        - button "Create Graph" [ref=f2e86] [cursor=pointer]

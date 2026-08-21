@@ -15,6 +15,7 @@ import GraphList from './pages/User/GraphList';
 import GraphBuilder from './pages/User/GraphBuilder';
 import GraphViewer from './pages/User/GraphViewer';
 import GraphHistory from './pages/User/GraphHistory';
+import AlgorithmCompare from './pages/User/AlgorithmCompare';
 import AlgorithmList from './pages/Contributor/AlgorithmList';
 import AlgorithmEditor from './pages/Contributor/AlgorithmEditor';
 
@@ -94,6 +95,7 @@ function App() {
           <Route path="graphs/new" element={<GraphBuilder />} />
           <Route path="graphs/:id" element={<GraphViewer />} />
           <Route path="history" element={<GraphHistory />} />
+          <Route path="compare" element={<AlgorithmCompare />} />
 
           <Route element={<ProtectedRoute roles={['contributor', 'admin']}><Outlet /></ProtectedRoute>}>
             <Route path="algorithms" element={<AlgorithmList />} />

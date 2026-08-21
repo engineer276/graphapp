@@ -856,6 +856,122 @@ const ResultsViewer = ({ result }) => {
      MULTI-ALGORITHM
   ======================= */
   if (Array.isArray(result.results)) {
+    const isEnriched = result.entries && result.entries.length > 0
+      && result.entries[0].stepCount !== undefined;
+
+    if (isEnriched) {
+      const { entries, recommendation } = result;
+      const betterIs = entries[0]?.betterIs;
+      const qualityLabel = entries[0]?.qualityMetricLabel || 'Quality';
+
+      const enrichedTimeData = entries.map(e => ({
+        name: e.algorithmName,
+        time: e.executionTimeMs,
+      }));
+
+      const enrichedQualityData = entries.map(e => ({
+        name: e.algorithmName,
+        value: e.qualityMetric ?? 0,
+      }));
+
+      return (
+        <div className="space-y-6">
+          <div className="bg-blue-600 text-white p-6 rounded-xl">
+            <h3 className="text-2xl font-bold flex items-center gap-2">
+              <Activity /> So Sánh Thuật Toán
+            </h3>
+            {recommendation && <p className="mt-2">{recommendation}</p>}
+          </div>
+
+          <div className="bg-white rounded-xl shadow-sm border border-gray-200 p-6">
+            <h4 className="font-bold text-lg mb-4 flex items-center gap-2">
+              <BarChart3 className="text-blue-500" /> Chi Tiết Thực Thi
+            </h4>
+            <div className="overflow-x-auto">
+              <table className="w-full text-sm border-collapse">
+                <thead>
+                  <tr className="border-b border-gray-200">
+                    <th className="text-left py-2 px-3 font-medium text-gray-600">Algorithm</th>
+                    <th className="text-left py-2 px-3 font-medium text-gray-600">Status</th>
+                    <th className="text-right py-2 px-3 font-medium text-gray-600">Time (ms)</th>
+                    <th className="text-center py-2 px-3 font-medium text-gray-600">Time Big-O</th>
+                    <th className="text-center py-2 px-3 font-medium text-gray-600">Space Big-O</th>
+                    <th className="text-right py-2 px-3 font-medium text-gray-600">Steps</th>
+                    <th className="text-right py-2 px-3 font-medium text-gray-600">
+                      {qualityLabel}
+                    </th>
+                  </tr>
+                </thead>
+                <tbody>
+                  {entries.map((e, i) => (
+                    <tr key={i} className="border-b border-gray-100 hover:bg-gray-50">
+                      <td className="py-2 px-3 font-medium">{e.algorithmName}</td>
+                      <td className="py-2 px-3">
+                        {e.status === 'SUCCESS' && <span className="px-2 py-0.5 bg-green-100 text-green-700 rounded text-xs font-medium">SUCCESS</span>}
+                        {e.status === 'ERROR' && <span className="px-2 py-0.5 bg-red-100 text-red-700 rounded text-xs font-medium">ERROR</span>}
+                        {e.status === 'TIMEOUT' && <span className="px-2 py-0.5 bg-amber-100 text-amber-700 rounded text-xs font-medium">TIMEOUT</span>}
+                      </td>
+                      <td className="py-2 px-3 text-right">{e.executionTimeMs}</td>
+                      <td className="py-2 px-3 text-center text-gray-500">{e.timeComplexity}</td>
+                      <td className="py-2 px-3 text-center text-gray-500">{e.spaceComplexity}</td>
+                      <td className="py-2 px-3 text-right">{e.stepCount != null ? e.stepCount : '\u2014'}</td>
+                      <td className="py-2 px-3 text-right">
+                        {e.qualityMetric != null ? (
+                          <>
+                            {e.qualityMetric}
+                            {e.betterIs === 'LOWER_IS_BETTER' && <span className="ml-1 text-green-600">&#9660;</span>}
+                            {e.betterIs === 'HIGHER_IS_BETTER' && <span className="ml-1 text-green-600">&#9650;</span>}
+                            {e.betterIs === 'DESCRIPTIVE' && <span className="ml-2 text-xs text-gray-400 italic">mô tả, không xếp hạng</span>}
+                          </>
+                        ) : (
+                          <span className="text-gray-400">{'\u2014'}</span>
+                        )}
+                      </td>
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
+            </div>
+          </div>
+
+          <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
+            <div className="bg-white rounded-xl shadow-sm border border-gray-200 p-6">
+              <h4 className="font-bold mb-2 flex items-center gap-2">
+                <Clock className="text-blue-500" /> Thời Gian (ms)
+              </h4>
+              <ResponsiveContainer width="100%" height={250}>
+                <BarChart data={enrichedTimeData}>
+                  <CartesianGrid strokeDasharray="3 3" />
+                  <XAxis dataKey="name" />
+                  <YAxis />
+                  <Tooltip />
+                  <Bar dataKey="time" fill="#3b82f6" />
+                </BarChart>
+              </ResponsiveContainer>
+            </div>
+
+            {betterIs !== 'DESCRIPTIVE' && (
+              <div className="bg-white rounded-xl shadow-sm border border-gray-200 p-6">
+                <h4 className="font-bold mb-2 flex items-center gap-2">
+                  <Award className="text-green-500" /> {qualityLabel}
+                </h4>
+                <ResponsiveContainer width="100%" height={250}>
+                  <BarChart data={enrichedQualityData}>
+                    <CartesianGrid strokeDasharray="3 3" />
+                    <XAxis dataKey="name" />
+                    <YAxis />
+                    <Tooltip />
+                    <Bar dataKey="value" fill="#10b981" />
+                  </BarChart>
+                </ResponsiveContainer>
+              </div>
+            )}
+          </div>
+        </div>
+      );
+    }
+
+    // Legacy rendering for result.results (backward compat)
     const chartData = result.results.map(r => ({
       name: r.algorithmName,
       time: r.executionTimeMs,

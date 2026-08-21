@@ -149,6 +149,15 @@ public class BuiltinAlgorithmRegistry {
     }
 
     /**
+     * Returns built-in algorithms filtered to the given category.
+     */
+    public List<Map<String, Object>> getBuiltinsByCategory(String category) {
+        return builtins.stream()
+                .filter(m -> category.equals(m.get("category")))
+                .toList();
+    }
+
+    /**
      * Returns the set of slugs owned by built-in algorithms (for collision detection).
      */
     public java.util.Set<String> getBuiltinSlugs() {

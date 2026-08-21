@@ -8,6 +8,7 @@ import com.graphapp.model.InputParameter;
 import com.graphapp.repository.AlgorithmDefinitionRepository;
 import com.graphapp.service.BuiltinAlgorithmRegistry;
 import com.graphapp.service.algorithm.*;
+import com.graphapp.service.algorithm.comparison.AlgorithmComparisonService;
 import com.graphapp.service.execution.AlgorithmExecutionDispatcher;
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.tags.Tag;
@@ -39,6 +40,7 @@ public class AlgorithmController {
     private final AlgorithmExecutionDispatcher algorithmExecutionDispatcher;
     private final AlgorithmDefinitionRepository algorithmDefinitionRepository;
     private final BuiltinAlgorithmRegistry builtinAlgorithmRegistry;
+    private final AlgorithmComparisonService comparisonService;
 
     private static final Logger log = LoggerFactory.getLogger(AlgorithmController.class);
 
@@ -80,14 +82,14 @@ public class AlgorithmController {
     @PostMapping("/shortest-path/compare")
     @Operation(summary = "Compare Shortest Path Algorithms", description = "Run all shortest path algorithms and compare results")
     public ResponseEntity<ComparisonResult> compareShortestPath(@Valid @RequestBody AlgorithmRequest request) {
-        List<AlgorithmResult> results = shortestPathService.compareAll(
-                request.getGraphId(),
-                request.getSourceVertex(),
-                request.getTargetVertex()
-        );
-
-        ComparisonResult comparison = buildComparison(results, "Shortest Path");
-        return ResponseEntity.ok(comparison);
+        ComparisonRequest req = ComparisonRequest.builder()
+                .graphId(request.getGraphId())
+                .category("SHORTEST_PATH")
+                .slugs(builtinSlugs("SHORTEST_PATH"))
+                .sourceVertex(request.getSourceVertex())
+                .targetVertex(request.getTargetVertex())
+                .build();
+        return ResponseEntity.ok(comparisonService.compare(req));
     }
 
     // ============== MST Algorithms ==============
@@ -109,9 +111,19 @@ public class AlgorithmController {
     @PostMapping("/mst/compare")
     @Operation(summary = "Compare MST Algorithms", description = "Run all MST algorithms and compare results")
     public ResponseEntity<ComparisonResult> compareMST(@Valid @RequestBody AlgorithmRequest request) {
-        List<AlgorithmResult> results = mstService.compareAll(request.getGraphId());
-        ComparisonResult comparison = buildComparison(results, "Minimum Spanning Tree");
-        return ResponseEntity.ok(comparison);
+        ComparisonRequest req = ComparisonRequest.builder()
+                .graphId(request.getGraphId())
+                .category("MINIMUM_SPANNING_TREE")
+                .slugs(builtinSlugs("MINIMUM_SPANNING_TREE"))
+                .build();
+        return ResponseEntity.ok(comparisonService.compare(req));
+    }
+
+    @PostMapping("/compare")
+    @PreAuthorize("hasAnyRole('USER', 'CONTRIBUTOR')")
+    @Operation(summary = "Compare algorithms in one category", description = "Run >=2 algorithms of the same category on one graph and compare performance")
+    public ResponseEntity<ComparisonResult> compareAlgorithms(@Valid @RequestBody ComparisonRequest req) {
+        return ResponseEntity.ok(comparisonService.compare(req));
     }
 
     // ============== Max Clique Algorithms ==============
@@ -270,6 +282,13 @@ public class AlgorithmController {
         }
 
         return ResponseEntity.ok(result);
+    }
+
+private List<String> builtinSlugs(String category) {
+        return builtinAlgorithmRegistry.getBuiltins().stream()
+                .filter(m -> category.equals(m.get("category")))
+                .map(m -> (String) m.get("slug"))
+                .toList();
     }
 
     // ============== Helper Methods ==============

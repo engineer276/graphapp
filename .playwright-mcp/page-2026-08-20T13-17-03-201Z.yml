@@ -1,0 +1,86 @@
+- generic [ref=f3e3]:
+  - banner [ref=f3e4]:
+    - generic [ref=f3e5]:
+      - generic [ref=f3e6]: GraphGen
+      - navigation [ref=f3e13]:
+        - link "My Graphs" [ref=f3e14] [cursor=pointer]:
+          - /url: /user/graphs
+        - link "Create New" [ref=f3e20] [cursor=pointer]:
+          - /url: /user/graphs/new
+        - link "History" [ref=f3e23] [cursor=pointer]:
+          - /url: /user/history
+        - link "Compare" [ref=f3e28] [cursor=pointer]:
+          - /url: /user/compare
+        - link "Become Contributor" [ref=f3e36] [cursor=pointer]:
+          - /url: /user/change-role
+    - generic [ref=f3e40]:
+      - button "Notifications" [ref=f3e42] [cursor=pointer]
+      - button "Q QATester" [ref=f3e47] [cursor=pointer]:
+        - generic [ref=f3e48]: Q
+        - generic [ref=f3e50]: QATester
+  - main [ref=f3e51]:
+    - generic [ref=f3e74]:
+      - generic [ref=f3e75]:
+        - button [ref=f3e76] [cursor=pointer]
+        - generic [ref=f3e79]:
+          - heading "Create New Graph" [level=1] [ref=f3e80]
+          - paragraph [ref=f3e81]: Generate a random graph with custom parameters
+      - generic [ref=f3e82]:
+        - button "Auto Generate" [ref=f3e83] [cursor=pointer]
+        - button "Manual Build" [ref=f3e90] [cursor=pointer]
+      - generic [ref=f3e95]:
+        - heading "Graph Parameters" [level=2] [ref=f3e96]
+        - generic [ref=f3e97]:
+          - generic [ref=f3e98]:
+            - generic [ref=f3e99]: Template
+            - generic [ref=f3e100]:
+              - button "🔀 Random" [ref=f3e101] [cursor=pointer]:
+                - generic [ref=f3e102]: 🔀
+                - generic [ref=f3e103]: Random
+              - button "⬡ Complete" [ref=f3e104] [cursor=pointer]:
+                - generic [ref=f3e105]: ⬡
+                - generic [ref=f3e106]: Complete
+              - button "⊞ Grid" [ref=f3e107] [cursor=pointer]:
+                - generic [ref=f3e108]: ⊞
+                - generic [ref=f3e109]: Grid
+              - button "🌳 Tree" [ref=f3e110] [cursor=pointer]:
+                - generic [ref=f3e111]: 🌳
+                - generic [ref=f3e112]: Tree
+              - button "⚡ Barabási" [ref=f3e113] [cursor=pointer]:
+                - generic [ref=f3e114]: ⚡
+                - generic [ref=f3e115]: Barabási
+              - button "🔄 Watts-Strogatz" [ref=f3e116] [cursor=pointer]:
+                - generic [ref=f3e117]: 🔄
+                - generic [ref=f3e118]: Watts-Strogatz
+              - button "⟷ Bipartite" [ref=f3e119] [cursor=pointer]:
+                - generic [ref=f3e120]: ⟷
+                - generic [ref=f3e121]: Bipartite
+          - generic [ref=f3e122]:
+            - generic [ref=f3e123]: Graph Name
+            - textbox "My Graph" [ref=f3e124]
+          - generic [ref=f3e125]:
+            - generic [ref=f3e126]: Graph Type
+            - combobox [ref=f3e127]:
+              - option "Undirected" [selected]
+              - option "Directed"
+          - generic [ref=f3e128]:
+            - generic [ref=f3e129]:
+              - generic [ref=f3e130]: Vertices
+              - spinbutton [ref=f3e131]: "10"
+            - generic [ref=f3e132]:
+              - generic [ref=f3e133]: Edges
+              - spinbutton [ref=f3e134]: "15"
+          - generic [ref=f3e135]:
+            - checkbox "Weighted Graph" [checked] [ref=f3e136]
+            - generic [ref=f3e137]: Weighted Graph
+          - generic [ref=f3e138]:
+            - generic [ref=f3e139]:
+              - generic [ref=f3e140]: Min Weight
+              - spinbutton [ref=f3e141]: "1"
+            - generic [ref=f3e142]:
+              - generic [ref=f3e143]: Max Weight
+              - spinbutton [ref=f3e144]: "10"
+          - generic [ref=f3e145]:
+            - checkbox "Ensure Connected Graph" [checked] [ref=f3e146]
+            - generic [ref=f3e147]: Ensure Connected Graph
+          - button "Generate Graph" [ref=f3e148] [cursor=pointer]

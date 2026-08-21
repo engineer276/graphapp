@@ -188,6 +188,33 @@ export const useGraphStore = create((set, get) => ({
   
   clearAlgorithmResult: () => set({ algorithmResult: null, currentAlgorithmCategory: null }),
 
+  compareAlgorithms: async (category, slugs, algorithmIds, params) => {
+    const requestParams = {
+      ...params,
+      graphId: get().currentGraph?.id,
+      category,
+      slugs,
+      algorithmIds,
+      algorithmInput: toAlgorithmInput(get().currentGraph),
+    };
+    set({ loading: true });
+    try {
+      const r = await algorithmAPI.compare(requestParams);
+      if (!r.data?.results?.length) {
+        toast.error('No results returned');
+        set({ loading: false });
+        return null;
+      }
+      set({ algorithmResult: r.data, currentAlgorithmCategory: category, loading: false });
+      return r.data;
+    } catch (e) {
+      const msg = e.response?.data?.message || e.message;
+      toast.error(msg);
+      set({ loading: false });
+      return null;
+    }
+  },
+
   clusterGraph: async (graphId) => {
     try {
       const response = await graphAPI.cluster(graphId);

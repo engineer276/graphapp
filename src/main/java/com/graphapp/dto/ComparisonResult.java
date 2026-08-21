@@ -16,4 +16,5 @@ public class ComparisonResult {
     private List<AlgorithmResult> results;
     private Map<String, Object> summary;
     private String recommendation;
+    private List<ComparisonEntry> entries;
 }

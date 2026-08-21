@@ -1,0 +1,35 @@
+- generic [ref=f2e5]:
+  - generic [ref=f2e6]:
+    - generic [ref=f2e7]: GraphGen Studio
+    - heading "Create your account" [level=1] [ref=f2e14]
+    - paragraph [ref=f2e15]: Sign up to start building graphs
+  - alert [ref=f2e46]:
+    - generic [ref=f2e49]: Network Error
+  - generic [ref=f2e17]:
+    - generic [ref=f2e18]:
+      - generic [ref=f2e19]: Display Name
+      - textbox "Display Name" [ref=f2e21]:
+        - /placeholder: Jane Doe
+        - text: QA Tester
+    - generic [ref=f2e22]:
+      - generic [ref=f2e23]: Email
+      - textbox "Email" [ref=f2e25]:
+        - /placeholder: you@example.com
+        - text: qa@test.com
+    - generic [ref=f2e26]:
+      - generic [ref=f2e27]: Password
+      - generic [ref=f2e29]:
+        - textbox "Password" [ref=f2e30]:
+          - /placeholder: ••••••••
+          - text: Test1234!
+        - button "Show password" [ref=f2e32] [cursor=pointer]
+    - generic [ref=f2e36]:
+      - generic [ref=f2e37]: Confirm Password
+      - textbox "Confirm Password" [ref=f2e39]:
+        - /placeholder: ••••••••
+        - text: Test1234!
+    - button "Create account" [ref=f2e40] [cursor=pointer]
+  - paragraph [ref=f2e41]:
+    - text: Already have an account?
+    - link "Sign in" [ref=f2e45] [cursor=pointer]:
+      - /url: /login

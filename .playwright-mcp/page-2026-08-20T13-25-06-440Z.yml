@@ -1,0 +1,28 @@
+- generic [ref=f6e3]:
+  - banner [ref=f6e4]:
+    - generic [ref=f6e5]:
+      - generic [ref=f6e6]: GraphGen
+      - navigation [ref=f6e13]:
+        - link "My Graphs" [ref=f6e14] [cursor=pointer]:
+          - /url: /user/graphs
+        - link "Create New" [ref=f6e20] [cursor=pointer]:
+          - /url: /user/graphs/new
+        - link "History" [ref=f6e23] [cursor=pointer]:
+          - /url: /user/history
+        - link "Compare" [ref=f6e28] [cursor=pointer]:
+          - /url: /user/compare
+        - link "Become Contributor" [ref=f6e36] [cursor=pointer]:
+          - /url: /user/change-role
+    - generic [ref=f6e40]:
+      - button "Notifications" [ref=f6e42] [cursor=pointer]
+      - button "Q QATester" [ref=f6e47] [cursor=pointer]:
+        - generic [ref=f6e48]: Q
+        - generic [ref=f6e50]: QATester
+  - main [ref=f6e51]:
+    - generic [ref=f6e52]:
+      - generic [ref=f6e53]:
+        - heading "Compare Algorithms" [level=1] [ref=f6e54]
+        - paragraph [ref=f6e55]: Select a graph first to compare algorithms
+      - generic [ref=f6e56]:
+        - paragraph [ref=f6e64]: No graph loaded yet.
+        - button "Go to My Graphs" [ref=f6e65] [cursor=pointer]
