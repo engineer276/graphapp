@@ -58,9 +58,26 @@ function userFromToken(token, fallback) {
   }
 }
 
+// ponytail: page-load check only; mid-session expiry caught by 401 interceptor
+function initAuth() {
+  const token = loadToken();
+  const user = loadUser();
+  if (!token) return { token: null, user: null };
+  try {
+    const { exp } = jwtDecode(token);
+    if (!exp || exp * 1000 < Date.now()) throw new Error('expired');
+    return { token, user };
+  } catch {
+    localStorage.removeItem(TOKEN_KEY);
+    localStorage.removeItem(USER_KEY);
+    sessionStorage.removeItem(TOKEN_KEY);
+    sessionStorage.removeItem(USER_KEY);
+    return { token: null, user: null };
+  }
+}
+
 export const useAuthStore = create((set) => ({
-  token: loadToken(),
-  user: loadUser(),
+  ...initAuth(),
   loading: false,
   error: null,
 
