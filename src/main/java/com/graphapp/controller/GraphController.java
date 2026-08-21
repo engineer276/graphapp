@@ -17,7 +17,7 @@ import java.util.List;
 @RestController
 @RequestMapping("/api/user/graphs")
 @RequiredArgsConstructor
-@PreAuthorize("hasRole('USER')")
+@PreAuthorize("hasAnyRole('USER','CONTRIBUTOR','ADMIN')")
 @Tag(name = "Graph Management", description = "APIs for graph CRUD operations")
 public class GraphController {
 

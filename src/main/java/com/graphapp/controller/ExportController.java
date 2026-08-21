@@ -16,7 +16,7 @@ import org.springframework.web.bind.annotation.*;
 @RestController
 @RequestMapping("/api/user/graphs")
 @RequiredArgsConstructor
-@PreAuthorize("hasRole('USER')")
+@PreAuthorize("hasAnyRole('USER','CONTRIBUTOR','ADMIN')")
 @Tag(name = "Import/Export", description = "APIs for importing and exporting graphs")
 public class ExportController {
 
