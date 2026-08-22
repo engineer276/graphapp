@@ -1,5 +1,6 @@
 import axios from 'axios';
 import { useAuthStore } from '../store/authStore';
+import { jwtDecode } from 'jwt-decode';
 
 const API_BASE_URL = import.meta.env.VITE_API_URL || '/api';
 
@@ -13,6 +14,16 @@ const api = axios.create({
 api.interceptors.request.use((config) => {
   const token = useAuthStore.getState().token;
   if (token) {
+    try {
+      const { exp } = jwtDecode(token);
+      if (exp * 1000 < Date.now()) {
+        useAuthStore.getState().logout();
+        if (window.location.pathname !== '/login') window.location.assign('/login');
+        return Promise.reject(new Error('Token expired'));
+      }
+    } catch {
+      // malformed token — let the request proceed; the 403 path will catch it
+    }
     config.headers.Authorization = `Bearer ${token}`;
   }
   return config;
@@ -21,7 +32,14 @@ api.interceptors.request.use((config) => {
 api.interceptors.response.use(
   (response) => response,
   (error) => {
-    if (error?.response?.status === 401) {
+    // 401, or a 403 with no body, means the session is no longer valid.
+    // A body-less 403 is Spring Security's filter-chain rejection for
+    // unauthenticated requests (no custom message); app-level 403s go through
+    // @ExceptionHandler and carry a message, so they are left alone.
+    if (
+      error?.response?.status === 401 ||
+      (error?.response?.status === 403 && !error?.response?.data)
+    ) {
       useAuthStore.getState().logout();
       if (window.location.pathname !== '/login') {
         window.location.assign('/login');

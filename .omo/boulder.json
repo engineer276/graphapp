@@ -1,6 +1,6 @@
 {
   "schema_version": 2,
-  "active_work_id": "graph-layout-overlap-fix-8b3f1a9e",
+  "active_work_id": "fix-lost-graphs-c7e21a04",
   "works": {
     "algo-unification-role-fixes-6604d3b8": {
       "work_id": "algo-unification-role-fixes-6604d3b8",
@@ -169,6 +169,16 @@
           "updated_at": "2026-08-19T12:25:56.607Z"
         }
       }
+    },
+    "fix-lost-graphs-c7e21a04": {
+      "work_id": "fix-lost-graphs-c7e21a04",
+      "active_plan": "D:\\\\graphappbackup\\\\graphapp\\\\.omo\\\\plans\\\\fix-lost-graphs.md",
+      "plan_name": "fix-lost-graphs",
+      "session_ids": [
+        "opencode:atlas"
+      ],
+      "status": "active",
+      "worktree_path": null
     }
   },
   "active_plan": "D:\\graphappbackup\\graphapp\\.omo\\plans\\graph-layout-overlap-fix.md",

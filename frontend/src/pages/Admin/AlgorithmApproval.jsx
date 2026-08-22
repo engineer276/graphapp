@@ -14,7 +14,7 @@ const STATUS_LABEL = {
 const fmtDate = (iso) => (iso ? iso.slice(0, 10) : '—');
 
 const AlgorithmApproval = () => {
-  const [tab, setTab] = useState('PENDING');
+  const [tab, setTab] = useState('PENDING_REVIEW');
   const [items, setItems] = useState([]);
   const [loading, setLoading] = useState(true);
   const navigate = useNavigate();
