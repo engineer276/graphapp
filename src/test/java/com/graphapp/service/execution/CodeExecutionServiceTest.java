@@ -3,6 +3,7 @@ package com.graphapp.service.execution;
 import com.graphapp.dto.CodeExecutionResult;
 import com.graphapp.model.Language;
 import org.junit.jupiter.api.Test;
+import org.junit.jupiter.api.Assumptions;
 
 import java.io.ByteArrayInputStream;
 import java.io.InputStream;
@@ -66,9 +67,19 @@ class CodeExecutionServiceTest {
         memoryField.set(engine, "256m");
         return new CodeExecutionService(engine);
     }
+    private static boolean pythonSandboxAvailable() {
+        try {
+            Process p = new ProcessBuilder("docker", "image", "inspect", "graph-sandbox-python:latest").start();
+            return p.waitFor(10, java.util.concurrent.TimeUnit.SECONDS) && p.exitValue() == 0;
+        } catch (Exception e) {
+            return false;
+        }
+    }
 
     @Test
     void executePythonPrintOk() throws Exception {
+        Assumptions.assumeTrue(pythonSandboxAvailable(),
+                "skipping: graph-sandbox-python image not built (run: docker compose --profile sandbox build)");
         CodeExecutionService service = createService();
         CodeExecutionResult result = service.execute(Language.PYTHON, "print('ok')", "{}");
 
@@ -78,6 +89,8 @@ class CodeExecutionServiceTest {
 
     @Test
     void executePythonReadsInput() throws Exception {
+        Assumptions.assumeTrue(pythonSandboxAvailable(),
+                "skipping: graph-sandbox-python image not built (run: docker compose --profile sandbox build)");
         CodeExecutionService service = createService();
         String code = "import sys\nprint(sys.stdin.read().strip())";
         CodeExecutionResult result = service.execute(Language.PYTHON, code, "hello sandbox");
