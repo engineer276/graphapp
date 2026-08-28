@@ -194,7 +194,7 @@ const ManualGraphEditor = ({ onSuccess }) => {
       {/* Graph config */}
       <div className="grid grid-cols-3 gap-3">
         <div>
-          <label className="block text-sm font-medium mb-1">Graph Name *</label>
+          <label className="block text-sm font-medium mb-1 text-ink-soft">Graph Name *</label>
           <input
             type="text"
             value={graphName}
@@ -204,14 +204,14 @@ const ManualGraphEditor = ({ onSuccess }) => {
           />
         </div>
         <div>
-          <label className="block text-sm font-medium mb-1">Type</label>
+          <label className="block text-sm font-medium mb-1 text-ink-soft">Type</label>
           <select value={graphType} onChange={(e) => setGraphType(e.target.value)} className="input-field">
             <option value="UNDIRECTED">Undirected</option>
             <option value="DIRECTED">Directed</option>
           </select>
         </div>
         <div className="flex items-end">
-          <label className="flex items-center gap-2 text-sm font-medium">
+            <label className="flex items-center gap-2 text-sm font-medium text-ink-soft">
             <input type="checkbox" checked={weighted} onChange={(e) => setWeighted(e.target.checked)} className="rounded" />
             Weighted
           </label>
@@ -241,14 +241,14 @@ const ManualGraphEditor = ({ onSuccess }) => {
         <h3 className="font-semibold mb-2">Add Edge</h3>
         <div className="flex gap-2 items-end">
           <div className="flex-1">
-            <label className="block text-xs text-gray-500 mb-1">Source</label>
+            <label className="block text-xs text-ink-soft mb-1">Source</label>
             <select value={edgeSource} onChange={(e) => setEdgeSource(e.target.value)} className="input-field">
               <option value="">Select...</option>
               {nodes.map(n => <option key={n.label} value={n.label}>{n.label}</option>)}
             </select>
           </div>
           <div className="flex-1">
-            <label className="block text-xs text-gray-500 mb-1">Target</label>
+            <label className="block text-xs text-ink-soft mb-1">Target</label>
             <select value={edgeTarget} onChange={(e) => setEdgeTarget(e.target.value)} className="input-field">
               <option value="">Select...</option>
               {nodes.map(n => <option key={n.label} value={n.label}>{n.label}</option>)}
@@ -256,7 +256,7 @@ const ManualGraphEditor = ({ onSuccess }) => {
           </div>
           {weighted && (
             <div className="w-20">
-              <label className="block text-xs text-gray-500 mb-1">Weight</label>
+              <label className="block text-xs text-ink-soft mb-1">Weight</label>
               <input type="number" value={edgeWeight} onChange={(e) => setEdgeWeight(e.target.value)} className="input-field" step="0.1" />
             </div>
           )}
@@ -268,7 +268,7 @@ const ManualGraphEditor = ({ onSuccess }) => {
 
       {/* Canvas preview */}
       {nodes.length > 0 && (
-        <div className="border rounded-lg overflow-hidden" style={{ minHeight: 350, height: 350 }}>
+        <div className="border border-edge rounded-lg overflow-hidden" style={{ minHeight: 350, height: 350 }}>
           <CytoscapeComponent
             elements={elements}
             stylesheet={stylesheet}
@@ -285,9 +285,9 @@ const ManualGraphEditor = ({ onSuccess }) => {
           <h3 className="font-semibold mb-2">Nodes ({nodes.length})</h3>
           <div className="flex flex-wrap gap-2">
             {nodes.map(n => (
-              <span key={n.label} className="inline-flex items-center gap-1 px-2 py-1 bg-indigo-100 text-indigo-800 rounded text-sm">
+                <span key={n.label} className="inline-flex items-center gap-1 px-2 py-1 bg-accent/15 text-accent rounded text-sm">
                 {n.label}
-                <button onClick={() => handleRemoveNode(n.label)} className="hover:text-red-600">
+                  <button onClick={() => handleRemoveNode(n.label)} className="hover:text-danger">
                   <Trash2 className="w-3 h-3" />
                 </button>
               </span>
@@ -302,9 +302,9 @@ const ManualGraphEditor = ({ onSuccess }) => {
           <h3 className="font-semibold mb-2">Edges ({edges.length})</h3>
           <div className="space-y-1">
             {edges.map((e, i) => (
-              <div key={i} className="flex items-center justify-between text-sm py-1 border-b last:border-0">
+                <div key={i} className="flex items-center justify-between text-sm py-1 border-b border-edge last:border-0">
                 <span>{e.source} — {e.target} {weighted ? `(${e.weight})` : ''}</span>
-                <button onClick={() => handleRemoveEdge(i)} className="text-red-500 hover:text-red-700">
+                  <button onClick={() => handleRemoveEdge(i)} className="text-danger hover:text-danger/90">
                   <Trash2 className="w-3 h-3" />
                 </button>
               </div>

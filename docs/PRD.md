@@ -47,7 +47,7 @@ Bốn vai người dùng (xác nhận qua `Role` enum + `SecurityConfig`):
 | **Contributor** | Mọi quyền User + nộp/chỉnh sửa/xóa thuật toán đóng góp, chạy test sandbox | `/api/contributor/**` hasAnyRole CONTRIBUTOR, ADMIN |
 | **Admin** | Mọi quyền + duyệt thuật toán đóng góp, quản lý user, dashboard thống kê, xử lý role-upgrade request | `/api/admin/**` hasRole ADMIN |
 
-Luồng nâng vai: User gửi role-upgrade request → Admin duyệt → User thành Contributor.
+Luồng nâng vai: User upload CV + gửi role-upgrade request → Admin duyệt / từ chối (kèm `reviewNote`) → User thành Contributor.
 
 ---
 
@@ -74,7 +74,7 @@ Luồng nâng vai: User gửi role-upgrade request → Admin duyệt → User th
 | GRAPH_COLORING | M-coloring (backtracking) / greedy + chromatic number |
 | COMMUNITY_DETECTION | Louvain (modularity) |
 | CONSTRAINT_PROGRAMMING | CP Solver |
-| CONSTRAINED_CLUSTERING | CC++ (Union-Find với MUST-LINK / CANNOT-LINK) |
+| CONSTRAINED_CLUSTERING | CC++ Constrained Clustering (Signed Laplacian spectral clustering, ICML 2025) — ràng buộc CANNOT-LINK qua đồ thị H |
 
 Metadata (slug, category, complexity, input parameters) hard-code trong
 `BuiltinAlgorithmRegistry` — **không phụ thuộc DB**, luôn khả dụng kể cả khi DB rỗng.
@@ -115,7 +115,7 @@ Vòng đời (enum `ApprovalStatus`): `DRAFT → PENDING → APPROVED | REJECTED
 - `AdminDashboardController`: thống kê (số user, số thuật toán, số đóng góp chờ duyệt, v.v.).
 - Quản lý user: xem, khóa/mở, đổi role.
 - Duyệt thuật toán đóng góp (approve/reject + feedback + rating).
-- Xử lý role-upgrade request.
+- Xử lý role-upgrade request: user upload CV (`POST /api/upload-cv`), admin xem/serve CV (`GET /api/admin/role-requests/{id}/cv`), reject kèm `reviewNote` + notification; `GET /api/user/role-request` để user xem trạng thái.
 
 ### 4.8 Thông báo (Notifications)
 - `NotificationController` + `NotificationService`.
@@ -125,6 +125,12 @@ Vòng đời (enum `ApprovalStatus`): `DRAFT → PENDING → APPROVED | REJECTED
 ### 4.9 Hồ sơ người dùng (Profile)
 - `UserProfileController`: cập nhật displayName, đổi mật khẩu, xem hoạt động của tôi.
 - `ActivityLog`: ghi các action (USER_LOGIN, USER_REGISTER, …) — base cho dashboard + audit.
+### 4.10 So sánh thuật toán (Algorithm Comparison)
+
+- So sánh ≥2 thuật toán **cùng category** (builtin + contributed APPROVED) chạy trên một đồ thị; tổng hợp metric (thời gian, chất lượng kết quả) thành `ComparisonResult`.
+- Backend: gói `service/algorithm/comparison/` (`AlgorithmComparisonService`, `ComparisonMetricExtractor`, `ComparisonRequestValidator`, `QualityMetricDescriptor`); `ComparisonRequestValidator` fail-fast (sai category, <2, vượt cap, vượt timeout, đồ thị không tương thích) trước khi chạy.
+- Endpoint: `POST /api/user/algorithms/compare` (USER hoặc CONTRIBUTOR); thêm `POST /api/user/algorithms/shortest-path/compare` và `/mst/compare` cho so sánh nhanh 2 nhóm đó.
+- Frontend: trang `AlgorithmCompare` (`/user/compare`) trong `UserLayout`.
 
 ---
 

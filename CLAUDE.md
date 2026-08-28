@@ -5,6 +5,14 @@ Behavioral guidelines to reduce common LLM coding mistakes. Merge with project-s
 
 **Tradeoff:** These guidelines bias toward caution over speed. For trivial tasks, use judgment.
 
+## 0. Required Reading Before Any Task
+
+Trước khi bắt đầu bất kỳ công việc nào, luôn đọc các file sau (nếu tồn tại
+trong repo) để nắm quy ước và ngữ cảnh trước khi hành động:
+
+- `AGENTS.md`
+- `Repository_Guidelines.md`
+
 ## 1. Think Before Coding
 
 **Don't assume. Don't hide confusion. Surface tradeoffs.**
@@ -148,7 +156,7 @@ Single-context: root CONTEXT.md + docs/adr/. See docs/agents/domain.md.
 <!-- gitnexus:start -->
 # GitNexus — Code Intelligence
 
-This project is indexed by GitNexus as **graphapp** (3734 symbols, 8161 relationships, 300 execution flows). Use the GitNexus MCP tools to understand code, assess impact, and navigate safely.
+This project is indexed by GitNexus as **graphapp** (4810 symbols, 9737 relationships, 300 execution flows). Use the GitNexus MCP tools to understand code, assess impact, and navigate safely.
 
 > Index stale? Run `node .gitnexus/run.cjs analyze` from the project root — it auto-selects an available runner. No `.gitnexus/run.cjs` yet? `npx gitnexus analyze` (npm 11 crash → `npm i -g gitnexus`; #1939).
 

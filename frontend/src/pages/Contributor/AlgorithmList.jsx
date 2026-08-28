@@ -13,10 +13,10 @@ const STATUS_TABS = [
 ];
 
 const STATUS_STYLE = {
-  PENDING_REVIEW: 'bg-amber-100 text-amber-700',
-  APPROVED: 'bg-green-100 text-green-700',
-  REJECTED: 'bg-red-100 text-red-700',
-  DRAFT: 'bg-gray-100 text-gray-700',
+  PENDING_REVIEW: 'bg-warning/15 text-warning',
+  APPROVED: 'bg-success/15 text-success',
+  REJECTED: 'bg-danger/15 text-danger',
+  DRAFT: 'bg-night-elevated text-ink-soft',
 };
 
 const fmtDate = (iso) => (iso ? iso.slice(0, 10) : '—');
@@ -48,8 +48,8 @@ const AlgorithmList = () => {
     <div className="space-y-6">
       <div className="flex items-center justify-between">
         <div>
-          <h1 className="text-2xl font-bold text-gray-900">My Algorithms</h1>
-          <p className="text-gray-600">Algorithms you have submitted for review</p>
+          <h1 className="text-2xl font-bold text-ink">My Algorithms</h1>
+          <p className="text-ink-soft">Algorithms you have submitted for review</p>
         </div>
         <button
           onClick={() => navigate('/user/algorithms/new')}
@@ -67,8 +67,8 @@ const AlgorithmList = () => {
             onClick={() => setTab(t.key)}
             className={`px-4 py-2 text-sm font-medium border-b-2 -mb-px transition-colors ${
               tab === t.key
-                ? 'border-primary-600 text-primary-700'
-                : 'border-transparent text-gray-500 hover:text-gray-700'
+                ? 'border-accent text-accent'
+                : 'border-transparent text-ink-muted hover:text-ink'
             }`}
           >
             {t.label}
@@ -79,7 +79,7 @@ const AlgorithmList = () => {
       <div className="card overflow-visible p-0">
         <table className="w-full text-sm">
           <thead>
-            <tr className="border-b text-left text-gray-500">
+            <tr className="border-b border-edge text-left text-ink-muted">
               <th className="p-4">Name</th>
               <th className="p-4">Category</th>
               <th className="p-4">Status</th>
@@ -90,38 +90,38 @@ const AlgorithmList = () => {
           <tbody>
             {loading && (
               <tr>
-                <td colSpan={5} className="p-8 text-center text-gray-400">Đang tải...</td>
+                <td colSpan={5} className="p-8 text-center text-ink-muted">Đang tải...</td>
               </tr>
             )}
             {!loading && filtered.length === 0 && (
               <tr>
-                <td colSpan={5} className="p-8 text-center text-gray-400">
+                <td colSpan={5} className="p-8 text-center text-ink-muted">
                   Không có thuật toán ở mục này.
                 </td>
               </tr>
             )}
             {!loading &&
               filtered.map((a) => (
-                <tr key={a.id} className="border-b last:border-0 hover:bg-gray-50">
+                  <tr key={a.id} className="border-b last:border-0 hover:bg-night-elevated">
                   <td className="p-4">
-                    <div className="font-medium text-gray-900">{a.name}</div>
-                    <div className="text-xs text-gray-400">{a.timeComplexity}</div>
+                    <div className="font-medium text-ink">{a.name}</div>
+                    <div className="text-xs text-ink-muted">{a.timeComplexity}</div>
                   </td>
-                  <td className="p-4 text-gray-500">{a.category}</td>
+                  <td className="p-4 text-ink-soft">{a.category}</td>
                   <td className="p-4">
                     <span
                       className={`px-2 py-1 rounded-full text-xs font-medium ${
-                        STATUS_STYLE[a.status] || 'bg-gray-100 text-gray-700'
+                        STATUS_STYLE[a.status] || 'bg-night-elevated text-ink-soft'
                       }`}
                     >
                       {a.status}
                     </span>
                   </td>
-                  <td className="p-4 text-gray-500">{fmtDate(a.createdAt)}</td>
+                  <td className="p-4 text-ink-soft">{fmtDate(a.createdAt)}</td>
                   <td className="p-4">
                     <button
                       onClick={() => navigate(`/user/algorithms/${a.id}/edit`)}
-                      className="text-gray-400 hover:text-primary-600"
+                      className="text-ink-muted hover:text-accent"
                       title="Edit"
                     >
                       <Pencil className="w-4 h-4" />

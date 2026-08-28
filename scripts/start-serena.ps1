@@ -12,8 +12,8 @@ Write-Host "Đang khởi động Serena MCP server (SSE, port $Port)..." -Foregr
 
 $process = Start-Process -FilePath "uvx" `
     -ArgumentList "--from", "git+https://github.com/oraios/serena", "serena", "start-mcp-server", `
-                  "--context", "ide", "--project", $ProjectPath, `
-                  "--transport", "sse", "--port", $Port `
+                  "--context", "desktop-app", "--project", $ProjectPath, `
+                  "--transport", "streamable-http", "--port", $Port `
     -WorkingDirectory $ProjectPath `
     -WindowStyle Hidden `
     -PassThru `

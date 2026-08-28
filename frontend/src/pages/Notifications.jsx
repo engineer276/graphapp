@@ -32,8 +32,8 @@ function GraphSelectionDialog({ notification, graphs, loading, error, onClose, o
   // ponytail: recomputed per render instead of a resize listener; good enough for open/close
   const isMobile = window.matchMedia('(max-width: 768px)').matches;
   const shellClass = isMobile
-    ? 'fixed inset-x-0 bottom-0 bg-white rounded-t-2xl shadow-xl z-50 max-h-[85vh] flex flex-col'
-    : 'fixed left-1/2 top-1/2 -translate-x-1/2 -translate-y-1/2 bg-white rounded-lg shadow-xl z-50 w-full max-w-md mx-4 max-h-[90vh] flex flex-col';
+    ? 'fixed inset-x-0 bottom-0 bg-night-surface rounded-t-2xl shadow-xl z-50 max-h-[85vh] flex flex-col'
+    : 'fixed left-1/2 top-1/2 -translate-x-1/2 -translate-y-1/2 bg-night-surface rounded-lg shadow-xl z-50 w-full max-w-md mx-4 max-h-[90vh] flex flex-col';
 
   return (
     <>
@@ -41,21 +41,21 @@ function GraphSelectionDialog({ notification, graphs, loading, error, onClose, o
       <div role="dialog" aria-modal="true" className={shellClass}>
         <div className="flex items-center justify-between p-5 border-b">
           <h2 className="text-xl font-bold">Select a graph</h2>
-          <button onClick={onClose} className="p-2 hover:bg-gray-100 rounded-lg">
+          <button onClick={onClose} className="p-2 hover:bg-night-elevated rounded-lg">
             <X className="w-5 h-5" />
           </button>
         </div>
         <div className="p-5 space-y-3 overflow-y-auto flex-1">
           {loading ? (
             <div className="flex items-center justify-center py-10">
-              <div className="animate-spin rounded-full h-10 w-10 border-b-2 border-primary-600"></div>
+              <div className="animate-spin rounded-full h-10 w-10 border-b-2 border-accent"></div>
             </div>
           ) : error ? (
             <p className="text-sm text-red-600 text-center py-6">{error}</p>
           ) : graphs.length === 0 ? (
             <div className="text-center py-8">
-              <Bell className="w-10 h-10 mx-auto text-gray-300 mb-2" />
-              <p className="text-sm text-gray-500">No graphs yet</p>
+              <Bell className="w-10 h-10 mx-auto text-ink-muted mb-2" />
+              <p className="text-sm text-ink-muted">No graphs yet</p>
             </div>
           ) : (
             <ul className="space-y-2">
@@ -63,10 +63,10 @@ function GraphSelectionDialog({ notification, graphs, loading, error, onClose, o
                 <li key={g.id}>
                   <button
                     onClick={() => onSelect(g)}
-                    className="w-full flex items-center justify-between gap-3 p-3 border rounded-lg text-left transition-colors hover:border-primary-300 hover:bg-primary-50"
+                    className="w-full flex items-center justify-between gap-3 p-3 border rounded-lg text-left transition-colors hover:border-accent/50 hover:bg-accent/10"
                   >
                     <span className="font-medium truncate">{g.name}</span>
-                    <span className="text-xs px-2 py-0.5 rounded-full bg-gray-100 text-gray-600 flex-shrink-0">
+                    <span className="text-xs px-2 py-0.5 rounded-full bg-night-elevated text-ink-soft flex-shrink-0">
                       {g.type === 'DIRECTED' ? 'Directed' : 'Undirected'}
                     </span>
                   </button>
@@ -145,20 +145,20 @@ export default function Notifications() {
   };
 
   return (
-    <div className="min-h-screen bg-gray-50 p-8">
+    <div className="min-h-screen bg-night p-8">
       <div className="max-w-3xl mx-auto">
         <div className="flex items-center gap-4 mb-6">
           <button
             onClick={() => navigate(-1)}
-            className="p-2 hover:bg-gray-100 rounded-lg transition-colors"
+            className="p-2 hover:bg-night-elevated rounded-lg transition-colors"
           >
             <ArrowLeft className="w-5 h-5" />
           </button>
           <div className="flex-1 flex items-center justify-between">
-            <h1 className="text-2xl font-bold text-gray-900">Notifications</h1>
+            <h1 className="text-2xl font-bold text-ink">Notifications</h1>
             <button
               onClick={markAllAsRead}
-              className="flex items-center gap-2 text-sm text-gray-600 hover:text-gray-900"
+              className="flex items-center gap-2 text-sm text-ink-soft hover:text-ink"
             >
               <CheckCheck className="w-4 h-4" />
               Mark all as read
@@ -177,8 +177,8 @@ export default function Notifications() {
               onClick={() => setActiveTab(tab.key)}
               className={`px-4 py-2 rounded-lg text-sm font-medium transition-colors ${
                 activeTab === tab.key
-                  ? 'bg-primary-600 text-white'
-                  : 'bg-gray-100 text-gray-600'
+                  ? 'bg-accent text-white'
+                  : 'bg-night-elevated text-ink-soft'
               }`}
             >
               {tab.label}
@@ -187,11 +187,11 @@ export default function Notifications() {
         </div>
 
         {loading ? (
-          <p className="text-gray-500">Loading...</p>
+          <p className="text-ink-muted">Loading...</p>
         ) : filtered.length === 0 ? (
           <div className="text-center py-12">
-            <Bell className="w-12 h-12 mx-auto text-gray-300 mb-4" />
-            <p className="text-gray-500">No notifications yet</p>
+            <Bell className="w-12 h-12 mx-auto text-ink-muted mb-4" />
+            <p className="text-ink-muted">No notifications yet</p>
           </div>
         ) : (
           <div className="space-y-2">
@@ -201,18 +201,18 @@ export default function Notifications() {
                 onClick={() => handleClick(n)}
                 className={`p-4 rounded-lg border cursor-pointer transition-colors ${
                   n.read
-                    ? 'bg-white border-gray-200'
-                    : 'bg-blue-50 border-blue-200'
+                    ? 'bg-night-surface border-edge'
+                    : 'bg-accent/10 border-accent/30'
                 }`}
               >
                 <div className="flex items-start gap-3">
                   <span className="text-2xl">{NOTIFICATION_ICONS[n.type] || '📢'}</span>
                   <div className="flex-1 min-w-0">
-                    <h3 className={`font-medium ${n.read ? 'text-gray-700' : 'text-gray-900'}`}>
+                    <h3 className={`font-medium ${n.read ? 'text-ink-soft' : 'text-ink'}`}>
                       {n.title}
                     </h3>
-                    <p className="text-sm text-gray-500 mt-1">{n.message}</p>
-                    <p className="text-xs text-gray-400 mt-2">
+                    <p className="text-sm text-ink-muted mt-1">{n.message}</p>
+                    <p className="text-xs text-ink-muted mt-2">
                       {formatDate(n.createdAt)}
                     </p>
                   </div>
@@ -223,13 +223,13 @@ export default function Notifications() {
                           e.stopPropagation();
                           openGraphDialog(n);
                         }}
-                        className="bg-primary-600 text-white px-3 py-1 rounded text-sm"
+                        className="bg-accent text-white px-3 py-1 rounded text-sm"
                       >
                         Thử ngay
                       </button>
                     )}
                     {!n.read && (
-                      <div className="w-2 h-2 bg-blue-500 rounded-full mt-2" />
+                      <div className="w-2 h-2 bg-accent rounded-full mt-2" />
                     )}
                   </div>
                 </div>

@@ -30,11 +30,11 @@ const PlaybackControlPanel = ({
     : 0;
 
   return (
-    <div className={`bg-white/95 backdrop-blur shadow-xl rounded-xl px-4 pt-2 pb-3 ${className}`}>
+    <div className={`bg-night-surface border border-edge backdrop-blur shadow-xl rounded-xl px-4 pt-2 pb-3 ${className}`}>
       {/* Thin progress bar */}
-      <div className="w-full h-1 bg-gray-200 rounded-full overflow-hidden mb-2">
+      <div className="w-full h-1 bg-night-elevated rounded-full overflow-hidden mb-2">
         <div
-          className="h-full bg-primary-600 transition-all duration-200"
+          className="h-full bg-accent transition-all duration-200"
           style={{ width: `${progress}%` }}
         />
       </div>
@@ -71,7 +71,7 @@ const PlaybackControlPanel = ({
         </div>
 
         {/* Step counter */}
-        <span className="text-xs font-medium text-gray-700 whitespace-nowrap">
+        <span className="text-xs font-medium text-ink-soft whitespace-nowrap">
           {hasSteps
             ? `Bước ${currentStep + 1}/${totalSteps}`
             : 'Không có bước'}
@@ -79,7 +79,7 @@ const PlaybackControlPanel = ({
 
         {/* Speed control */}
         <div className="flex items-center gap-1">
-          <Gauge className="w-3.5 h-3.5 text-gray-500" />
+          <Gauge className="w-3.5 h-3.5 text-ink-soft" />
           <input
             type="range"
             min="0"
@@ -87,10 +87,10 @@ const PlaybackControlPanel = ({
             step="1"
             value={SPEEDS.indexOf(speed) === -1 ? 1 : SPEEDS.indexOf(speed)}
             onChange={(e) => onSpeedChange && onSpeedChange(SPEEDS[Number(e.target.value)])}
-            className="w-16 accent-primary-600"
+            className="w-16 accent-accent"
             title="Tốc độ phát"
           />
-          <span className="text-xs text-gray-500 w-7">{speed}x</span>
+          <span className="text-xs text-ink-muted w-7">{speed}x</span>
         </div>
       </div>
     </div>

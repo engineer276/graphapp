@@ -263,7 +263,7 @@ src/main/java/com/graphapp/
 ├── util/               # Utility classes
 │   ├── GraphGenerator.java
 │   └── JGraphTConverter.java
-└── GraphAlgorithmSystemApplication.java
+└── GraphappApplication.java
 ```
 
 ## 🧪 Testing

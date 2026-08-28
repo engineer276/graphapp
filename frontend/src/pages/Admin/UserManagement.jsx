@@ -111,11 +111,11 @@ const UserManagement = () => {
 
   return (
     <div className="space-y-6">
-      <h1 className="text-2xl font-bold text-gray-900">User Management</h1>
+      <h1 className="text-2xl font-bold text-ink">User Management</h1>
 
       <div className="card flex flex-wrap items-center gap-3">
         <div className="flex items-center gap-2 flex-1 min-w-[200px]">
-          <Search className="w-4 h-4 text-gray-400" />
+          <Search className="w-4 h-4 text-ink-muted" />
           <input
             className="input-field"
             placeholder="Tìm kiếm tên / email..."
@@ -134,7 +134,7 @@ const UserManagement = () => {
       <div className="card overflow-visible p-0">
         <table className="w-full text-sm">
           <thead>
-            <tr className="border-b text-left text-gray-500">
+            <tr className="border-b border-edge text-left text-ink-muted">
               <th className="p-4 w-10">
                 <input type="checkbox" checked={allChecked} onChange={toggleAll} />
               </th>
@@ -147,12 +147,12 @@ const UserManagement = () => {
           <tbody>
             {loading && (
               <tr>
-                <td colSpan={5} className="p-8 text-center text-gray-400">Đang tải...</td>
+                <td colSpan={5} className="p-8 text-center text-ink-muted">Đang tải...</td>
               </tr>
             )}
             {!loading &&
               filtered.map((u) => (
-                <tr key={u.id} className="border-b last:border-0 hover:bg-gray-50">
+                <tr key={u.id} className="border-b border-edge last:border-0 hover:bg-night-elevated">
                   <td className="p-4">
                     <input type="checkbox" checked={selected.has(u.id)} onChange={() => toggle(u.id)} />
                   </td>
@@ -160,29 +160,29 @@ const UserManagement = () => {
                     className="p-4 cursor-pointer"
                     onClick={() => navigate(`/admin/users/${u.id}`)}
                   >
-                    <div className="font-medium text-gray-900 hover:text-primary-700">{u.displayName}</div>
-                    <div className="text-xs text-gray-400">{u.email}</div>
+                    <div className="font-medium text-ink hover:text-accent">{u.displayName}</div>
+                    <div className="text-xs text-ink-muted">{u.email}</div>
                   </td>
                   <td className="p-4">{ROLE_LABEL[u.role] || u.role}</td>
                   <td className="p-4">
                     <span
-                      className={`px-2 py-1 rounded-full text-xs font-medium ${
+                      className={`badge ${
                         u.status === 'ACTIVE'
-                          ? 'bg-green-100 text-green-700'
+                          ? 'badge-success'
                           : u.status === 'SUSPENDED'
-                          ? 'bg-red-100 text-red-700'
-                          : 'bg-amber-100 text-amber-700'
+                          ? 'badge-danger'
+                          : 'badge-warning'
                       }`}
                     >
                       {STATUS_LABEL[u.status] || u.status}
                     </span>
                   </td>
-                  <td className="p-4 text-gray-500">{fmtDate(u.createdAt)}</td>
+                  <td className="p-4 text-ink-muted">{fmtDate(u.createdAt)}</td>
                 </tr>
               ))}
             {!loading && filtered.length === 0 && (
               <tr>
-                <td colSpan={5} className="p-8 text-center text-gray-400">
+                <td colSpan={5} className="p-8 text-center text-ink-muted">
                   Không tìm thấy người dùng.
                 </td>
               </tr>
@@ -195,32 +195,32 @@ const UserManagement = () => {
       <div className="card">
         <h3 className="font-bold text-lg mb-4">Role Upgrade Requests</h3>
         {roleRequests.length === 0 ? (
-          <p className="text-sm text-gray-400">Không có yêu cầu nâng cấp vai trò.</p>
+          <p className="text-sm text-ink-muted">Không có yêu cầu nâng cấp vai trò.</p>
         ) : (
           <div className="space-y-3">
             {roleRequests.map((r) => (
               <div
                 key={r.id}
-                className="flex flex-wrap items-center justify-between gap-3 border rounded-lg p-3"
+                className="flex flex-wrap items-center justify-between gap-3 border border-edge rounded-lg p-3"
               >
                 <div>
-                  <div className="font-medium text-gray-900">
+                  <div className="font-medium text-ink">
                     User #{r.userId} → {r.requestedRole}
                   </div>
-                  <div className="text-xs text-gray-400">
+                  <div className="text-xs text-ink-muted">
                     {r.reason || 'Không có lý do'} • {fmtDate(r.createdAt)}
                   </div>
                 </div>
                 <div className="flex items-center gap-2">
                   <button
                     onClick={() => reviewRoleRequest(r.id, 'approve')}
-                    className="flex items-center gap-1 text-sm px-3 py-1.5 rounded-lg bg-green-100 text-green-700 hover:bg-green-200"
+                    className="btn-primary"
                   >
                     <UserCheck className="w-4 h-4" /> Approve
                   </button>
                   <button
                     onClick={() => reviewRoleRequest(r.id, 'reject')}
-                    className="flex items-center gap-1 text-sm px-3 py-1.5 rounded-lg bg-red-100 text-red-700 hover:bg-red-200"
+                    className="btn-danger"
                   >
                     <UserX className="w-4 h-4" /> Reject
                   </button>
@@ -232,11 +232,11 @@ const UserManagement = () => {
       </div>
 
       {selected.size > 0 && (
-        <div className="fixed bottom-6 left-1/2 -translate-x-1/2 z-30 bg-gray-900 text-white rounded-xl shadow-xl px-6 py-3 flex items-center gap-4">
+        <div className="fixed bottom-6 left-1/2 -translate-x-1/2 z-30 bg-night-surface text-ink rounded-xl shadow-xl px-6 py-3 flex items-center gap-4">
           <span className="text-sm font-medium">{selected.size} đã chọn</span>
-          <div className="h-5 w-px bg-gray-600" />
+          <div className="h-5 w-px bg-edge" />
           <select
-            className="bg-gray-800 text-white text-sm rounded-lg px-2 py-1 border border-gray-600"
+            className="bg-night-elevated text-ink text-sm rounded-lg px-2 py-1 border border-edge"
             defaultValue="Change Role"
             onChange={(e) => {
               const v = e.target.value;
@@ -251,15 +251,15 @@ const UserManagement = () => {
             <option>Contributor</option>
             <option>User</option>
           </select>
-          <button onClick={suspend} className="flex items-center gap-1 text-sm px-3 py-1 rounded-lg hover:bg-gray-700">
+          <button onClick={suspend} className="btn-secondary">
             <ShieldAlert className="w-4 h-4" /> Suspend
           </button>
-          <button onClick={bulkDelete} className="flex items-center gap-1 text-sm px-3 py-1 rounded-lg hover:bg-red-600">
+          <button onClick={bulkDelete} className="btn-danger">
             <Trash2 className="w-4 h-4" /> Delete
           </button>
           <button
             onClick={() => setSelected(new Set())}
-            className="text-sm px-3 py-1 rounded-lg hover:bg-gray-700"
+            className="btn-ghost"
           >
             Huỷ
           </button>

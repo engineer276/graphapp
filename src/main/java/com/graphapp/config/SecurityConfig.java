@@ -1,5 +1,6 @@
 package com.graphapp.config;
 
+import jakarta.servlet.http.HttpServletResponse;
 import lombok.RequiredArgsConstructor;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
@@ -13,6 +14,8 @@ import org.springframework.security.config.http.SessionCreationPolicy;
 import org.springframework.security.crypto.bcrypt.BCryptPasswordEncoder;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.security.web.SecurityFilterChain;
+import org.springframework.security.web.AuthenticationEntryPoint;
+import org.springframework.security.web.access.AccessDeniedHandler;
 import org.springframework.security.web.authentication.UsernamePasswordAuthenticationFilter;
 import org.springframework.web.cors.CorsConfiguration;
 import org.springframework.web.cors.CorsConfigurationSource;
@@ -60,10 +63,33 @@ public class SecurityConfig {
                         .requestMatchers("/api/contributor/**").hasAnyRole("CONTRIBUTOR", "ADMIN")
                         .requestMatchers("/api/user/algorithms/**").hasAnyRole("USER", "CONTRIBUTOR")
                         .requestMatchers(HttpMethod.GET, "/api/user/role-request").hasAnyRole("USER", "CONTRIBUTOR")
+                        .requestMatchers("/api/user/graphs/**").hasAnyRole("USER", "CONTRIBUTOR", "ADMIN")
                         .requestMatchers("/api/user/**").hasRole("USER")
                         .anyRequest().authenticated())
+                .exceptionHandling(eh -> eh
+                        .authenticationEntryPoint(authenticationEntryPoint())
+                        .accessDeniedHandler(accessDeniedHandler()))
                 .addFilterBefore(jwtAuthenticationFilter, UsernamePasswordAuthenticationFilter.class);
         return http.build();
+    }
+
+    // JSON error bodies mirror the ErrorResponse record shape from GraphController
+    @Bean
+    public AuthenticationEntryPoint authenticationEntryPoint() {
+        return (request, response, authException) -> writeError(response, 401, "Unauthorized");
+    }
+
+    @Bean
+    public AccessDeniedHandler accessDeniedHandler() {
+        return (request, response, accessDeniedException) -> writeError(response, 403, "Forbidden");
+    }
+
+    private void writeError(HttpServletResponse response, int status, String message) throws java.io.IOException {
+        response.setStatus(status);
+        response.setContentType("application/json");
+        response.getWriter().write(
+                "{\"status\":" + status + ",\"message\":\"" + message + "\",\"timestamp\":"
+                        + System.currentTimeMillis() + "}");
     }
 
     @Bean

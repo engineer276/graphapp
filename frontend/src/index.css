@@ -3,44 +3,168 @@
 @tailwind utilities;
 
 @layer base {
+  :root {
+    color-scheme: dark;
+
+    /* Dark theme (default) */
+    --c-night: 15 18 32;
+    --c-night-surface: 22 26 44;
+    --c-night-elevated: 28 33 56;
+    --c-accent: 79 157 255;
+    --c-accent-teal: 34 211 238;
+    --c-ink: 243 244 246;
+    --c-ink-soft: 156 163 175;
+    --c-ink-muted: 107 114 128;
+    --c-edge: rgba(255, 255, 255, 0.12);
+    --c-edge-subtle: rgba(255, 255, 255, 0.08);
+    --c-success: 52 211 153;
+    --c-danger: 248 113 113;
+    --c-warning: 251 191 36;
+    --c-admin: 167 139 250;
+    --c-dot: rgba(255, 255, 255, 0.06);
+  }
+
+  [data-theme='light'] {
+    color-scheme: light;
+
+    --c-night: 248 250 252;
+    --c-night-surface: 255 255 255;
+    --c-night-elevated: 241 245 249;
+    --c-accent: 37 99 235;
+    --c-accent-teal: 15 118 110;
+    --c-ink: 15 23 42;
+    --c-ink-soft: 71 85 105;
+    --c-ink-muted: 100 116 139;
+    --c-edge: rgba(15, 23, 42, 0.10);
+    --c-edge-subtle: rgba(15, 23, 42, 0.06);
+    --c-success: 5 150 105;
+    --c-danger: 220 38 38;
+    --c-warning: 180 83 9;
+    --c-admin: 124 58 237;
+    --c-dot: rgba(15, 23, 42, 0.05);
+  }
+
   body {
-    @apply bg-gray-50 text-gray-900 font-sans;
+    @apply bg-night text-ink font-sans antialiased;
+  }
+
+  /* Consistent, visible keyboard focus across the whole app.
+     Matches ui/Button's own ring so there is never a double ring. */
+  a:focus-visible,
+  button:focus-visible,
+  input:focus-visible,
+  select:focus-visible,
+  textarea:focus-visible,
+  [tabindex]:focus-visible {
+    @apply outline-none ring-2 ring-accent ring-offset-2 ring-offset-night;
+  }
+
+  ::-webkit-scrollbar {
+    width: 10px;
+    height: 10px;
+  }
+  ::-webkit-scrollbar-track {
+    background: transparent;
+  }
+  ::-webkit-scrollbar-thumb {
+    background: var(--c-edge);
+    border-radius: 9999px;
+  }
+  ::-webkit-scrollbar-thumb:hover {
+    background: var(--c-ink-muted);
   }
 }
 
 @layer components {
-  .btn-primary {
-    @apply px-4 py-2 bg-primary-600 text-white rounded-lg hover:bg-primary-700 transition-colors disabled:opacity-50 disabled:cursor-not-allowed;
+  /* ---- Surfaces ---- */
+  .card {
+    @apply bg-night-surface border border-edge rounded-card shadow-sm;
   }
-  
+
+  .panel {
+    @apply bg-night-elevated border border-edge rounded-card;
+  }
+
+  /* ---- Buttons (kept in sync with components/ui/Button.jsx) ---- */
+  .btn-primary {
+    @apply inline-flex items-center justify-center gap-2 px-4 py-2 bg-accent text-white font-medium rounded-btn
+           hover:bg-accent/90 transition-colors disabled:opacity-50 disabled:cursor-not-allowed;
+  }
+
   .btn-secondary {
-    @apply px-4 py-2 bg-gray-200 text-gray-800 rounded-lg hover:bg-gray-300 transition-colors;
+    @apply inline-flex items-center justify-center gap-2 px-4 py-2 bg-night-elevated text-ink font-medium rounded-btn
+           border border-edge hover:border-accent transition-colors disabled:opacity-50 disabled:cursor-not-allowed;
   }
 
   .btn-danger {
-    @apply px-4 py-2 bg-red-600 text-white rounded-lg hover:bg-red-700 transition-colors disabled:opacity-50 disabled:cursor-not-allowed flex items-center gap-2;
-  }
-  
-  .input-field {
-    @apply w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-primary-500 focus:border-transparent outline-none;
-  }
-  
-  .card {
-    @apply bg-white rounded-lg shadow-md p-6;
+    @apply inline-flex items-center justify-center gap-2 px-4 py-2 bg-danger text-white font-medium rounded-btn
+           hover:bg-danger/90 transition-colors disabled:opacity-50 disabled:cursor-not-allowed;
   }
 
+  .btn-ghost {
+    @apply inline-flex items-center justify-center gap-2 px-3 py-2 text-ink-soft font-medium rounded-btn
+           hover:text-ink hover:bg-night-elevated transition-colors disabled:opacity-50 disabled:cursor-not-allowed;
+  }
+
+  /* ---- Form controls ---- */
+  .input-field {
+    @apply w-full px-3 py-2.5 bg-night-elevated text-ink placeholder:text-ink-muted
+           border border-edge rounded-input outline-none transition-colors
+           focus:ring-2 focus:ring-accent focus:border-accent;
+  }
+
+  .label {
+    @apply block text-sm font-medium text-ink-soft mb-2;
+  }
+
+  .field-error {
+    @apply mt-1.5 text-sm text-danger;
+  }
+
+  /* ---- Badges / pills ---- */
+  .badge {
+    @apply inline-flex items-center gap-1 rounded-full px-2.5 py-0.5 text-xs font-medium whitespace-nowrap;
+  }
+  .badge-user {
+    @apply bg-accent/15 text-accent;
+  }
+  .badge-contributor {
+    @apply bg-accent-teal/15 text-accent-teal;
+  }
+  .badge-admin {
+    background-color: rgb(var(--c-admin) / 0.15);
+    color: rgb(var(--c-admin));
+  }
+  .badge-success {
+    @apply bg-success/15 text-success;
+  }
+  .badge-danger {
+    @apply bg-danger/15 text-danger;
+  }
+  .badge-warning {
+    @apply bg-warning/15 text-warning;
+  }
+  .badge-neutral {
+    @apply bg-night-elevated text-ink-soft border border-edge;
+  }
+
+  .divider {
+    @apply border-t border-edge;
+  }
+
+  /* ---- Legacy helpers (canvas / dot grids) ---- */
   .dot-grid {
-    background-image: radial-gradient(rgba(0, 0, 0, 0.08) 1px, transparent 1px);
+    background-image: radial-gradient(var(--c-dot) 1px, transparent 1px);
     background-size: 20px 20px;
   }
 
   .dot-grid-dark {
-    background-image: radial-gradient(rgba(255, 255, 255, 0.06) 1px, transparent 1px);
+    background-image: radial-gradient(var(--c-dot) 1px, transparent 1px);
     background-size: 22px 22px;
   }
 
   .canvas-card {
-    @apply bg-white rounded-lg shadow-md p-4 relative overflow-hidden;
+    @apply bg-night-surface border border-edge rounded-card p-4 relative overflow-hidden;
   }
 
   /* D3 overlay glow used by GraphCanvas traversal animation */
@@ -55,5 +179,17 @@
   @keyframes glow-pulse {
     0%, 100% { opacity: 0.55; }
     50% { opacity: 1; }
+  }
+}
+
+/* Respect reduced-motion: kill non-essential animation/choreography */
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.001ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.001ms !important;
+    scroll-behavior: auto !important;
   }
 }

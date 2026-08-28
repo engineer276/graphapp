@@ -56,14 +56,71 @@ Local (non-Docker) runs need a running MySQL 8.0 with DB `graph_db`, user `graph
 - Nine JPA repositories mirror the main entities.
 - Match existing code style (Lombok-heavy, layered). Behavioral guidance lives in `CLAUDE.md` — it is duplicated twice in the same file (the whole body appears twice) with stray `""` quote lines at the top. Read past the duplication; nothing is hidden in the second copy.
 
-## Quy tắc dùng Serena MCP + hiển thị diff
+## Model execution — Oh My Pi (omp)
 
-- Dùng Serena (`get_symbols_overview`, `find_symbol`, `find_referencing_symbols`, `find_implementations`) để định vị chính xác đoạn code cần sửa — KHÔNG đọc nguyên file bằng mắt để tìm.
-- Sau khi định vị xong, dùng tool `edit` mặc định của OpenCode để ghi thay đổi, nhằm giữ giao diện diff trực quan cho người dùng theo dõi.
-- Chỉ dùng `replace_symbol_body`/`insert_after_symbol`/`insert_before_symbol` của Serena trực tiếp khi thay đổi mang tính cấu trúc phức tạp (đổi tên symbol xuyên nhiều file, di chuyển method, chèn method mới vào đúng vị trí trong class...) mà `edit` khó xử lý chính xác bằng string match.
-- LUÔN gọi `initial_instructions` của Serena đầu phiên trước khi bắt đầu task code đầu tiên.
-- Cuối phiên làm việc lớn, hoặc khi phát hiện quy ước/kiến trúc mới của project, dùng `write_memory` để lưu lại cho các phiên sau.
-- File không phải dạng text (ảnh, PDF, binary, media, font, archive...) → KHÔNG dùng Serena (`get_symbols_overview`/`find_symbol`/...) để định vị hay đọc, vì Serena chỉ hiểu được symbol trong source code text. Đọc trực tiếp file đó bằng model qua tool `read`/`view`.
+Mọi skill, tool, và tác vụ agent trong repo này đều phải chạy qua **Oh My Pi
+(omp)** và dùng model do omp định tuyến — không gọi thẳng provider/model khác
+ngoài cấu hình của omp.
+
+- Model được chọn theo **role** trong `~/.omp/agent/config.yml`
+  (`modelRoles.default`, `.smol`, `.slow`, `.plan`, `.task`, `.advisor`, ...),
+  không hardcode tên model/provider trong code hay script của repo.
+- Muốn đổi model cho một role cụ thể: sửa `modelRoles` trong
+  `~/.omp/agent/config.yml`, hoặc dùng `/model` giữa phiên — không tạo cấu
+  hình model song song bên ngoài omp.
+- Provider tuỳ chỉnh (nếu có) khai báo trong `~/.omp/agent/models.yml`, verify
+  bằng `omp models <provider>` trước khi gán vào role.
+
+## Bắt buộc gọi đủ cả 3 MCP server cho mọi task
+
+Ba MCP server đã kết nối trong phiên này: **Serena**, **CodeGraph**, **GitNexus**.
+Áp dụng cho MỌI task — kể cả task không đụng đến file code (hỏi đáp lý thuyết,
+giải thích kiến trúc, review thuần đọc...) — không chỉ riêng task sửa file:
+
+1. **Đầu MỖI task** (không phải chỉ đầu phiên): gọi `initial_instructions`
+   (Serena) trước khi bắt đầu bất kỳ hành động nào của task đó.
+2. **Trước khi trả lời/hiểu bối cảnh**: GitNexus `query({search_query: ...})`
+   hoặc `context({name: ...})` — áp dụng cả với câu hỏi thuần lý thuyết, không
+   chỉ khi sắp sửa file.
+3. **Trước khi sửa bất kỳ symbol nào**: bắt buộc `impact({target, direction:
+   "upstream"})` (GitNexus) — báo cáo blast radius, dừng lại nếu risk
+   HIGH/CRITICAL.
+4. **Khi đọc/ghi file thực tế**: dùng `codegraph_explore` (CodeGraph) làm
+   nguồn đọc chính; sửa file bằng tool Serena (`find_symbol`,
+   `replace_symbol_body`, `insert_after_symbol`...), không dùng
+   `read/write/edit` gốc của OpenCode (đã tắt qua config).
+   - **Ngoại lệ vẫn giữ nguyên**: phạm vi nhỏ (dưới ~5 file) và đã biết chính
+     xác path → được phép đọc thẳng bằng `read` hoặc Serena `find_symbol`,
+     không bắt buộc gọi CodeGraph/GitNexus riêng cho bước đọc này (xem lại
+     mục "GitNexus + CodeGraph" bên dưới, nguyên tắc #3 — KHÔNG bị hủy bỏ).
+5. **Trước khi commit**: `detect_changes()` (GitNexus).
+
+## Quy tắc Serena MCP — toàn quyền file, không còn qua tool gốc OpenCode
+
+- Tool `read`, `write`, `edit`, `glob`, `grep`, `list` gốc của OpenCode đã bị
+  TẮT HOÀN TOÀN qua config (`tools: {...: false}`). Mọi thao tác đọc/tìm/sửa/
+  tạo file — bất kể loại file nào (Java, JS/TS, config, docs...) — BẮT BUỘC đi
+  qua tool của Serena: `read_file`, `create_text_file`, `list_dir`, `find_file`,
+  `search_for_pattern`, `get_symbols_overview`, `find_symbol`,
+  `find_referencing_symbols`, `find_implementations`, `replace_symbol_body`,
+  `insert_after_symbol`, `insert_before_symbol`, `replace_content`,
+  `replace_in_files`, `rename_symbol`, `safe_delete_symbol`.
+- Với code có cấu trúc symbol (Java, TS...): LUÔN định vị bằng
+  `get_symbols_overview`/`find_symbol` trước, không đọc nguyên file bằng mắt.
+- KHÔNG còn giao diện diff tự động sau mỗi lần sửa (đặc thù của tool `edit` cũ,
+  nay đã tắt). Nếu người dùng muốn xem thay đổi, dùng diff viewer thủ công của
+  OpenCode (dựa trên snapshot git nội bộ, không phụ thuộc tool nào đã sửa).
+- `execute_shell_command` đã bị loại khỏi bộ tool Serena
+  (`excluded_tools` trong `.serena/project.yml`). MỌI lệnh shell (build, test,
+  git, npm, mvn...) bắt buộc dùng `bash` gốc của OpenCode — không thử gọi
+  Serena để chạy lệnh, tool đó không còn tồn tại trong phiên này.
+- LUÔN gọi `initial_instructions` của Serena ngay đầu phiên, trước khi bắt đầu
+  task code đầu tiên.
+- Cuối phiên làm việc lớn, hoặc khi phát hiện quy ước/kiến trúc mới của
+  project, dùng `write_memory` để lưu lại cho các phiên sau.
+- File không phải dạng text (ảnh, PDF, binary, media, font, archive...) → Serena
+  không đọc được nội dung — dùng khả năng đọc/xem trực tiếp của model (multimodal)
+  thay vì gọi tool Serena cho các file này.
 
 ## GitNexus + CodeGraph — chia vai bổ trợ
 
@@ -98,28 +155,41 @@ Hai tool không thay thế nhau — chúng thay thế hai thao tác khác nhau:
 - Query bằng **tên định danh thật** (package/type/func/file cụ thể trong repo này, ví dụ `GraphColoringService`, `JGraphTConverter`), không dùng từ khái niệm mơ hồ — dễ match nhầm sang class/service không liên quan.
 - Nhớ luôn chỉ định repo (`-r <REPO>` / tham số tương đương) khi registry có nhiều repo.
 
-## Oh My OpenAgent (omo) — routing model theo skill
+## Quyền chạy lệnh shell (bash permission)
 
-**Mọi skill dùng trong project này (kể cả skill nội bộ đặt trong `.opencode/`/`.claude/skills/`) phải chọn model qua *category* của omo, KHÔNG hardcode `model` cứng trong từng skill.** Lý do: hardcode model trong skill làm mất fallback chain, mất khả năng đổi provider tập trung một chỗ, và không được hưởng benefit của `runtime_fallback`/`model_capabilities` mà omo quản lý ở tầng config.
+Tool `bash` của phiên này chạy theo chính sách **mặc định cho phép, có denylist tường minh** cho các lệnh phá hoại/không thể hoàn tác. Đây là giới hạn ở tầng config, không phải quy ước — KHÔNG được cố lách qua bằng lệnh tương đương, kể cả khi task có vẻ cần đến chúng; gặp trường hợp này thì dừng lại, giải thích cho người dùng và nhờ họ tự chạy tay.
 
-Cấu hình sống ở `.opencode/oh-my-openagent.json[c]` (hoặc `oh-my-opencode.json[c]` cho bản cũ), không sửa trực tiếp trong từng file skill. Khi định nghĩa/sửa một skill trong `skills.<tên-skill>` của file config đó, gán field `category` (kế thừa model từ category) thay vì field `model` riêng — trừ trường hợp skill đó thật sự cần một model cố định khác biệt hẳn phần còn lại của project.
+```json
+"permission": {
+  "external_directory": "allow",
+  "bash": {
+    "*": "allow",
+    "format *": "deny",
+    "diskpart*": "deny",
+    "fdisk*": "deny",
+    "mkfs*": "deny",
+    "bcdedit*": "deny",
+    "reg delete*": "deny",
+    "net user *": "deny",
+    "net localgroup *": "deny",
+    "cipher /w*": "deny",
+    "git push --force*": "deny",
+    "iwr * | iex*": "deny"
+  }
+}
+```
 
-**Mapping category theo bản chất công việc trong repo này** (điều chỉnh lại nếu bạn có provider/ngân sách khác):
-
-| Loại việc trong repo | Category omo | Vì sao |
-|---|---|---|
-| Sửa/viết code backend Spring Boot (service, controller, JPA, sandbox execution logic) | `unspecified-high` hoặc `deep` | Việc chạm nhiều layer (`controller/service/repository`), cần suy luận cẩn thận, rủi ro breaking cao hơn |
-| Review kiến trúc, đánh giá blast radius trước khi sửa symbol (bước `impact` của GitNexus ở trên) | `ultrabrain` | Cần reasoning sâu về execution flow, không phải việc gõ code |
-| Code frontend (React/Tailwind, component, style theo `night`/`accent`/`ink` token) | `visual-engineering` | Việc UI/UX, category này mặc định dùng model mạnh về thị giác/thiết kế |
-| Sửa nhỏ, an toàn, phạm vi hẹp (đổi 1 config value, fix typo, bump version trong `docker-compose.yml`, `application.properties`) | `quick` | Việc rẻ, rủi ro thấp, không cần model mạnh |
-| Viết/sửa tài liệu (README, AGENTS.md, CLAUDE.md, comment, changelog) | `writing` | Category chuyên cho prose/docs |
-| Việc chưa rơi vào các nhóm trên | `unspecified-low` | Mặc định an toàn cho task chung, effort thấp |
-
-**Cách áp dụng:**
-- Khi gọi `task()` để delegate một phần việc, chọn category theo bảng trên thay vì đoán model.
-- Khi cấu hình `skills.<tên-skill>` trong `oh-my-openagent.json[c]`, ưu tiên field kế thừa category; chỉ set `model` tường minh cho skill nếu có lý do rõ ràng (ví dụ skill đó luôn cần một model rất cụ thể không phụ thuộc ngữ cảnh).
-- Sau khi đổi config, chạy `bunx oh-my-opencode doctor --verbose` để xác nhận model thực sự được resolve đúng như kỳ vọng (đặc biệt vì `variant`/`reasoningEffort` có thể bị normalize khác đi tuỳ model).
-- Nếu cần đổi model dự phòng khi provider lỗi, khai báo `fallback_models` ở cấp category thay vì cấp từng skill, để mọi skill dùng chung category đó thừa hưởng cùng fallback chain.
+- **`external_directory: allow`** — được phép đọc/ghi ngoài thư mục project khi task thực sự cần (thư viện dùng chung, config hệ thống...), nhưng ưu tiên ở trong repo nếu không có lý do rõ ràng phải ra ngoài.
+- **`bash: "*": allow`** — mọi lệnh shell được phép mặc định (build, test, git, npm, mvn, docker...), **trừ** danh sách deny bên dưới.
+- **Luôn bị chặn** (phá partition/ổ đĩa, boot-critical, không thể khôi phục, hoặc phá tài khoản/bảo mật):
+  - `format *`, `diskpart*`, `fdisk*`, `mkfs*` — format/phân vùng ổ đĩa.
+  - `bcdedit*` — cấu hình boot của Windows.
+  - `reg delete*` — xoá registry key.
+  - `net user *`, `net localgroup *` — quản lý tài khoản/nhóm Windows.
+  - `cipher /w*` — xoá sạch (secure-wipe) vùng đĩa trống.
+  - `git push --force*` — force push (phá lịch sử trên branch dùng chung).
+  - `iwr * | iex*` — pattern tải-và-chạy mã từ xa qua PowerShell.
+- Nếu task có vẻ cần một trong các lệnh trên: **dừng lại, giải thích lý do**, rồi nhờ người dùng tự chạy — không tìm cách né bằng lệnh khác cùng mục đích (ví dụ không thay `format` bằng vòng lặp `Remove-Item`, không thay `--force` bằng biến thể khác của force push).
 
 <!-- CODEGRAPH_START -->
 ## CodeGraph

@@ -5,6 +5,7 @@ import { useAuthStore } from '../store/authStore';
 import Input from '../components/ui/Input';
 import Checkbox from '../components/ui/Checkbox';
 import Button from '../components/ui/Button';
+import ThemeToggle from '../components/ThemeToggle';
 
 const EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 
@@ -50,6 +51,9 @@ export default function Login() {
       <div className="pointer-events-none absolute -top-32 -left-32 h-96 w-96 rounded-full bg-accent/20 blur-3xl" />
       <div className="pointer-events-none absolute -bottom-32 -right-32 h-96 w-96 rounded-full bg-accent-teal/20 blur-3xl" />
 
+      <div className="absolute right-4 top-4 z-20">
+        <ThemeToggle />
+      </div>
       <div className="relative w-full max-w-[420px]">
         <div className="rounded-card border border-edge bg-night-surface p-8 shadow-2xl">
           <div className="mb-6 flex flex-col items-center text-center">

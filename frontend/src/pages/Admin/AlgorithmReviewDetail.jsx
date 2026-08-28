@@ -57,26 +57,26 @@ const AlgorithmReviewDetail = () => {
     }
   };
 
-  if (loading) return <p className="text-gray-400">Đang tải...</p>;
-  if (!algo) return <p className="text-gray-400">Không tìm thấy thuật toán.</p>;
+  if (loading) return <p className="text-ink-muted">Đang tải...</p>;
+  if (!algo) return <p className="text-ink-muted">Không tìm thấy thuật toán.</p>;
 
   return (
     <div className="space-y-6">
       <button
         onClick={() => navigate('/admin/approvals')}
-        className="flex items-center gap-1 text-sm text-gray-500 hover:text-gray-700"
+        className="flex items-center gap-1 text-sm text-ink-soft hover:text-ink"
       >
         <ArrowLeft className="w-4 h-4" /> Back to Approvals
       </button>
 
       <div className="flex items-start justify-between">
         <div>
-          <h1 className="text-2xl font-bold text-gray-900">{algo.name}</h1>
-          <p className="text-sm text-gray-500">
+          <h1 className="text-2xl font-bold text-ink">{algo.name}</h1>
+          <p className="text-sm text-ink-muted">
             by User #{algo.submittedBy} • {fmtDate(algo.createdAt)} • {algo.category}
           </p>
         </div>
-        <span className="px-2 py-1 rounded-full text-xs font-medium bg-amber-100 text-amber-700">
+        <span className="badge badge-warning">
           {algo.status}
         </span>
       </div>
@@ -84,33 +84,33 @@ const AlgorithmReviewDetail = () => {
       <div className="card">
         <div className="grid grid-cols-2 md:grid-cols-4 gap-4 text-sm">
           <div>
-            <span className="text-gray-400">Time</span>
+            <span className="text-ink-muted">Time</span>
             <p className="font-medium">{algo.timeComplexity || '—'}</p>
           </div>
           <div>
-            <span className="text-gray-400">Space</span>
+            <span className="text-ink-muted">Space</span>
             <p className="font-medium">{algo.spaceComplexity || '—'}</p>
           </div>
           <div>
-            <span className="text-gray-400">Graph Types</span>
+            <span className="text-ink-muted">Graph Types</span>
             <p className="font-medium">{(algo.supportedGraphTypes || []).join(', ') || '—'}</p>
           </div>
           <div>
-            <span className="text-gray-400">Submitted By</span>
+            <span className="text-ink-muted">Submitted By</span>
             <p className="font-medium">User #{algo.submittedBy}</p>
           </div>
         </div>
       </div>
 
-      <div className="flex gap-1 border-b mb-4 overflow-x-auto">
+      <div className="flex gap-1 border-b border-edge mb-4 overflow-x-auto">
         {TABS.map((t) => (
           <button
             key={t}
             onClick={() => setTab(t)}
             className={`px-3 py-2 text-sm font-medium border-b-2 -mb-px transition-colors ${
               tab === t
-                ? 'border-primary-600 text-primary-700'
-                : 'border-transparent text-gray-500 hover:text-gray-700'
+                ? 'border-accent text-accent'
+                : 'border-transparent text-ink-soft hover:text-ink'
             }`}
           >
             {t}
@@ -119,11 +119,11 @@ const AlgorithmReviewDetail = () => {
       </div>
 
       {tab === 'Overview' && (
-        <p className="text-sm text-gray-700">{algo.description}</p>
+        <p className="text-sm text-ink-soft">{algo.description}</p>
       )}
 
       {tab === 'Processing Logic' && (
-        <div className="border rounded-lg overflow-hidden">
+        <div className="border border-edge rounded-lg overflow-hidden">
           <MonacoEditor
             height="320px"
             language={algo.language ? algo.language.toLowerCase() : 'java'}
@@ -153,7 +153,7 @@ const AlgorithmReviewDetail = () => {
               {testing ? 'Running...' : 'Run Tests'}
             </button>
             {testResults && (
-              <span className="text-sm text-gray-500">
+              <span className="text-sm text-ink-muted">
                 {testResults.filter(r => r.passed).length}/{testResults.length} passed
               </span>
             )}
@@ -162,23 +162,23 @@ const AlgorithmReviewDetail = () => {
           {/* Test Case Definitions */}
           {(algo.testCases || []).length > 0 ? (
             <div className="space-y-3">
-              <p className="text-sm font-medium text-gray-700">Test Case Definitions:</p>
+              <p className="text-sm font-medium text-ink-soft">Test Case Definitions:</p>
               {algo.testCases.map((tc, i) => (
-                <div key={i} className="border rounded-lg p-3 space-y-2">
-                  <p className="text-xs font-medium text-gray-500">Test Case #{i + 1}</p>
+                <div key={i} className="border border-edge rounded-lg p-3 space-y-2">
+                  <p className="text-xs font-medium text-ink-muted">Test Case #{i + 1}</p>
                   <div>
-                    <label className="text-xs text-gray-400">Input</label>
+                    <label className="text-xs text-ink-muted">Input</label>
                     <JsonEditor value={tc.input} readOnly />
                   </div>
                   <div>
-                    <label className="text-xs text-gray-400">Expected Output</label>
+                    <label className="text-xs text-ink-muted">Expected Output</label>
                     <JsonEditor value={tc.expectedOutput} readOnly />
                   </div>
                 </div>
               ))}
             </div>
           ) : (
-            <pre className="bg-gray-50 rounded-lg p-4 text-sm font-mono whitespace-pre-wrap">
+            <pre className="bg-night-elevated rounded-lg p-4 text-sm font-mono whitespace-pre-wrap">
               Không có kết quả kiểm thử (backend chỉ lưu định nghĩa thuật toán).
             </pre>
           )}
@@ -187,35 +187,35 @@ const AlgorithmReviewDetail = () => {
           {testResults && testResults.length > 0 && (
             <div className="border rounded-lg overflow-hidden">
               <table className="w-full text-sm">
-                <thead className="bg-gray-50">
+                <thead className="bg-night-elevated">
                   <tr>
-                    <th className="px-3 py-2 text-left text-xs font-medium text-gray-500 uppercase">#</th>
-                    <th className="px-3 py-2 text-left text-xs font-medium text-gray-500 uppercase">Input</th>
-                    <th className="px-3 py-2 text-left text-xs font-medium text-gray-500 uppercase">Expected</th>
-                    <th className="px-3 py-2 text-left text-xs font-medium text-gray-500 uppercase">Actual</th>
-                    <th className="px-3 py-2 text-left text-xs font-medium text-gray-500 uppercase">Result</th>
-                    <th className="px-3 py-2 text-left text-xs font-medium text-gray-500 uppercase">Time</th>
+                    <th className="px-3 py-2 text-left text-xs font-medium text-ink-muted uppercase">#</th>
+                    <th className="px-3 py-2 text-left text-xs font-medium text-ink-muted uppercase">Input</th>
+                    <th className="px-3 py-2 text-left text-xs font-medium text-ink-muted uppercase">Expected</th>
+                    <th className="px-3 py-2 text-left text-xs font-medium text-ink-muted uppercase">Actual</th>
+                    <th className="px-3 py-2 text-left text-xs font-medium text-ink-muted uppercase">Result</th>
+                    <th className="px-3 py-2 text-left text-xs font-medium text-ink-muted uppercase">Time</th>
                   </tr>
                 </thead>
-                <tbody className="divide-y">
+                <tbody className="divide-y divide-edge">
                   {testResults.map((r, i) => (
-                    <tr key={i} className={r.passed ? '' : 'bg-red-50'}>
+                    <tr key={i} className={r.passed ? '' : 'bg-danger/10'}>
                       <td className="px-3 py-2 font-mono text-xs">{i + 1}</td>
                       <td className="px-3 py-2 font-mono text-xs max-w-[200px] truncate">{r.input}</td>
                       <td className="px-3 py-2 font-mono text-xs max-w-[200px] truncate">{r.expectedOutput}</td>
                       <td className="px-3 py-2 font-mono text-xs max-w-[200px] truncate">{r.actualOutput}</td>
                       <td className="px-3 py-2">
                         {r.passed ? (
-                          <span className="inline-flex items-center gap-1 text-xs font-medium text-green-700 bg-green-100 px-2 py-0.5 rounded-full">
+                          <span className="badge badge-success">
                             <CheckCircle className="w-3 h-3" /> Passed
                           </span>
                         ) : (
-                          <span className="inline-flex items-center gap-1 text-xs font-medium text-red-700 bg-red-100 px-2 py-0.5 rounded-full">
+                          <span className="badge badge-danger">
                             <XCircle className="w-3 h-3" /> Failed
                           </span>
                         )}
                       </td>
-                      <td className="px-3 py-2 font-mono text-xs text-gray-500">{r.executionTimeMs}ms</td>
+                      <td className="px-3 py-2 font-mono text-xs text-ink-muted">{r.executionTimeMs}ms</td>
                     </tr>
                   ))}
                 </tbody>
@@ -225,8 +225,8 @@ const AlgorithmReviewDetail = () => {
 
           {/* Error log for failed executions */}
           {testResults && testResults.some(r => !r.passed && r.log) && (
-            <div className="border rounded-lg p-3 bg-gray-50">
-              <p className="text-xs font-medium text-gray-500 mb-1">Error Logs:</p>
+            <div className="border border-edge rounded-lg p-3 bg-night-elevated">
+              <p className="text-xs font-medium text-ink-muted mb-1">Error Logs:</p>
               {testResults.filter(r => !r.passed && r.log).map((r, i) => (
                 <pre key={i} className="text-xs font-mono text-red-600 whitespace-pre-wrap">
                   Test #{r.testCaseIndex + 1}: {r.log}
@@ -239,7 +239,7 @@ const AlgorithmReviewDetail = () => {
 
       <div className="mt-6 space-y-3">
         <div>
-          <label className="text-sm font-medium text-gray-700">Feedback</label>
+          <label className="text-sm font-medium text-ink-soft">Feedback</label>
           <textarea
             className="input-field mt-1 w-full"
             rows={3}
@@ -249,7 +249,7 @@ const AlgorithmReviewDetail = () => {
           />
         </div>
         <div>
-          <label className="text-sm font-medium text-gray-700">Quality Rating</label>
+          <label className="text-sm font-medium text-ink-soft">Quality Rating</label>
           <select
             className="input-field mt-1 w-auto"
             value={rating}
@@ -265,7 +265,7 @@ const AlgorithmReviewDetail = () => {
         </div>
       </div>
 
-      <div className="flex justify-end gap-3 pt-4 border-t">
+      <div className="flex justify-end gap-3 pt-4 border-t border-edge">
         <button
           onClick={() => review('REQUEST_CHANGES', 'Đã gửi yêu cầu thay đổi', 'Gửi thất bại')}
           className="btn-secondary flex items-center gap-2"

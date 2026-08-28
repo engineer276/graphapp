@@ -81,18 +81,18 @@ const RoleRequests = () => {
 
   return (
     <div className="space-y-6">
-      <h1 className="text-2xl font-bold text-gray-900">Role Upgrade Requests</h1>
-      <p className="text-gray-500">Users requesting to become contributors</p>
+      <h1 className="text-2xl font-bold text-ink">Role Upgrade Requests</h1>
+      <p className="text-ink-muted">Users requesting to become contributors</p>
 
-      {loading && <p className="text-gray-400">Loading...</p>}
+      {loading && <p className="text-ink-muted">Loading...</p>}
       {!loading && requests.length === 0 && (
-        <p className="text-gray-400">No pending upgrade requests.</p>
+        <p className="text-ink-muted">No pending upgrade requests.</p>
       )}
       {!loading && requests.length > 0 && (
         <div className="card p-0 overflow-visible">
           <table className="w-full text-sm">
             <thead>
-              <tr className="border-b text-left text-gray-500">
+              <tr className="border-b border-edge text-left text-ink-muted">
                 <th className="p-4">User</th>
                 <th className="p-4">Requested Role</th>
                 <th className="p-4">Reason</th>
@@ -102,32 +102,32 @@ const RoleRequests = () => {
             </thead>
             <tbody>
               {requests.map((r) => (
-                <tr key={r.id} className="border-b last:border-0 hover:bg-gray-50">
+                <tr key={r.id} className="border-b border-edge last:border-0 hover:bg-night-elevated">
                   <td className="p-4">
-                    <div className="font-medium text-gray-900">
+                    <div className="font-medium text-ink">
                       {r.username || `User #${r.id}`}
                     </div>
                   </td>
                   <td className="p-4">{r.requestedRole}</td>
-                  <td className="p-4 text-gray-500 max-w-xs truncate">{r.reason || '—'}</td>
-                  <td className="p-4 text-gray-500">{fmtDate(r.createdAt)}</td>
+                  <td className="p-4 text-ink-muted max-w-xs truncate">{r.reason || '—'}</td>
+                  <td className="p-4 text-ink-muted">{fmtDate(r.createdAt)}</td>
                   <td className="p-4">
                     <div className="flex items-center gap-2">
                       <button
                         onClick={() => openCv(r)}
-                        className="flex items-center gap-1 text-sm px-3 py-1.5 rounded-lg bg-blue-100 text-blue-700 hover:bg-blue-200"
+                        className="btn-secondary"
                       >
                         <FileText className="w-4 h-4" /> View CV
                       </button>
                       <button
                         onClick={() => handleApprove(r.id)}
-                        className="flex items-center gap-1 text-sm px-3 py-1.5 rounded-lg bg-green-100 text-green-700 hover:bg-green-200"
+                        className="btn-primary"
                       >
                         <UserCheck className="w-4 h-4" /> Approve
                       </button>
                       <button
                         onClick={() => openReject(r)}
-                        className="flex items-center gap-1 text-sm px-3 py-1.5 rounded-lg bg-red-100 text-red-700 hover:bg-red-200"
+                        className="btn-danger"
                       >
                         <UserX className="w-4 h-4" /> Reject
                       </button>
@@ -142,12 +142,12 @@ const RoleRequests = () => {
 
       {cvUrl && (
         <div className="fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center z-50">
-          <div className="bg-white rounded-lg shadow-xl max-w-3xl w-full mx-4 max-h-[90vh] flex flex-col">
-            <div className="flex items-center justify-between p-4 border-b">
+          <div className="bg-night-surface rounded-lg shadow-xl max-w-3xl w-full mx-4 max-h-[90vh] flex flex-col">
+            <div className="flex items-center justify-between p-4 border-b border-edge">
               <h2 className="text-lg font-bold">
                 CV — {cvTarget?.username || `User #${cvTarget?.id}`}
               </h2>
-              <button onClick={closeCv} className="p-2 hover:bg-gray-100 rounded-lg">
+              <button onClick={closeCv} className="p-2 hover:bg-night-elevated rounded-lg">
                 <X className="w-5 h-5" />
               </button>
             </div>
@@ -155,7 +155,7 @@ const RoleRequests = () => {
               <iframe
                 title="CV preview"
                 src={cvUrl}
-                className="w-full h-[70vh] border rounded"
+                className="w-full h-[70vh] border border-edge rounded"
               />
             </div>
           </div>
@@ -164,18 +164,18 @@ const RoleRequests = () => {
 
       {rejectTarget && (
         <div className="fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center z-50">
-          <div className="bg-white rounded-lg shadow-xl max-w-md w-full mx-4">
-            <div className="flex items-center justify-between p-4 border-b">
+          <div className="bg-night-surface rounded-lg shadow-xl max-w-md w-full mx-4">
+            <div className="flex items-center justify-between p-4 border-b border-edge">
               <h2 className="text-lg font-bold">Reject Request</h2>
               <button
                 onClick={() => setRejectTarget(null)}
-                className="p-2 hover:bg-gray-100 rounded-lg"
+                className="p-2 hover:bg-night-elevated rounded-lg"
               >
                 <X className="w-5 h-5" />
               </button>
             </div>
             <div className="p-4 space-y-3">
-              <p className="text-sm text-gray-600">
+              <p className="text-sm text-ink-soft">
                 Rejecting upgrade request from{' '}
                 <span className="font-medium">
                   {rejectTarget.username || `User #${rejectTarget.id}`}
@@ -187,19 +187,19 @@ const RoleRequests = () => {
                 onChange={(e) => setRejectNote(e.target.value)}
                 placeholder="Reason (optional)"
                 rows={3}
-                className="w-full border rounded-lg p-2 text-sm resize-none focus:ring-2 focus:ring-red-300 focus:border-red-400"
+                className="w-full border border-edge rounded-lg p-2 text-sm resize-none focus:ring-2 focus:ring-accent focus:border-accent"
               />
             </div>
-            <div className="flex justify-end gap-2 p-4 border-t">
+            <div className="flex justify-end gap-2 p-4 border-t border-edge">
               <button
                 onClick={() => setRejectTarget(null)}
-                className="px-4 py-2 text-sm rounded-lg border hover:bg-gray-50"
+                className="btn-secondary"
               >
                 Cancel
               </button>
               <button
                 onClick={confirmReject}
-                className="px-4 py-2 text-sm rounded-lg bg-red-600 text-white hover:bg-red-700"
+                className="btn-danger"
               >
                 Confirm Reject
               </button>

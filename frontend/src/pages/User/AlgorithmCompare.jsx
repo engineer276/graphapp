@@ -106,7 +106,7 @@ const AlgorithmCompare = () => {
   if (algoLoading && algorithms.length === 0) {
     return (
       <div className="flex items-center justify-center h-64">
-        <div className="animate-spin rounded-full h-12 w-12 border-b-2 border-primary-600" />
+        <div className="animate-spin rounded-full h-12 w-12 border-b-2 border-accent"></div>
       </div>
     );
   }
@@ -116,11 +116,11 @@ const AlgorithmCompare = () => {
       <div className="space-y-6">
         <div>
           <h1 className="text-3xl font-bold">Compare Algorithms</h1>
-          <p className="text-gray-600">Select a graph first to compare algorithms</p>
+          <p className="text-ink-soft">Select a graph first to compare algorithms</p>
         </div>
-        <div className="bg-white rounded-xl shadow-sm border border-gray-200 p-6 text-center py-12">
-          <GitCompareArrows className="w-16 h-16 text-gray-400 mx-auto mb-4" />
-          <p className="text-gray-600 mb-4">No graph loaded yet.</p>
+          <div className="card p-6 text-center py-12">
+          <GitCompareArrows className="w-16 h-16 text-ink-muted mx-auto mb-4" />
+          <p className="text-ink-soft mb-4">No graph loaded yet.</p>
           <button
             type="button"
             onClick={() => navigate('/user/graphs')}
@@ -137,21 +137,21 @@ const AlgorithmCompare = () => {
     <div className="space-y-6">
       <div>
         <h1 className="text-3xl font-bold">Compare Algorithms</h1>
-        <p className="text-gray-600">
+        <p className="text-ink-soft">
           Comparing on &ldquo;{currentGraph.name}&rdquo; ({currentGraph.vertexCount}V / {currentGraph.edgeCount}E)
         </p>
       </div>
 
       {/* Category selector */}
-      <div className="bg-white rounded-xl shadow-sm border border-gray-200 p-6">
-        <label htmlFor="algo-category" className="block text-sm font-medium text-gray-700 mb-2">
+      <div className="card p-6">
+        <label htmlFor="algo-category" className="label">
           Algorithm Category
         </label>
         <select
           id="algo-category"
           value={selectedCategory}
           onChange={(e) => handleCategoryChange(e.target.value)}
-          className="w-full rounded-lg border border-gray-300 px-3 py-2 text-sm focus:border-primary-500 focus:ring-1 focus:ring-primary-500"
+          className="input-field text-sm"
         >
           <option value="">-- Select category --</option>
           {CATEGORIES.map((cat) => {
@@ -168,8 +168,8 @@ const AlgorithmCompare = () => {
 
       {/* Algorithm multi-select */}
       {selectedCategory && (
-        <div className="bg-white rounded-xl shadow-sm border border-gray-200 p-6">
-          <h3 className="text-sm font-medium text-gray-700 mb-3">
+        <div className="card p-6">
+          <h3 className="text-sm font-medium text-ink mb-3">
             Select algorithms to compare (pick at least 2)
           </h3>
           <div className="space-y-2">
@@ -180,8 +180,8 @@ const AlgorithmCompare = () => {
                   key={algo.slug}
                   className={`flex items-center gap-3 rounded-lg border px-4 py-3 transition-colors cursor-pointer ${
                     selectedAlgorithms[algo.slug]
-                      ? 'border-primary-500 bg-primary-50'
-                      : 'border-gray-200 hover:bg-gray-50'
+                      ? 'border-accent bg-accent/15'
+                      : 'border-edge hover:bg-night-elevated'
                   } ${!compatible ? 'opacity-50' : ''}`}
                 >
                   <input
@@ -189,21 +189,21 @@ const AlgorithmCompare = () => {
                     checked={!!selectedAlgorithms[algo.slug]}
                     onChange={() => toggleAlgorithm(algo.slug)}
                     disabled={!compatible}
-                    className="h-4 w-4 rounded border-gray-300 text-primary-600 focus:ring-primary-500"
+                    className="h-4 w-4 rounded border-edge text-accent focus:ring-accent"
                   />
                   <div className="flex-1 min-w-0">
-                    <span className="font-medium text-gray-900">{algo.name}</span>
-                    <span className="ml-2 text-xs text-gray-500">
+                    <span className="font-medium text-ink">{algo.name}</span>
+                    <span className="ml-2 text-xs text-ink-muted">
                       {algo.timeComplexity} / {algo.spaceComplexity}
                     </span>
                     {algo.source === 'CONTRIBUTED' && (
-                      <span className="ml-2 inline-block rounded-full bg-teal-100 px-2 py-0.5 text-xs text-teal-700">
+                      <span className="ml-2 badge badge-contributor">
                         Contributed
                       </span>
                     )}
                   </div>
                   {!compatible && (
-                    <span className="text-xs text-orange-600 shrink-0">Incompatible graph type</span>
+                    <span className="text-xs text-warning shrink-0">Incompatible graph type</span>
                   )}
                 </label>
               );
@@ -214,12 +214,12 @@ const AlgorithmCompare = () => {
 
       {/* Parameter inputs */}
       {selectedCategory && PARAM_FIELDS[selectedCategory] && selectedSlugs.length > 0 && (
-        <div className="bg-white rounded-xl shadow-sm border border-gray-200 p-6">
-          <h3 className="text-sm font-medium text-gray-700 mb-3">Parameters</h3>
+        <div className="card p-6">
+          <h3 className="text-sm font-medium text-ink mb-3">Parameters</h3>
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
             {PARAM_FIELDS[selectedCategory].map((field) => (
               <div key={field.name}>
-                <label htmlFor={`param-${field.name}`} className="block text-sm text-gray-600 mb-1">
+                <label htmlFor={`param-${field.name}`} className="block text-sm text-ink-soft mb-1">
                   {field.label}
                 </label>
                 <input
@@ -233,7 +233,7 @@ const AlgorithmCompare = () => {
                       : e.target.value,
                   }))}
                   placeholder={field.name}
-                  className="w-full rounded-lg border border-gray-300 px-3 py-2 text-sm focus:border-primary-500 focus:ring-1 focus:ring-primary-500"
+                  className="input-field text-sm"
                 />
               </div>
             ))}
@@ -260,9 +260,9 @@ const AlgorithmCompare = () => {
       {algorithmResult && (
         <div className="space-y-4">
           {algorithmResult.recommendation && (
-            <div className="bg-primary-50 border border-primary-200 rounded-xl p-4">
-              <h4 className="font-semibold text-primary-800 mb-1">Recommendation</h4>
-              <p className="text-primary-700 text-sm">{algorithmResult.recommendation}</p>
+            <div className="bg-accent/10 border border-accent/30 rounded-xl p-4">
+              <h4 className="font-semibold text-accent mb-1">Recommendation</h4>
+              <p className="text-accent text-sm">{algorithmResult.recommendation}</p>
             </div>
           )}
           <ResultsViewer result={algorithmResult} />

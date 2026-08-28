@@ -339,7 +339,7 @@ const TraversalStepsViewer = ({ result }) => {
 
       <div className="relative">
         {/* Vertical timeline line */}
-        <div className="absolute left-5 top-3 bottom-3 w-0.5 bg-gray-200" />
+        <div className="absolute left-5 top-3 bottom-3 w-0.5 bg-edge" />
 
         <div className="space-y-3">
           {steps
@@ -359,7 +359,7 @@ const TraversalStepsViewer = ({ result }) => {
 
                   <div className="flex items-start gap-3">
                     {/* Step number */}
-                    <div className="flex-shrink-0 w-7 h-7 rounded-full bg-white border-2 border-gray-300 flex items-center justify-center text-xs font-bold text-gray-600">
+                      <div className="flex-shrink-0 w-7 h-7 rounded-full bg-night-elevated border-2 border-edge flex items-center justify-center text-xs font-bold text-ink-soft">
                       {stepNum}
                     </div>
 
@@ -819,14 +819,14 @@ const PathResult = ({ result }) => {
           <h5 className="font-semibold text-sm mb-2">Khoảng cách từ đỉnh nguồn</h5>
           <table className="w-full text-sm">
             <thead>
-              <tr className="border-b border-gray-200">
-                <th className="text-left py-1.5 px-2 font-medium text-gray-600">Đỉnh</th>
-                <th className="text-right py-1.5 px-2 font-medium text-gray-600">Khoảng cách</th>
+              <tr className="border-b border-edge">
+                <th className="text-left py-1.5 px-2 font-medium text-ink-soft">Đỉnh</th>
+                <th className="text-right py-1.5 px-2 font-medium text-ink-soft">Khoảng cách</th>
               </tr>
             </thead>
             <tbody>
               {Object.entries(parsed.distances).map(([vertex, dist]) => (
-                <tr key={vertex} className="border-b border-gray-100">
+                <tr key={vertex} className="border-b border-edge">
                   <td className="py-1.5 px-2 font-medium">{vertex}</td>
                   <td className="py-1.5 px-2 text-right">{dist}</td>
                 </tr>
@@ -846,8 +846,8 @@ const ResultsViewer = ({ result }) => {
   if (!result) {
     return (
       <div className="card text-center py-12">
-        <Activity className="w-16 h-16 text-gray-300 mx-auto mb-4" />
-        <p className="text-gray-500 text-lg">Chưa có kết quả</p>
+        <Activity className="w-16 h-16 text-ink-soft mx-auto mb-4" />
+        <p className="text-ink-muted text-lg">Chưa có kết quả</p>
       </div>
     );
   }
@@ -876,44 +876,44 @@ const ResultsViewer = ({ result }) => {
 
       return (
         <div className="space-y-6">
-          <div className="bg-blue-600 text-white p-6 rounded-xl">
+          <div className="bg-accent text-white p-6 rounded-xl">
             <h3 className="text-2xl font-bold flex items-center gap-2">
               <Activity /> So Sánh Thuật Toán
             </h3>
             {recommendation && <p className="mt-2">{recommendation}</p>}
           </div>
 
-          <div className="bg-white rounded-xl shadow-sm border border-gray-200 p-6">
+          <div className="card p-6">
             <h4 className="font-bold text-lg mb-4 flex items-center gap-2">
-              <BarChart3 className="text-blue-500" /> Chi Tiết Thực Thi
+              <BarChart3 className="text-accent" /> Chi Tiết Thực Thi
             </h4>
             <div className="overflow-x-auto">
               <table className="w-full text-sm border-collapse">
                 <thead>
-                  <tr className="border-b border-gray-200">
-                    <th className="text-left py-2 px-3 font-medium text-gray-600">Algorithm</th>
-                    <th className="text-left py-2 px-3 font-medium text-gray-600">Status</th>
-                    <th className="text-right py-2 px-3 font-medium text-gray-600">Time (ms)</th>
-                    <th className="text-center py-2 px-3 font-medium text-gray-600">Time Big-O</th>
-                    <th className="text-center py-2 px-3 font-medium text-gray-600">Space Big-O</th>
-                    <th className="text-right py-2 px-3 font-medium text-gray-600">Steps</th>
-                    <th className="text-right py-2 px-3 font-medium text-gray-600">
+                  <tr className="border-b border-edge">
+                    <th className="text-left py-2 px-3 font-medium text-ink-soft">Algorithm</th>
+                    <th className="text-left py-2 px-3 font-medium text-ink-soft">Status</th>
+                    <th className="text-right py-2 px-3 font-medium text-ink-soft">Time (ms)</th>
+                    <th className="text-center py-2 px-3 font-medium text-ink-soft">Time Big-O</th>
+                    <th className="text-center py-2 px-3 font-medium text-ink-soft">Space Big-O</th>
+                    <th className="text-right py-2 px-3 font-medium text-ink-soft">Steps</th>
+                    <th className="text-right py-2 px-3 font-medium text-ink-soft">
                       {qualityLabel}
                     </th>
                   </tr>
                 </thead>
                 <tbody>
                   {entries.map((e, i) => (
-                    <tr key={i} className="border-b border-gray-100 hover:bg-gray-50">
+                    <tr key={i} className="border-b border-edge hover:bg-night-elevated">
                       <td className="py-2 px-3 font-medium">{e.algorithmName}</td>
                       <td className="py-2 px-3">
-                        {e.status === 'SUCCESS' && <span className="px-2 py-0.5 bg-green-100 text-green-700 rounded text-xs font-medium">SUCCESS</span>}
-                        {e.status === 'ERROR' && <span className="px-2 py-0.5 bg-red-100 text-red-700 rounded text-xs font-medium">ERROR</span>}
-                        {e.status === 'TIMEOUT' && <span className="px-2 py-0.5 bg-amber-100 text-amber-700 rounded text-xs font-medium">TIMEOUT</span>}
+                        {e.status === 'SUCCESS' && <span className="badge badge-success">SUCCESS</span>}
+                        {e.status === 'ERROR' && <span className="badge badge-danger">ERROR</span>}
+                        {e.status === 'TIMEOUT' && <span className="badge badge-warning">TIMEOUT</span>}
                       </td>
                       <td className="py-2 px-3 text-right">{e.executionTimeMs}</td>
-                      <td className="py-2 px-3 text-center text-gray-500">{e.timeComplexity}</td>
-                      <td className="py-2 px-3 text-center text-gray-500">{e.spaceComplexity}</td>
+                      <td className="py-2 px-3 text-center text-ink-muted">{e.timeComplexity}</td>
+                      <td className="py-2 px-3 text-center text-ink-muted">{e.spaceComplexity}</td>
                       <td className="py-2 px-3 text-right">{e.stepCount != null ? e.stepCount : '\u2014'}</td>
                       <td className="py-2 px-3 text-right">
                         {e.qualityMetric != null ? (
@@ -921,10 +921,10 @@ const ResultsViewer = ({ result }) => {
                             {e.qualityMetric}
                             {e.betterIs === 'LOWER_IS_BETTER' && <span className="ml-1 text-green-600">&#9660;</span>}
                             {e.betterIs === 'HIGHER_IS_BETTER' && <span className="ml-1 text-green-600">&#9650;</span>}
-                            {e.betterIs === 'DESCRIPTIVE' && <span className="ml-2 text-xs text-gray-400 italic">mô tả, không xếp hạng</span>}
+                            {e.betterIs === 'DESCRIPTIVE' && <span className="ml-2 text-xs text-ink-muted italic">mô tả, không xếp hạng</span>}
                           </>
                         ) : (
-                          <span className="text-gray-400">{'\u2014'}</span>
+                          <span className="text-ink-muted">{'\u2014'}</span>
                         )}
                       </td>
                     </tr>
@@ -935,9 +935,9 @@ const ResultsViewer = ({ result }) => {
           </div>
 
           <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
-            <div className="bg-white rounded-xl shadow-sm border border-gray-200 p-6">
+            <div className="card p-6">
               <h4 className="font-bold mb-2 flex items-center gap-2">
-                <Clock className="text-blue-500" /> Thời Gian (ms)
+                <Clock className="text-accent" /> Thời Gian (ms)
               </h4>
               <ResponsiveContainer width="100%" height={250}>
                 <BarChart data={enrichedTimeData}>
@@ -951,7 +951,7 @@ const ResultsViewer = ({ result }) => {
             </div>
 
             {betterIs !== 'DESCRIPTIVE' && (
-              <div className="bg-white rounded-xl shadow-sm border border-gray-200 p-6">
+              <div className="card p-6">
                 <h4 className="font-bold mb-2 flex items-center gap-2">
                   <Award className="text-green-500" /> {qualityLabel}
                 </h4>
@@ -980,7 +980,7 @@ const ResultsViewer = ({ result }) => {
 
     return (
       <div className="space-y-6">
-        <div className="bg-blue-600 text-white p-6 rounded-xl">
+          <div className="bg-accent text-white p-6 rounded-xl">
           <h3 className="text-2xl font-bold flex items-center gap-2">
             <Activity /> So Sánh Thuật Toán
           </h3>
@@ -990,7 +990,7 @@ const ResultsViewer = ({ result }) => {
         <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
           <div className="card">
             <h4 className="font-bold mb-2 flex items-center gap-2">
-              <Clock className="text-blue-500" /> Thời Gian
+              <Clock className="text-accent" /> Thời Gian
             </h4>
             <ResponsiveContainer width="100%" height={250}>
               <BarChart data={chartData}>
@@ -1022,7 +1022,7 @@ const ResultsViewer = ({ result }) => {
         {result.results.map((r, i) => {
           const mstEdges = parseMSTEdges(r.result);
           return (
-            <div key={i} className="border-2 rounded-xl p-5">
+            <div key={i} className="border-2 border-edge rounded-xl p-5">
               <h4 className="font-bold flex items-center gap-2 mb-3">
                 {r.success ? <CheckCircle className="text-green-500" /> : <XCircle className="text-red-500" />}
                 {r.algorithmName}
