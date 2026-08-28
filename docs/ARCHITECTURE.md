@@ -82,11 +82,11 @@ Package root `com.graphapp`. Các lớp theo quy ước Spring:
 |---|---|---|
 | `controller` | 11 REST controllers | Endpoint `/api/**`, validation `@Valid`, `@PreAuthorize` |
 | `service` | interface + impl (không nhất quán) | Business logic; một số class trực tiếp (như `AuthService`, `GraphService`) |
-| `service/algorithm` | thuật toán JGraphT | `ShortestPathService`, `MSTService`, `MaxCliqueService`, `PageRankService`, `GraphColoringService(+Impl)`, `LouvainCommunityService(+Impl)`, `TraversalService`, `CPSolverService`, `ConstrainedClusteringService`, `ClusteringService`, `CcPlusPlusAlgorithm` |
+| `service/algorithm` | thuật toán JGraphT | `ShortestPathService`, `MSTService`, `MaxCliqueService`, `PageRankService`, `GraphColoringService(+Impl)`, `LouvainCommunityService(+Impl)`, `TraversalService`, `CPSolverService`, `ConstrainedClusteringService`, `ClusteringService`, `CcPlusPlusAlgorithm`; `comparison` (`AlgorithmComparisonService`, `ComparisonMetricExtractor`, `ComparisonRequestValidator`, `QualityMetricDescriptor`) |
 | `service/execution` | sandbox + dispatch | `AlgorithmExecutionDispatcher`, `CodeExecutionService`, `SandboxExecutionEngine`, `TestCaseRunner`, `SandboxResult` |
 | `repository` | 9 JPA repositories | Data access (Hikari pool) |
-| `model` | 20 entity/enum | `Graph`, `Vertex`, `Edge`, `User`, `Role`, `AlgorithmDefinition`, `AlgorithmExecution`, `TestCase`, `InputParameter`, `RoleUpgradeRequest`, `ActivityLog`, `Notification`, `Language`, `GraphType`, `GraphModelType`, `VisualizationType`, `ApprovalStatus`, `UpgradeStatus`, `UserStatus`, `ActivityAction`, `AlgorithmSource` |
-| `dto` | request/response DTOs | `AlgorithmRequest`, `AlgorithmResult`, `AlgorithmStep`, `AuthRequest/Response`, `GraphDTO`, `CodeExecutionResult`, `ComparisonResult`, … (Lombok `@Builder`) |
+| `model` | 21 model classes (entity + enum + embeddable) | `Graph`, `Vertex`, `Edge`, `User`, `Role`, `AlgorithmDefinition`, `AlgorithmExecution`, `TestCase`, `InputParameter`, `RoleUpgradeRequest`, `ActivityLog`, `Notification`, `Language`, `GraphType`, `GraphModelType`, `VisualizationType`, `ApprovalStatus`, `UpgradeStatus`, `UserStatus`, `ActivityAction`, `AlgorithmSource` |
+| `dto` | request/response DTOs | `AlgorithmRequest`, `AlgorithmResult`, `AlgorithmStep`, `AuthRequest/Response`, `GraphDTO`, `CodeExecutionResult`, `ComparisonResult`, `ComparisonRequest`, `ComparisonCandidate`, `ComparisonEntry`, `BetterIs` (Lombok `@Builder`) |
 | `util` | bridge | `JGraphTConverter` (domain ↔ JGraphT graph), `GraphGenerator` (sinh đồ thị), `ComparisonUtils` |
 | `config` | `SecurityConfig`, `JwtAuthenticationFilter`, `OpenApiConfig`, `DataSeeder`, `DataCleaner` | Wiring + bootstrap data |
 
@@ -140,13 +140,16 @@ Entity chính:
 ### Ma trận phân quyền (URL pattern → role)
 | Pattern | Quyền |
 |---|---|
-| `/api/auth/**`, `/api/public/**`, `/swagger-ui/**`, `/api-docs/**`, `/actuator/**` | permitAll (guest) |
+| `/api/auth/**`, `/api/public/**`, `/swagger-ui/**`, `/swagger-ui.html`, `/v3/api-docs/**`, `/api-docs/**`, `/actuator/**` | permitAll (guest) |
 | `/api/admin/**` | ADMIN |
 | `/api/contributor/**` | CONTRIBUTOR hoặc ADMIN |
 | `/api/user/algorithms/**` | USER hoặc CONTRIBUTOR |
 | `GET /api/user/role-request` | USER hoặc CONTRIBUTOR |
+| `/api/user/graphs/**` | USER, CONTRIBUTOR hoặc ADMIN |
 | `/api/user/**` | USER |
 | còn lại | authenticated |
+
+Lỗi xác thực/phân quyền trả JSON: `AuthenticationEntryPoint` → 401 `{"error":"Unauthorized"}`, `AccessDeniedHandler` → 403 `{"error":"Forbidden"}` (khớp shape `ErrorResponse` của `GraphController`).
 
 CORS: `app.cors.allowed-origins` (dev: `localhost:3000,5173`; docker compose override cho prod). Env: `JWT_SECRET`, `DB_USERNAME`, `DB_PASSWORD`.
 
@@ -177,6 +180,14 @@ Mọi endpoint dedicated (vd `/shortest-path/dijkstra`) gọi service trực ti�
 
 ### Thuật toán dựng sẵn — registry
 `BuiltinAlgorithmRegistry` (`@Component`) hard-code metadata 13 thuật toán + **input parameters chuẩn theo category** (SHORTEST_PATH cần source+target; CENTRALITY cần dampingFactor+maxIterations; …). Registry là **single source of truth** cho metadata builtin — không lưu trong DB. Endpoint `GET /api/user/algorithms/available` ghép registry builtins + contributed APPROVED (graceful degradation nếu DB lỗi).
+### 6.3 So sánh thuật toán (Algorithm Comparison)
+
+Gói `service/algorithm/comparison/` chạy ≥2 thuật toán **cùng category** (builtin + contributed APPROVED) trên một đồ thị, tổng hợp metric từng thuật toán thành `ComparisonResult`:
+- `AlgorithmComparisonService.compare(ComparisonRequest)` — build candidates (slug builtin hoặc `algorithmId` contributed), validate, chạy từng thuật toán qua `AlgorithmExecutionDispatcher`, trích metric qua `ComparisonMetricExtractor`, đóng gói `ComparisonResult`.
+- `ComparisonRequestValidator` — **fail-fast** trước khi chạy: sai category, <2 candidates, vượt cap số lượng, vượt projected tổng timeout, đồ thị không tương thích → trả lỗi ngay.
+- Thất bại từng thuật toán được **cách ly**: một run lỗi không abort các run khác.
+- Endpoint: `POST /api/user/algorithms/compare` (`@PreAuthorize` USER hoặc CONTRIBUTOR); riêng `POST /api/user/algorithms/shortest-path/compare` và `/mst/compare` so sánh nhanh 2 category đó.
+- DTO: `ComparisonRequest`, `ComparisonResult`, `ComparisonCandidate`, `ComparisonEntry`, `BetterIs`. Frontend: trang `AlgorithmCompare` (`/user/compare`) trong `UserLayout`.
 
 ---
 
@@ -216,7 +227,7 @@ React 18 + Vite 5, Tailwind CSS (config dark design system với token `night`/`
 
 ### Cấu trúc trang (theo vai)
 - **Public**: `PublicLanding`, `Login`, `Register`, `ForgotPassword`.
-- **User** (`pages/User/`): `UserLayout`, `GraphBuilder`, `GraphList`, `GraphViewer`, `GraphHistory` + `ProfilePage`, `ChangeRolePage`, `Notifications`, `AlgorithmLibrary`.
+| **User** (`pages/User/`): `UserLayout`, `GraphBuilder`, `GraphList`, `GraphViewer`, `GraphHistory`, `AlgorithmCompare` + `ProfilePage`, `ChangeRolePage`, `Notifications`, `AlgorithmLibrary`. |
 - **Contributor** (`pages/Contributor/`): `AlgorithmEditor` (Monaco), `AlgorithmList`.
 - **Admin** (`pages/Admin/`): `AdminLayout`, `Dashboard`, `UserManagement`, `UserDetail`, `AlgorithmApproval`, `AlgorithmReviewDetail`, `RoleRequests`.
 - `ProtectedRoute` guard theo role (dựa trên `authStore`).
@@ -302,6 +313,10 @@ Test hiện có (xác minh qua `src/test/`):
 - `CodeExecutionServiceTest` — sandbox precheck (docker available, image exists).
 - `GraphGeneratorTest` — sinh đồ thị.
 - `GraphappApplicationTests` — Spring context-load smoke test (cần DB/config reachable).
+- `AlgorithmControllerTest`, `AlgorithmCompareIntegrationTest` — controller + compare flow E2E.
+- `AlgorithmComparisonServiceTest`, `ComparisonMetricExtractorTest`, `ComparisonRequestValidatorTest`, `QualityMetricDescriptorTest` — comparison logic (gói `service/algorithm/comparison/`).
+- `GraphControllerRoleAccessTest` — phân quyền endpoint đồ thị (USER/CONTRIBUTOR/ADMIN).
+- `SecurityConfigTest` — SecurityFilterChain matchers + JSON 401/403 handlers.
 
 Frontend: `@playwright/test` trong deps (E2E). `npm run lint` ESLint `--max-warnings 0`.
 
