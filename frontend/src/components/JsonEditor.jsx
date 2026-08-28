@@ -39,7 +39,7 @@ const JsonEditor = ({ value, onChange, height, readOnly }) => {
         <button
           type="button"
           onClick={formatJson}
-          className="text-xs text-gray-500 hover:text-gray-700"
+        className="text-xs text-ink-soft hover:text-ink"
         >
           Format JSON
         </button>

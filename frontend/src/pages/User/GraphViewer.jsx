@@ -441,7 +441,7 @@ const GraphViewer = () => {
   if (loading) {
     return (
       <div className="flex items-center justify-center h-64">
-        <div className="animate-spin rounded-full h-12 w-12 border-b-2 border-primary-600"></div>
+        <div className="animate-spin rounded-full h-12 w-12 border-b-2 border-accent"></div>
       </div>
     );
   }
@@ -449,12 +449,12 @@ const GraphViewer = () => {
   if (!currentGraph) {
     return (
       <div className="card text-center py-12">
-        <Network className="w-16 h-16 text-gray-400 mx-auto mb-4" />
-        <h3 className="text-xl font-semibold text-gray-700 mb-2">
-          Graph Not Found
+        <Network className="w-16 h-16 text-ink-muted mx-auto mb-4" />
+          <h3 className="text-xl font-semibold text-ink mb-2">
+            Graph Not Found
         </h3>
-        <p className="text-gray-600 mb-6">
-          The graph could not be loaded. It may have been deleted or you may not have permission to view it.
+          <p className="text-ink-soft mb-6">
+            The graph could not be loaded. It may have been deleted or you may not have permission to view it.
         </p>
         <button
           onClick={() => navigate('/user/graphs')}
@@ -473,13 +473,13 @@ const GraphViewer = () => {
       <div className="card flex items-center justify-between">
         <div>
           <h2 className="text-2xl font-bold">Graph Workspace</h2>
-          <p className="text-sm text-gray-500">
+          <p className="text-ink-muted">
             {currentGraph.name || `Graph #${currentGraph.id}`}
           </p>
         </div>
         <div className="flex items-center gap-3">
           {algorithmResult && (
-            <span className="px-3 py-1 bg-primary-600 text-white rounded-full text-sm font-semibold">
+            <span className="px-3 py-1 bg-accent text-white rounded-full text-sm font-semibold">
               {algorithmResult.algorithmName}
             </span>
           )}
@@ -503,8 +503,8 @@ const GraphViewer = () => {
               }}
               className={`px-3 py-1 rounded text-sm font-medium transition-colors ${
                 clusterResult
-                  ? 'bg-purple-500 text-white hover:bg-purple-600'
-                  : 'bg-gray-700 text-gray-300 hover:bg-gray-600'
+                  ? 'bg-accent text-white hover:bg-accent/90'
+                  : 'bg-night-elevated text-ink-soft hover:bg-night'
               }`}
             >
               {clusterResult ? 'Ungroup' : 'Cluster'}
@@ -539,7 +539,7 @@ const GraphViewer = () => {
             />
 
             {algorithmResult && !algorithmResult.visualizationType && (
-              <div className="mt-3 bg-yellow-500/10 border border-yellow-500/30 rounded-lg p-3 text-sm text-yellow-200">
+              <div className="mt-3 bg-warning/10 border border-warning/30 rounded-lg p-3 text-sm text-warning">
                 Algorithm &quot;{algorithmResult.algorithmName}&quot; has no visualizationType configured. Contact admin to re-approve.
               </div>
             )}
@@ -570,7 +570,7 @@ const GraphViewer = () => {
                   traversalOrder={traversalOrder}
                   stepDescription={currentDescription}
                   algorithmName={algorithmResult?.algorithmName}
-                  className="bg-white/95 backdrop-blur shadow-xl"
+                  className="bg-night-surface/95 backdrop-blur shadow-xl"
                 />
               </div>
             )}
@@ -579,7 +579,7 @@ const GraphViewer = () => {
           {algorithmResult ? (
             <ResultsViewer result={algorithmResult} />
           ) : (
-            <div className="card text-center py-8 text-gray-400">
+            <div className="card text-center py-8 text-ink-muted">
               <p>No algorithm result yet</p>
             </div>
           )}

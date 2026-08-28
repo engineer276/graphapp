@@ -66,7 +66,7 @@ const GraphGeneratorForm = ({ onSuccess }) => {
     <form onSubmit={handleSubmit} className="space-y-4">
       {/* Template Selector */}
       <div>
-        <label className="block text-sm font-medium mb-2">Template</label>
+        <label className="block text-sm font-medium mb-2 text-ink-soft">Template</label>
         <div className="grid grid-cols-4 gap-2">
           {TEMPLATES.map(tmpl => (
             <button
@@ -75,9 +75,9 @@ const GraphGeneratorForm = ({ onSuccess }) => {
               onClick={() => applyTemplate(tmpl)}
               className={`flex flex-col items-center gap-1 p-2 rounded-lg border text-xs transition-all ${
                 formData.modelType === tmpl.modelType
-                  ? 'border-primary-500 bg-primary-50 text-primary-700 shadow-sm'
-                  : 'border-gray-200 hover:border-gray-300 hover:bg-gray-50 text-gray-600'
-              }`}
+                  ? 'border-accent bg-accent/10 text-accent shadow-sm'
+                  : 'border-edge hover:border-accent/40 hover:bg-night-elevated text-ink-soft'
+                }`}
             >
               <span className="text-lg">{tmpl.icon}</span>
               <span className="font-medium leading-tight text-center">{tmpl.label}</span>
@@ -87,7 +87,7 @@ const GraphGeneratorForm = ({ onSuccess }) => {
       </div>
 
       <div>
-        <label className="block text-sm font-medium mb-1">Graph Name</label>
+        <label className="block text-sm font-medium mb-1 text-ink-soft">Graph Name</label>
         <input
           type="text"
           name="name"
@@ -100,7 +100,7 @@ const GraphGeneratorForm = ({ onSuccess }) => {
       </div>
 
       <div>
-        <label className="block text-sm font-medium mb-1">Graph Type</label>
+        <label className="block text-sm font-medium mb-1 text-ink-soft">Graph Type</label>
         <select
           name="type"
           value={formData.type}
@@ -114,7 +114,7 @@ const GraphGeneratorForm = ({ onSuccess }) => {
 
       <div className="grid grid-cols-2 gap-4">
         <div>
-          <label className="block text-sm font-medium mb-1">
+          <label className="block text-sm font-medium mb-1 text-ink-soft">
             Vertices
           </label>
           <input
@@ -130,7 +130,7 @@ const GraphGeneratorForm = ({ onSuccess }) => {
         </div>
 
         <div>
-          <label className="block text-sm font-medium mb-1">
+          <label className="block text-sm font-medium mb-1 text-ink-soft">
             Edges
           </label>
           <input
@@ -155,7 +155,7 @@ const GraphGeneratorForm = ({ onSuccess }) => {
           id="weighted"
           className="rounded"
         />
-        <label htmlFor="weighted" className="text-sm font-medium">
+        <label htmlFor="weighted" className="text-sm font-medium text-ink-soft">
           Weighted Graph
         </label>
       </div>
@@ -163,7 +163,7 @@ const GraphGeneratorForm = ({ onSuccess }) => {
       {formData.weighted && (
         <div className="grid grid-cols-2 gap-4">
           <div>
-            <label className="block text-sm font-medium mb-1">Min Weight</label>
+          <label className="block text-sm font-medium mb-1 text-ink-soft">Min Weight</label>
             <input
               type="number"
               name="minWeight"
@@ -174,7 +174,7 @@ const GraphGeneratorForm = ({ onSuccess }) => {
             />
           </div>
           <div>
-            <label className="block text-sm font-medium mb-1">Max Weight</label>
+          <label className="block text-sm font-medium mb-1 text-ink-soft">Max Weight</label>
             <input
               type="number"
               name="maxWeight"
@@ -196,7 +196,7 @@ const GraphGeneratorForm = ({ onSuccess }) => {
           id="connected"
           className="rounded"
         />
-        <label htmlFor="connected" className="text-sm font-medium">
+        <label htmlFor="connected" className="text-sm font-medium text-ink-soft">
           Ensure Connected Graph
         </label>
       </div>

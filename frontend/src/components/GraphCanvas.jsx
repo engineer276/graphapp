@@ -671,7 +671,7 @@ const GraphCanvas = forwardRef(({
     <div ref={containerRef} className="canvas-card">
       {isPreview && (
         <div className="absolute top-3 left-3 z-10">
-          <span className="inline-flex items-center gap-1 px-2 py-1 text-xs font-bold text-amber-700 bg-amber-100 border border-amber-300 rounded-full">
+          <span className="badge badge-warning">
             <svg className="w-3 h-3" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2}>
               <path strokeLinecap="round" strokeLinejoin="round" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z" />
               <path strokeLinecap="round" strokeLinejoin="round" d="M2.458 12C3.732 7.943 7.523 5 12 5c4.478 0 8.268 2.943 9.542 7-1.274 4.057-5.064 7-9.542 7-4.477 0-8.268-2.943-9.542-7z" />
@@ -715,7 +715,7 @@ const GraphCanvas = forwardRef(({
         {/* Tooltip */}
         {tooltip.visible && (
           <div
-            className="absolute z-30 px-3 py-2 text-xs font-semibold text-white bg-gray-900/90 backdrop-blur rounded-lg shadow-lg pointer-events-none whitespace-nowrap"
+            className="absolute z-30 px-3 py-2 text-xs font-semibold text-ink bg-night-surface backdrop-blur rounded-lg shadow-lg pointer-events-none whitespace-nowrap"
             style={{
               left: tooltip.x,
               top: tooltip.y,
@@ -739,7 +739,7 @@ const GraphCanvas = forwardRef(({
           <button
             onClick={toggleDrag}
             className={`w-9 h-9 flex items-center justify-center !p-0 rounded-lg transition-colors ${
-              dragMode ? 'bg-primary-600 text-white' : 'bg-gray-200 text-gray-800'
+              dragMode ? 'bg-accent text-white' : 'bg-night-elevated text-ink-soft'
             }`}
             title="Toggle drag mode"
           >

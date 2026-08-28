@@ -24,9 +24,9 @@ function navFor(role) {
 }
 
 const ROLE_BADGE = {
-  user: 'bg-blue-100 text-blue-700',
-  contributor: 'bg-teal-100 text-teal-700',
-  admin: 'bg-purple-100 text-purple-700',
+  user: 'badge badge-user',
+  contributor: 'badge badge-contributor',
+  admin: 'badge badge-admin',
 };
 
 function initials(name) {
@@ -59,12 +59,12 @@ const UserLayout = () => {
   }
 
   return (
-    <div className="min-h-screen bg-gray-50">
-      <header className="h-16 bg-white border-b flex items-center justify-between px-8 sticky top-0 z-30">
+    <div className="min-h-screen bg-night">
+      <header className="h-16 bg-night-surface border-b border-edge flex items-center justify-between px-8 sticky top-0 z-30">
         <div className="flex items-center gap-8">
           <div className="flex items-center gap-2">
-            <Network className="w-7 h-7 text-primary-600" />
-            <span className="text-lg font-bold text-gray-900">GraphGen</span>
+            <Network className="w-7 h-7 text-accent" />
+            <span className="text-lg font-bold text-ink">GraphGen</span>
           </div>
           <nav className="flex items-center gap-1">
             {navFor(user?.role).map((item) => (
@@ -75,8 +75,8 @@ const UserLayout = () => {
                 className={({ isActive }) =>
                   `flex items-center gap-2 px-3 py-2 rounded-lg font-medium transition-colors ${
                     isActive
-                      ? 'bg-primary-100 text-primary-700'
-                      : 'text-gray-600 hover:bg-surface-container-high'
+                    ? 'bg-night-elevated text-accent'
+                    : 'text-ink-soft hover:bg-night-elevated'
                   }`
                 }
               >
@@ -93,25 +93,25 @@ const UserLayout = () => {
           <button
             type="button"
             onClick={() => setOpen((v) => !v)}
-            className="flex items-center gap-2 rounded-full border border-surface-variant py-1 pl-1 pr-2 transition-colors hover:border-primary-400"
+              className="flex items-center gap-2 rounded-full border border-edge py-1 pl-1 pr-2 transition-colors hover:border-accent"
             aria-haspopup="menu"
             aria-expanded={open}
           >
-            <span className="relative flex h-8 w-8 items-center justify-center rounded-full bg-primary-600 text-sm font-semibold text-white">
+              <span className="relative flex h-8 w-8 items-center justify-center rounded-full bg-accent text-sm font-semibold text-white">
               {initials(user?.name)}
               <span className="absolute -bottom-0.5 -right-0.5 h-3 w-3 rounded-full border-2 border-white bg-green-500" />
             </span>
-            <span className="text-sm font-medium text-gray-700">{user?.name || 'User'}</span>
+              <span className="text-sm font-medium text-ink">{user?.name || 'User'}</span>
           </button>
 
           {open && (
             <div
               role="menu"
-              className="absolute right-0 mt-2 w-52 overflow-hidden rounded-xl border border-surface-variant bg-white shadow-xl"
+              className="absolute right-0 mt-2 w-52 overflow-hidden rounded-xl border border-edge bg-night-surface shadow-xl"
             >
-              <div className="border-b border-surface-variant px-4 py-3">
-                <p className="truncate text-sm font-medium text-gray-900">{user?.name}</p>
-                <p className="truncate text-xs text-gray-400">{user?.email}</p>
+              <div className="border-b border-edge px-4 py-3">
+                  <p className="truncate text-sm font-medium text-ink">{user?.name}</p>
+                  <p className="truncate text-xs text-ink-muted">{user?.email}</p>
                 <p className={`mt-1 inline-block rounded-full px-2 py-0.5 text-xs capitalize ${ROLE_BADGE[user?.role] || ROLE_BADGE.user}`}>
                   {user?.role}
                 </p>
@@ -120,7 +120,7 @@ const UserLayout = () => {
                 type="button"
                 role="menuitem"
                 onClick={() => navigate('/user/profile')}
-                className="flex w-full items-center gap-2 px-4 py-2.5 text-sm text-gray-600 transition-colors hover:bg-surface-container-high"
+                className="flex w-full items-center gap-2 px-4 py-2.5 text-sm text-ink-soft transition-colors hover:bg-night-elevated"
               >
                 <UserIcon className="h-4 w-4" />
                 Profile
@@ -129,7 +129,7 @@ const UserLayout = () => {
                 type="button"
                 role="menuitem"
                 onClick={handleLogout}
-                className="flex w-full items-center gap-2 px-4 py-2.5 text-sm text-red-600 transition-colors hover:bg-surface-container-high"
+                className="flex w-full items-center gap-2 px-4 py-2.5 text-sm text-danger transition-colors hover:bg-night-elevated"
               >
                 <LogOut className="h-4 w-4" />
                 Log out

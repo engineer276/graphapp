@@ -16,7 +16,7 @@ const CategoryParameterUI = ({ inputParameters, vertices, values, onChange }) =>
           case 'graph':
             return (
               <div key={param.name}>
-                <label className="block text-sm font-medium mb-1">{param.label}</label>
+                <label className="block text-sm font-medium mb-1 text-ink-soft">{param.label}</label>
                 <select
                   className="input-field"
                   value={val ?? ''}
@@ -33,7 +33,7 @@ const CategoryParameterUI = ({ inputParameters, vertices, values, onChange }) =>
           case 'vertex':
             return (
               <div key={param.name}>
-                <label className="block text-sm font-medium mb-1">{param.label}</label>
+                <label className="block text-sm font-medium mb-1 text-ink-soft">{param.label}</label>
                 <select
                   className="input-field"
                   value={val ?? ''}
@@ -50,7 +50,7 @@ const CategoryParameterUI = ({ inputParameters, vertices, values, onChange }) =>
           case 'number':
             return (
               <div key={param.name}>
-                <label className="block text-sm font-medium mb-1">{param.label}</label>
+                <label className="block text-sm font-medium mb-1 text-ink-soft">{param.label}</label>
                 <input
                   type="number"
                   className="input-field"
@@ -64,7 +64,7 @@ const CategoryParameterUI = ({ inputParameters, vertices, values, onChange }) =>
           case 'select':
             return (
               <div key={param.name}>
-                <label className="block text-sm font-medium mb-1">{param.label}</label>
+                <label className="block text-sm font-medium mb-1 text-ink-soft">{param.label}</label>
                 <select
                   className="input-field"
                   value={val ?? param.defaultValue ?? ''}
@@ -80,7 +80,7 @@ const CategoryParameterUI = ({ inputParameters, vertices, values, onChange }) =>
           case 'text':
             return (
               <div key={param.name}>
-                <label className="block text-sm font-medium mb-1">{param.label}</label>
+                <label className="block text-sm font-medium mb-1 text-ink-soft">{param.label}</label>
                 <input
                   type="text"
                   className="input-field"
@@ -100,7 +100,7 @@ const CategoryParameterUI = ({ inputParameters, vertices, values, onChange }) =>
                   checked={val === true}
                   onChange={(e) => onChange(param.name, e.target.checked)}
                 />
-                <label className="text-sm font-medium">{param.label}</label>
+                <label className="text-sm font-medium text-ink-soft">{param.label}</label>
               </div>
             );
 

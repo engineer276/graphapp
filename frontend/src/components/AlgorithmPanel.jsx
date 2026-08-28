@@ -133,7 +133,7 @@ const AlgorithmPanel = ({ graphId, vertices }) => {
         <button
           onClick={retry}
           disabled={compatLoading}
-          className="text-gray-400 hover:text-primary-600 transition-colors disabled:opacity-40"
+          className="text-ink-muted hover:text-accent transition-colors disabled:opacity-40"
           title="Refresh algorithm list"
         >
           <RefreshCw className={`w-4 h-4 ${compatLoading ? 'animate-spin' : ''}`} />
@@ -142,15 +142,15 @@ const AlgorithmPanel = ({ graphId, vertices }) => {
 
       <div className="space-y-4">
         {isOffline && (
-          <div className="p-4 bg-amber-50 text-amber-700 rounded-lg text-sm flex flex-col gap-2">
+          <div className="p-4 bg-warning/15 text-warning rounded-lg text-sm flex flex-col gap-2">
             <div className="flex items-center gap-2">
               <WifiOff className="w-4 h-4 flex-shrink-0" />
               <span>Backend is offline</span>
             </div>
-            <p className="text-xs text-amber-600">Start the server to load algorithms.</p>
+            <p className="text-xs text-warning/80">Start the server to load algorithms.</p>
             <button
               onClick={retry}
-              className="flex items-center gap-1 text-xs text-amber-700 underline hover:text-amber-800"
+              className="flex items-center gap-1 text-xs text-warning underline hover:text-warning/80"
             >
               <RefreshCw className="w-3 h-3" />
               Retry
@@ -159,7 +159,7 @@ const AlgorithmPanel = ({ graphId, vertices }) => {
         )}
 
         {error && !isOffline && (
-          <div className="p-3 bg-red-50 text-red-700 rounded-lg text-sm flex items-center gap-2">
+          <div className="p-3 bg-danger/15 text-danger rounded-lg text-sm flex items-center gap-2">
             <AlertCircle className="w-4 h-4 flex-shrink-0" />
             <span>{error}</span>
             <button onClick={retry} className="ml-auto text-xs underline">Retry</button>
@@ -167,14 +167,14 @@ const AlgorithmPanel = ({ graphId, vertices }) => {
         )}
 
         {compatLoading && algorithms.length === 0 && (
-          <div className="flex items-center justify-center gap-2 py-4 text-gray-500">
+          <div className="flex items-center justify-center gap-2 py-4 text-ink-muted">
             <Loader className="w-4 h-4 animate-spin" />
             Loading algorithms...
           </div>
         )}
 
         {!error && !isOffline && !compatLoading && algorithms.length === 0 && (
-          <div className="text-center py-8 text-gray-400 text-sm">
+          <div className="text-center py-8 text-ink-muted text-sm">
             No algorithms available for this graph
           </div>
         )}

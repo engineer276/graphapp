@@ -57,14 +57,14 @@ const Dashboard = () => {
 
   return (
     <div className="space-y-6">
-      <h1 className="text-2xl font-bold text-gray-900">Dashboard</h1>
+      <h1 className="text-2xl font-bold text-ink">Dashboard</h1>
 
       {/* Stats */}
       <div className="grid md:grid-cols-2 lg:grid-cols-4 gap-4">
         {cards.map((c) => (
           <div key={c.label} className="card">
             <div className="flex items-center justify-between mb-2">
-              <span className="text-sm text-gray-500">{c.label}</span>
+              <span className="text-sm text-ink-muted">{c.label}</span>
               <c.icon className="w-5 h-5" style={{ color: c.color }} />
             </div>
             <span className="text-2xl font-bold">{c.value.toLocaleString()}</span>
@@ -79,18 +79,18 @@ const Dashboard = () => {
           <div className="space-y-4">
             {(stats.recentActivity || []).map((a, i) => (
               <div key={i} className="flex gap-3">
-                <div className="w-2 h-2 rounded-full bg-primary-500 mt-2 shrink-0" />
+                <div className="w-2 h-2 rounded-full bg-accent mt-2 shrink-0" />
                 <div>
                   <p className="text-sm">
                     <span className="font-semibold">{a.name}</span>
-                    <span className="text-gray-500"> {STATUS_LABEL[a.status] || a.status}</span>
+                    <span className="text-ink-muted"> {STATUS_LABEL[a.status] || a.status}</span>
                   </p>
-                  <p className="text-xs text-gray-400">User #{a.submittedBy} • {fmtDate(a.createdAt)}</p>
+                  <p className="text-xs text-ink-muted">User #{a.submittedBy} • {fmtDate(a.createdAt)}</p>
                 </div>
               </div>
             ))}
             {(stats.recentActivity || []).length === 0 && (
-              <p className="text-sm text-gray-400">Chưa có hoạt động nào.</p>
+              <p className="text-sm text-ink-muted">Chưa có hoạt động nào.</p>
             )}
           </div>
         </div>
@@ -100,20 +100,20 @@ const Dashboard = () => {
           <div className="card">
             <div className="flex items-center justify-between mb-3">
               <h3 className="font-bold text-lg">Pending Approvals</h3>
-              <Link to="/admin/approvals" className="text-sm text-primary-600 font-medium flex items-center gap-1">
+              <Link to="/admin/approvals" className="text-sm text-accent font-medium flex items-center gap-1">
                 Xem tất cả <ArrowUpRight className="w-4 h-4" />
               </Link>
             </div>
             <ul className="space-y-2">
-              {loading && <li className="text-sm text-gray-400">Đang tải...</li>}
+              {loading && <li className="text-sm text-ink-muted">Đang tải...</li>}
               {!loading && approvals.length === 0 && (
-                <li className="text-sm text-gray-400">Không có thuật toán chờ duyệt.</li>
+                <li className="text-sm text-ink-muted">Không có thuật toán chờ duyệt.</li>
               )}
               {!loading &&
                 approvals.map((a) => (
-                  <li key={a.id} className="flex justify-between items-center text-sm border-b pb-2">
+                  <li key={a.id} className="flex justify-between items-center text-sm border-b border-edge pb-2">
                     <span className="font-medium">{a.name}</span>
-                    <span className="text-xs text-gray-400">{fmtDate(a.createdAt)}</span>
+                    <span className="text-xs text-ink-muted">{fmtDate(a.createdAt)}</span>
                   </li>
                 ))}
             </ul>
@@ -122,7 +122,7 @@ const Dashboard = () => {
           <div className="card">
             <h3 className="font-bold text-lg mb-4">Algorithm Submissions</h3>
             {submissions.length === 0 ? (
-              <p className="text-sm text-gray-400">Chưa có dữ liệu submissions.</p>
+              <p className="text-sm text-ink-muted">Chưa có dữ liệu submissions.</p>
             ) : (
               <ResponsiveContainer width="100%" height={200}>
                 <BarChart data={submissions}>

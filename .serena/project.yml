@@ -83,7 +83,7 @@ read_only: false
 # This extends the existing exclusions (e.g. from the global configuration)
 # Find the list of tools here: https://oraios.github.io/serena/01-about/035_tools.html
 excluded_tools:
-  - "execute_shell_command"
+- "execute_shell_command"
 
 # list of tools to include that would otherwise be disabled (particularly optional tools that are disabled by default).
 # This extends the existing inclusions (e.g. from the global configuration).
@@ -173,3 +173,4 @@ language_servers:
 - markdown
 - yaml
 - typescript
+- scss

@@ -49,12 +49,12 @@ const TestCaseVisualizer = ({ input }) => {
       <button
         type="button"
         onClick={() => setShow((v) => !v)}
-        className="text-xs text-gray-500 hover:text-gray-700"
+        className="text-xs text-ink-soft hover:text-ink"
       >
         {show ? 'Hide Preview' : 'Preview Graph'}
       </button>
       {show && (
-        <div className="mt-2 border rounded-lg overflow-hidden" style={{ height: 250 }}>
+        <div className="mt-2 border border-edge rounded-lg overflow-hidden" style={{ height: 250 }}>
           <GraphCanvas graph={graph} layout="circle" />
         </div>
       )}

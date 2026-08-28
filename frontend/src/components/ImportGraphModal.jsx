@@ -59,10 +59,10 @@ const ImportGraphModal = ({ isOpen, onClose, onSuccess }) => {
 
   return (
     <div className="fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center z-50">
-      <div className="bg-white rounded-lg shadow-xl max-w-2xl w-full mx-4 max-h-[90vh] overflow-y-auto">
-        <div className="flex items-center justify-between p-6 border-b">
+      <div className="bg-night-surface border border-edge rounded-lg shadow-xl max-w-2xl w-full mx-4 max-h-[90vh] overflow-y-auto">
+        <div className="flex items-center justify-between p-6 border-b border-edge">
           <h2 className="text-2xl font-bold">Import Graph</h2>
-          <button onClick={handleClose} className="p-2 hover:bg-gray-100 rounded-lg">
+          <button onClick={handleClose} className="p-2 hover:bg-night-elevated rounded-lg">
             <X className="w-5 h-5" />
           </button>
         </div>
@@ -70,7 +70,7 @@ const ImportGraphModal = ({ isOpen, onClose, onSuccess }) => {
         <div className="p-6 space-y-4">
           {/* Graph Name */}
           <div>
-            <label className="block text-sm font-medium mb-1">Graph Name *</label>
+            <label className="block text-sm font-medium mb-1 text-ink-soft">Graph Name *</label>
             <input
               type="text"
               value={graphName}
@@ -89,8 +89,8 @@ const ImportGraphModal = ({ isOpen, onClose, onSuccess }) => {
                 onClick={() => setFormat('JSON')}
                 className={`p-3 border rounded-lg flex flex-col items-center gap-2 transition-colors ${
                   format === 'JSON'
-                    ? 'border-primary-600 bg-primary-50'
-                    : 'border-gray-300 hover:border-primary-300'
+                    ? 'border-accent bg-accent/10 text-accent'
+                    : 'border-edge hover:border-accent/40'
                 }`}
               >
                 <FileJson className="w-6 h-6" />
@@ -100,8 +100,8 @@ const ImportGraphModal = ({ isOpen, onClose, onSuccess }) => {
                 onClick={() => setFormat('CSV_ADJACENCY_MATRIX')}
                 className={`p-3 border rounded-lg flex flex-col items-center gap-2 transition-colors ${
                   format === 'CSV_ADJACENCY_MATRIX'
-                    ? 'border-primary-600 bg-primary-50'
-                    : 'border-gray-300 hover:border-primary-300'
+                    ? 'border-accent bg-accent/10 text-accent'
+                    : 'border-edge hover:border-accent/40'
                 }`}
               >
                 <FileSpreadsheet className="w-6 h-6" />
@@ -111,8 +111,8 @@ const ImportGraphModal = ({ isOpen, onClose, onSuccess }) => {
                 onClick={() => setFormat('CSV_EDGE_LIST')}
                 className={`p-3 border rounded-lg flex flex-col items-center gap-2 transition-colors ${
                   format === 'CSV_EDGE_LIST'
-                    ? 'border-primary-600 bg-primary-50'
-                    : 'border-gray-300 hover:border-primary-300'
+                    ? 'border-accent bg-accent/10 text-accent'
+                    : 'border-edge hover:border-accent/40'
                 }`}
               >
                 <FileSpreadsheet className="w-6 h-6" />
@@ -124,7 +124,7 @@ const ImportGraphModal = ({ isOpen, onClose, onSuccess }) => {
           {/* File Upload */}
           <div>
             <label className="block text-sm font-medium mb-1">Upload File *</label>
-            <div className="border-2 border-dashed border-gray-300 rounded-lg p-6 text-center hover:border-primary-400 transition-colors">
+              <div className="border-2 border-dashed border-edge rounded-lg p-6 text-center hover:border-accent/40 transition-colors">
               <input
                 type="file"
                 accept={format === 'JSON' ? '.json' : '.csv'}
@@ -133,11 +133,11 @@ const ImportGraphModal = ({ isOpen, onClose, onSuccess }) => {
                 id="file-upload"
               />
               <label htmlFor="file-upload" className="cursor-pointer">
-                <Upload className="w-12 h-12 text-gray-400 mx-auto mb-2" />
-                <p className="text-sm text-gray-600">
+                <Upload className="w-12 h-12 text-ink-muted mx-auto mb-2" />
+                <p className="text-sm text-ink-soft">
                   Click to upload or drag and drop
                 </p>
-                <p className="text-xs text-gray-500 mt-1">
+                <p className="text-xs text-ink-soft mt-1">
                   {format === 'JSON' ? 'JSON files only' : 'CSV files only'}
                 </p>
               </label>
@@ -159,11 +159,11 @@ const ImportGraphModal = ({ isOpen, onClose, onSuccess }) => {
           )}
 
           {/* Format Examples */}
-          <div className="bg-blue-50 border border-blue-200 rounded-lg p-4">
+          <div className="bg-accent/10 border border-accent/30 rounded-lg p-4">
             <h4 className="font-semibold text-sm mb-2">Format Examples:</h4>
             <div className="text-xs space-y-2">
               {format === 'JSON' && (
-                <pre className="bg-white p-2 rounded overflow-x-auto text-xs">
+                <pre className="bg-night p-2 rounded overflow-x-auto text-xs">
 {`{
   "name": "Sample Graph",
   "type": "UNDIRECTED",
@@ -181,7 +181,7 @@ const ImportGraphModal = ({ isOpen, onClose, onSuccess }) => {
                 </pre>
               )}
               {format === 'CSV_ADJACENCY_MATRIX' && (
-                <pre className="bg-white p-2 rounded overflow-x-auto">
+                <pre className="bg-night p-2 rounded overflow-x-auto">
 {`,A,B,C
 A,0,5.0,0
 B,5.0,0,3.0
@@ -189,7 +189,7 @@ C,0,3.0,0`}
                 </pre>
               )}
               {format === 'CSV_EDGE_LIST' && (
-                <pre className="bg-white p-2 rounded overflow-x-auto">
+                <pre className="bg-night p-2 rounded overflow-x-auto">
 {`source,target,weight
 A,B,5.0
 B,C,3.0`}
@@ -199,7 +199,7 @@ B,C,3.0`}
           </div>
         </div>
 
-        <div className="flex gap-2 p-6 border-t bg-gray-50">
+        <div className="flex gap-2 p-6 border-t border-edge bg-night-elevated">
           <button onClick={handleClose} className="btn-secondary flex-1">
             Cancel
           </button>

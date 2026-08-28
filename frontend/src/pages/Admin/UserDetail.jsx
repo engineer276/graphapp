@@ -45,33 +45,33 @@ const UserDetail = () => {
     }
   };
 
-  if (loading) return <p className="text-gray-400">Đang tải...</p>;
-  if (!user) return <p className="text-gray-400">Không tìm thấy người dùng.</p>;
+  if (loading) return <p className="text-ink-muted">Đang tải...</p>;
+  if (!user) return <p className="text-ink-muted">Không tìm thấy người dùng.</p>;
 
   return (
     <div className="space-y-6 max-w-2xl">
       <button
         onClick={() => navigate('/admin/users')}
-        className="flex items-center gap-1 text-sm text-gray-500 hover:text-gray-700"
+        className="flex items-center gap-1 text-sm text-ink-soft hover:text-ink"
       >
         <ArrowLeft className="w-4 h-4" /> Back to Users
       </button>
 
-      <h1 className="text-2xl font-bold text-gray-900">{user.displayName}</h1>
+      <h1 className="text-2xl font-bold text-ink">{user.displayName}</h1>
 
       <div className="card space-y-4">
         <div>
-          <label className="text-sm font-medium text-gray-700">Email</label>
-          <p className="text-sm text-gray-900 mt-1">{user.email}</p>
+          <label className="text-sm font-medium text-ink-soft">Email</label>
+          <p className="text-sm text-ink mt-1">{user.email}</p>
         </div>
         <div>
-          <label className="text-sm font-medium text-gray-700">Account Name</label>
-          <p className="text-sm text-gray-900 mt-1">{user.username}</p>
+          <label className="text-sm font-medium text-ink-soft">Account Name</label>
+          <p className="text-sm text-ink mt-1">{user.username}</p>
         </div>
 
         <div className="grid grid-cols-2 gap-4">
           <div>
-            <label className="text-sm font-medium text-gray-700">Access Control</label>
+            <label className="text-sm font-medium text-ink-soft">Access Control</label>
             <select
               className="input-field mt-1 w-full"
               value={role}
@@ -83,7 +83,7 @@ const UserDetail = () => {
             </select>
           </div>
           <div>
-            <label className="text-sm font-medium text-gray-700">Status</label>
+            <label className="text-sm font-medium text-ink-soft">Status</label>
             <select
               className="input-field mt-1 w-full"
               value={status}
@@ -101,11 +101,11 @@ const UserDetail = () => {
         <h3 className="font-bold text-lg mb-4">Active Overview</h3>
         <div className="space-y-2 text-sm">
           <div className="flex justify-between">
-            <span className="text-gray-500">Created</span>
+            <span className="text-ink-muted">Created</span>
             <span className="font-medium">{fmtDateTime(user.createdAt)}</span>
           </div>
           <div className="flex justify-between">
-            <span className="text-gray-500">Last Active</span>
+            <span className="text-ink-muted">Last Active</span>
             <span className="font-medium">{fmtDateTime(user.lastActiveAt)}</span>
           </div>
         </div>
