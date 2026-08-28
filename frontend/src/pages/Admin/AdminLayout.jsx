@@ -3,6 +3,7 @@ import { NavLink, Outlet, useNavigate } from 'react-router-dom';
 import { LayoutDashboard, Users, CheckCircle, Shield, LogOut, User as UserIcon, ArrowUpCircle } from 'lucide-react';
 import { useAuthStore } from '../../store/authStore';
 import NotificationBell from '../../components/NotificationBell';
+import ThemeToggle from '../../components/ThemeToggle';
 
 const NAV = [
   { to: '/admin/dashboard', label: 'Dashboard', icon: LayoutDashboard },
@@ -76,6 +77,7 @@ const AdminLayout = () => {
           <span className="text-sm text-ink-muted">Admin Console</span>
           <div className="flex items-center gap-3">
             <NotificationBell />
+            <ThemeToggle />
             <div className="relative" ref={menuRef}>
             <button
               type="button"

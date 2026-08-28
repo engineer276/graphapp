@@ -3,6 +3,7 @@ import { NavLink, Outlet, useNavigate } from 'react-router-dom';
 import { LayoutDashboard, PlusCircle, History, GitCompareArrows, Network, LogOut, User as UserIcon, ListChecks, ArrowUpCircle } from 'lucide-react';
 import { useAuthStore } from '../../store/authStore';
 import NotificationBell from '../../components/NotificationBell';
+import ThemeToggle from '../../components/ThemeToggle';
 
 const BASE_NAV = [
   { to: '/user/graphs', label: 'My Graphs', icon: LayoutDashboard, end: false },
@@ -89,6 +90,7 @@ const UserLayout = () => {
 
         <div className="flex items-center gap-3">
           <NotificationBell />
+          <ThemeToggle />
           <div className="relative" ref={menuRef}>
           <button
             type="button"

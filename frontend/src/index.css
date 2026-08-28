@@ -5,6 +5,43 @@
 @layer base {
   :root {
     color-scheme: dark;
+
+    /* Dark theme (default) */
+    --c-night: 15 18 32;
+    --c-night-surface: 22 26 44;
+    --c-night-elevated: 28 33 56;
+    --c-accent: 79 157 255;
+    --c-accent-teal: 34 211 238;
+    --c-ink: 243 244 246;
+    --c-ink-soft: 156 163 175;
+    --c-ink-muted: 107 114 128;
+    --c-edge: rgba(255, 255, 255, 0.12);
+    --c-edge-subtle: rgba(255, 255, 255, 0.08);
+    --c-success: 52 211 153;
+    --c-danger: 248 113 113;
+    --c-warning: 251 191 36;
+    --c-admin: 167 139 250;
+    --c-dot: rgba(255, 255, 255, 0.06);
+  }
+
+  [data-theme='light'] {
+    color-scheme: light;
+
+    --c-night: 248 250 252;
+    --c-night-surface: 255 255 255;
+    --c-night-elevated: 241 245 249;
+    --c-accent: 37 99 235;
+    --c-accent-teal: 15 118 110;
+    --c-ink: 15 23 42;
+    --c-ink-soft: 71 85 105;
+    --c-ink-muted: 100 116 139;
+    --c-edge: rgba(15, 23, 42, 0.10);
+    --c-edge-subtle: rgba(15, 23, 42, 0.06);
+    --c-success: 5 150 105;
+    --c-danger: 220 38 38;
+    --c-warning: 180 83 9;
+    --c-admin: 124 58 237;
+    --c-dot: rgba(15, 23, 42, 0.05);
   }
 
   body {
@@ -30,11 +67,11 @@
     background: transparent;
   }
   ::-webkit-scrollbar-thumb {
-    background: rgba(255, 255, 255, 0.12);
+    background: var(--c-edge);
     border-radius: 9999px;
   }
   ::-webkit-scrollbar-thumb:hover {
-    background: rgba(255, 255, 255, 0.22);
+    background: var(--c-ink-muted);
   }
 }
 
@@ -95,7 +132,8 @@
     @apply bg-accent-teal/15 text-accent-teal;
   }
   .badge-admin {
-    @apply bg-[#a78bfa]/15 text-[#a78bfa];
+    background-color: rgb(var(--c-admin) / 0.15);
+    color: rgb(var(--c-admin));
   }
   .badge-success {
     @apply bg-success/15 text-success;
@@ -116,12 +154,12 @@
 
   /* ---- Legacy helpers (canvas / dot grids) ---- */
   .dot-grid {
-    background-image: radial-gradient(rgba(255, 255, 255, 0.06) 1px, transparent 1px);
+    background-image: radial-gradient(var(--c-dot) 1px, transparent 1px);
     background-size: 20px 20px;
   }
 
   .dot-grid-dark {
-    background-image: radial-gradient(rgba(255, 255, 255, 0.06) 1px, transparent 1px);
+    background-image: radial-gradient(var(--c-dot) 1px, transparent 1px);
     background-size: 22px 22px;
   }
 

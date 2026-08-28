@@ -1,6 +1,7 @@
 import { Navigate, useNavigate } from 'react-router-dom';
 import { useAuthStore, ROLE_REDIRECT } from '../store/authStore';
 import { Network, Zap, BarChart3, FileText, LogIn, UserPlus } from 'lucide-react';
+import ThemeToggle from '../components/ThemeToggle';
 
 const FEATURES = [
   { icon: Network, title: 'Graph Generation', description: 'Create graphs with customizable parameters' },
@@ -26,6 +27,7 @@ export default function PublicLanding() {
           <span className="text-lg font-bold text-ink">GraphGen</span>
         </div>
         <div className="flex items-center gap-2">
+          <ThemeToggle />
           <button onClick={() => navigate('/login')} className="btn-secondary flex items-center gap-2">
             <LogIn className="w-4 h-4" /> Login
           </button>

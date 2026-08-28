@@ -56,6 +56,45 @@ Local (non-Docker) runs need a running MySQL 8.0 with DB `graph_db`, user `graph
 - Nine JPA repositories mirror the main entities.
 - Match existing code style (Lombok-heavy, layered). Behavioral guidance lives in `CLAUDE.md` — it is duplicated twice in the same file (the whole body appears twice) with stray `""` quote lines at the top. Read past the duplication; nothing is hidden in the second copy.
 
+## Model execution — Oh My Pi (omp)
+
+Mọi skill, tool, và tác vụ agent trong repo này đều phải chạy qua **Oh My Pi
+(omp)** và dùng model do omp định tuyến — không gọi thẳng provider/model khác
+ngoài cấu hình của omp.
+
+- Model được chọn theo **role** trong `~/.omp/agent/config.yml`
+  (`modelRoles.default`, `.smol`, `.slow`, `.plan`, `.task`, `.advisor`, ...),
+  không hardcode tên model/provider trong code hay script của repo.
+- Muốn đổi model cho một role cụ thể: sửa `modelRoles` trong
+  `~/.omp/agent/config.yml`, hoặc dùng `/model` giữa phiên — không tạo cấu
+  hình model song song bên ngoài omp.
+- Provider tuỳ chỉnh (nếu có) khai báo trong `~/.omp/agent/models.yml`, verify
+  bằng `omp models <provider>` trước khi gán vào role.
+
+## Bắt buộc gọi đủ cả 3 MCP server cho mọi task
+
+Ba MCP server đã kết nối trong phiên này: **Serena**, **CodeGraph**, **GitNexus**.
+Áp dụng cho MỌI task — kể cả task không đụng đến file code (hỏi đáp lý thuyết,
+giải thích kiến trúc, review thuần đọc...) — không chỉ riêng task sửa file:
+
+1. **Đầu MỖI task** (không phải chỉ đầu phiên): gọi `initial_instructions`
+   (Serena) trước khi bắt đầu bất kỳ hành động nào của task đó.
+2. **Trước khi trả lời/hiểu bối cảnh**: GitNexus `query({search_query: ...})`
+   hoặc `context({name: ...})` — áp dụng cả với câu hỏi thuần lý thuyết, không
+   chỉ khi sắp sửa file.
+3. **Trước khi sửa bất kỳ symbol nào**: bắt buộc `impact({target, direction:
+   "upstream"})` (GitNexus) — báo cáo blast radius, dừng lại nếu risk
+   HIGH/CRITICAL.
+4. **Khi đọc/ghi file thực tế**: dùng `codegraph_explore` (CodeGraph) làm
+   nguồn đọc chính; sửa file bằng tool Serena (`find_symbol`,
+   `replace_symbol_body`, `insert_after_symbol`...), không dùng
+   `read/write/edit` gốc của OpenCode (đã tắt qua config).
+   - **Ngoại lệ vẫn giữ nguyên**: phạm vi nhỏ (dưới ~5 file) và đã biết chính
+     xác path → được phép đọc thẳng bằng `read` hoặc Serena `find_symbol`,
+     không bắt buộc gọi CodeGraph/GitNexus riêng cho bước đọc này (xem lại
+     mục "GitNexus + CodeGraph" bên dưới, nguyên tắc #3 — KHÔNG bị hủy bỏ).
+5. **Trước khi commit**: `detect_changes()` (GitNexus).
+
 ## Quy tắc Serena MCP — toàn quyền file, không còn qua tool gốc OpenCode
 
 - Tool `read`, `write`, `edit`, `glob`, `grep`, `list` gốc của OpenCode đã bị
@@ -115,6 +154,42 @@ Hai tool không thay thế nhau — chúng thay thế hai thao tác khác nhau:
 - KHÔNG BAO GIỜ `RETURN f` hay `RETURN fn` — node chứa property `content` là toàn bộ nội dung file, một query 2 dòng có thể tốn cả chục kB. Luôn liệt kê property cụ thể, ví dụ `RETURN f.filePath`.
 - Query bằng **tên định danh thật** (package/type/func/file cụ thể trong repo này, ví dụ `GraphColoringService`, `JGraphTConverter`), không dùng từ khái niệm mơ hồ — dễ match nhầm sang class/service không liên quan.
 - Nhớ luôn chỉ định repo (`-r <REPO>` / tham số tương đương) khi registry có nhiều repo.
+
+## Quyền chạy lệnh shell (bash permission)
+
+Tool `bash` của phiên này chạy theo chính sách **mặc định cho phép, có denylist tường minh** cho các lệnh phá hoại/không thể hoàn tác. Đây là giới hạn ở tầng config, không phải quy ước — KHÔNG được cố lách qua bằng lệnh tương đương, kể cả khi task có vẻ cần đến chúng; gặp trường hợp này thì dừng lại, giải thích cho người dùng và nhờ họ tự chạy tay.
+
+```json
+"permission": {
+  "external_directory": "allow",
+  "bash": {
+    "*": "allow",
+    "format *": "deny",
+    "diskpart*": "deny",
+    "fdisk*": "deny",
+    "mkfs*": "deny",
+    "bcdedit*": "deny",
+    "reg delete*": "deny",
+    "net user *": "deny",
+    "net localgroup *": "deny",
+    "cipher /w*": "deny",
+    "git push --force*": "deny",
+    "iwr * | iex*": "deny"
+  }
+}
+```
+
+- **`external_directory: allow`** — được phép đọc/ghi ngoài thư mục project khi task thực sự cần (thư viện dùng chung, config hệ thống...), nhưng ưu tiên ở trong repo nếu không có lý do rõ ràng phải ra ngoài.
+- **`bash: "*": allow`** — mọi lệnh shell được phép mặc định (build, test, git, npm, mvn, docker...), **trừ** danh sách deny bên dưới.
+- **Luôn bị chặn** (phá partition/ổ đĩa, boot-critical, không thể khôi phục, hoặc phá tài khoản/bảo mật):
+  - `format *`, `diskpart*`, `fdisk*`, `mkfs*` — format/phân vùng ổ đĩa.
+  - `bcdedit*` — cấu hình boot của Windows.
+  - `reg delete*` — xoá registry key.
+  - `net user *`, `net localgroup *` — quản lý tài khoản/nhóm Windows.
+  - `cipher /w*` — xoá sạch (secure-wipe) vùng đĩa trống.
+  - `git push --force*` — force push (phá lịch sử trên branch dùng chung).
+  - `iwr * | iex*` — pattern tải-và-chạy mã từ xa qua PowerShell.
+- Nếu task có vẻ cần một trong các lệnh trên: **dừng lại, giải thích lý do**, rồi nhờ người dùng tự chạy — không tìm cách né bằng lệnh khác cùng mục đích (ví dụ không thay `format` bằng vòng lặp `Remove-Item`, không thay `--force` bằng biến thể khác của force push).
 
 <!-- CODEGRAPH_START -->
 ## CodeGraph

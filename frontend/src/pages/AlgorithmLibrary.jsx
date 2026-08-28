@@ -123,7 +123,7 @@ function AlgorithmCard({ algo, selected, onSelect, onView }) {
         </span>
       </div>
 
-      <div className="mt-auto flex gap-3 border-t border-edge/30 pt-4">
+      <div className="mt-auto flex gap-3 border-t border-edge pt-4">
         <button
           onClick={() => onView(algo)}
           className="flex-1 rounded-btn border border-edge bg-transparent px-3 py-2 font-mono text-[11px] font-medium uppercase tracking-wide text-ink-soft transition-colors hover:bg-night-elevated hover:text-ink"

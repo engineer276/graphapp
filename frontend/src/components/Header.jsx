@@ -5,6 +5,7 @@ import { useAuthStore } from '../store/authStore';
 import { profileAPI } from '../services/api';
 import toast from 'react-hot-toast';
 import NotificationBell from './NotificationBell';
+import ThemeToggle from './ThemeToggle';
 
 const ROLE_NAV = {
   admin: [
@@ -81,6 +82,7 @@ export default function Header() {
         {user ? (
           <div className="flex items-center gap-2">
             <NotificationBell />
+            <ThemeToggle />
             <div className="relative" ref={menuRef}>
             <button
               type="button"
@@ -152,12 +154,15 @@ export default function Header() {
           </div>
           </div>
         ) : (
-          <Link
-            to="/login"
-            className="rounded-btn bg-accent px-4 py-2 text-sm font-medium text-white transition-colors hover:bg-accent/90"
-          >
-            Login
-          </Link>
+          <div className="flex items-center gap-2">
+            <ThemeToggle />
+            <Link
+              to="/login"
+              className="rounded-btn bg-accent px-4 py-2 text-sm font-medium text-white transition-colors hover:bg-accent/90"
+            >
+              Login
+            </Link>
+          </div>
         )}
       </div>
     </header>

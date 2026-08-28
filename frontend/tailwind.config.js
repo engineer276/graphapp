@@ -23,28 +23,28 @@ module.exports = {
           'container-high': '#e2e8f0',
           variant: '#cbd5e1',
         },
-        // Dark design system (GraphGen Studio) — shared app-wide tokens
-        night: {
-          DEFAULT: '#0F1220',
-          surface: '#161A2C',
-          elevated: '#1C2138',
-        },
-        edge: {
-          subtle: 'rgba(255, 255, 255, 0.08)',
-          DEFAULT: 'rgba(255, 255, 255, 0.12)',
-        },
-        accent: {
-          DEFAULT: '#4F9DFF',
-          teal: '#22D3EE',
-        },
-        success: '#34D399',
-        danger: '#F87171',
-        warning: '#FBBF24',
-        ink: {
-          DEFAULT: '#F3F4F6',
-          soft: '#9CA3AF',
-          muted: '#6B7280',
-        },
+          // Tokens resolve from CSS variables so one [data-theme] flip re-themes the whole app (see index.css).
+          night: {
+            DEFAULT: 'rgb(var(--c-night) / <alpha-value>)',
+            surface: 'rgb(var(--c-night-surface) / <alpha-value>)',
+            elevated: 'rgb(var(--c-night-elevated) / <alpha-value>)',
+          },
+          edge: {
+            subtle: 'var(--c-edge-subtle)',
+            DEFAULT: 'var(--c-edge)',
+          },
+          accent: {
+            DEFAULT: 'rgb(var(--c-accent) / <alpha-value>)',
+            teal: 'rgb(var(--c-accent-teal) / <alpha-value>)',
+          },
+          success: 'rgb(var(--c-success) / <alpha-value>)',
+          danger: 'rgb(var(--c-danger) / <alpha-value>)',
+          warning: 'rgb(var(--c-warning) / <alpha-value>)',
+          ink: {
+            DEFAULT: 'rgb(var(--c-ink) / <alpha-value>)',
+            soft: 'rgb(var(--c-ink-soft) / <alpha-value>)',
+            muted: 'rgb(var(--c-ink-muted) / <alpha-value>)',
+          },
       },
       fontFamily: {
         sans: ['Inter', 'ui-sans-serif', 'system-ui', 'sans-serif'],
