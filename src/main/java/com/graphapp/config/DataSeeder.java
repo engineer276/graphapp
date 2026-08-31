@@ -4,13 +4,17 @@ import com.graphapp.model.*;
 import com.graphapp.repository.AlgorithmDefinitionRepository;
 import com.graphapp.repository.UserRepository;
 import lombok.RequiredArgsConstructor;
+import lombok.extern.slf4j.Slf4j;
+import org.springframework.beans.factory.annotation.Value;
 import org.springframework.boot.CommandLineRunner;
 import org.springframework.boot.autoconfigure.condition.ConditionalOnProperty;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Component;
 
+import java.security.SecureRandom;
 import java.util.List;
 
+@Slf4j
 @Component
 @RequiredArgsConstructor
 @ConditionalOnProperty(name = "app.seed-data.enabled", havingValue = "true", matchIfMissing = true)
@@ -19,6 +23,9 @@ public class DataSeeder implements CommandLineRunner {
     private final UserRepository userRepository;
     private final AlgorithmDefinitionRepository algorithmDefinitionRepository;
     private final PasswordEncoder passwordEncoder;
+
+    @Value("${ADMIN_DEFAULT_PASSWORD:}")
+    private String adminDefaultPassword;
 
     @Override
     public void run(String... args) {
@@ -34,11 +41,30 @@ public class DataSeeder implements CommandLineRunner {
                 .email("admin@graphapp.com")
                 .username("admin")
                 .displayName("Administrator")
-                .password(passwordEncoder.encode("Admin@123"))
+                .password(passwordEncoder.encode(resolveAdminPassword()))
                 .role(Role.ADMIN)
                 .status(UserStatus.ACTIVE)
                 .build();
         userRepository.save(admin);
+    }
+
+    private String resolveAdminPassword() {
+        if (adminDefaultPassword == null || adminDefaultPassword.isBlank()) {
+            String generated = generateSecurePassword();
+            log.warn("ADMIN_DEFAULT_PASSWORD is not set; generated admin password (save this): {}", generated);
+            return generated;
+        }
+        return adminDefaultPassword;
+    }
+
+    private String generateSecurePassword() {
+        String chars = "ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789!@#$%";
+        SecureRandom random = new SecureRandom();
+        StringBuilder sb = new StringBuilder(16);
+        for (int i = 0; i < 16; i++) {
+            sb.append(chars.charAt(random.nextInt(chars.length())));
+        }
+        return sb.toString();
     }
 
     private void seedBuiltinAlgorithms() {
@@ -63,7 +89,7 @@ public class DataSeeder implements CommandLineRunner {
                         "O(2^V)", List.of("UNDIRECTED"), VisualizationType.FINAL_SUBGRAPH),
                 builtin("graphcoloring", "Graph Coloring", "Graph Coloring", "O(2^V) heuristic",
                         "O(V)", List.of("UNDIRECTED"), VisualizationType.COLORING_ASSIGNMENT),
-                builtin("louvain", "Louvain Community Detection", "Community Detection", "O(E)",
+                builtin("louvain", "Label Propagation Community Detection", "Community Detection", "O(E)",
                         "O(V)", List.of("UNDIRECTED"), VisualizationType.COMMUNITY_CLUSTER)
         );
 

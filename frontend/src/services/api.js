@@ -83,6 +83,7 @@ export const algorithmAPI = {
 
 export const userAPI = {
   list: (params) => api.get('/admin/users', { params }),
+  getById: (id) => api.get(`/admin/users/${id}`),
   updateRole: (id, role) => api.patch(`/admin/users/${id}/role`, { role }),
   updateStatus: (id, status) => api.patch(`/admin/users/${id}/status`, { status }),
   delete: (id) => api.delete(`/admin/users/${id}`),

@@ -18,7 +18,7 @@ const COMPLEXITY = {
   'Prim': 'O(E log V)',
   'PageRank': 'O(V + E) · iters',
   'Bounded-Degree Graph Coloring': 'O(V + E)',
-  'Louvain Community Detection': 'O(E log V)',
+  'Label Propagation Community Detection': 'O(V + E) · iters',
   'CC++': 'O(n³)',
 };
 

@@ -10,6 +10,8 @@ import java.io.InputStreamReader;
 import java.nio.charset.StandardCharsets;
 import java.util.Base64;
 import java.util.concurrent.TimeUnit;
+import java.nio.file.Files;
+import java.nio.file.Path;
 
 /**
  * Shared engine that executes user-submitted code inside a per-language sandbox Docker container.
@@ -35,7 +37,7 @@ public class SandboxExecutionEngine {
      */
     public SandboxResult executeInSandbox(String sourceCode, String language, String input) {
         long start = System.currentTimeMillis();
-
+        String cidFile = null;
         try {
             String lang = language.toLowerCase();
             String image = "graph-sandbox-" + lang + ":latest";
@@ -48,6 +50,9 @@ public class SandboxExecutionEngine {
 
             String shellCmd = buildSandboxCommand(lang, fileName, b64Code, b64Input);
 
+            Path cidPath = Files.createTempFile("sandbox-", ".cid");
+            cidFile = cidPath.toString();
+
             if (log.isDebugEnabled()) {
                 log.debug("Sandbox exec [{}]: image={}, codeSize={}, hasInput={}",
                         language, image, sourceCode.length(), !b64Input.isEmpty());
@@ -56,9 +61,16 @@ public class SandboxExecutionEngine {
             String[] dockerArgs = {
                     "docker", "run", "--rm",
                     "--memory", memoryLimit,
+                    "--memory-swap", memoryLimit,
                     "--cpus", "1",
                     "--network", "none",
                     "--pids-limit", "128",
+                    "--cap-drop", "ALL",
+                    "--read-only",
+                    "--tmpfs", "/tmp:rw,size=64m,mode=1777",
+                    "--security-opt", "no-new-privileges",
+                    "--user", "1000:1000",
+                    "--cidfile", cidFile,
                     "--entrypoint", "sh",
                     image,
                     "-c", shellCmd
@@ -71,6 +83,7 @@ public class SandboxExecutionEngine {
             long elapsed = System.currentTimeMillis() - start;
 
             if (!finished) {
+                killSandboxContainer(cidFile);
                 process.destroyForcibly();
                 log.warn("Sandbox execution timed out after {}s for language '{}'", timeoutSeconds, language);
                 return SandboxResult.builder()
@@ -86,7 +99,7 @@ public class SandboxExecutionEngine {
             String stderr = readAll(process.getErrorStream());
 
             if (log.isDebugEnabled()) {
-                log.debug("Sandbox result [{}]: exitCode={}, stdoutSize={}, stderrSize={}",
+                log.debug("Sandbox result [{}]: exitCode={}, stdoutSize={}, stderrLength={}",
                         language, exitCode, stdout.length(), stderr.length());
             }
 
@@ -116,6 +129,26 @@ public class SandboxExecutionEngine {
                     .success(false)
                     .error("Execution error: " + e.getMessage())
                     .build();
+        } finally {
+            if (cidFile != null) {
+                try {
+                    Files.deleteIfExists(Path.of(cidFile));
+                } catch (IOException ignored) {
+                    // best-effort cleanup of cidfile
+                }
+            }
+        }
+    }
+
+    private void killSandboxContainer(String cidFile) {
+        try {
+            String cid = Files.readString(Path.of(cidFile)).trim();
+            if (!cid.isEmpty()) {
+                new ProcessBuilder("docker", "kill", cid).start().waitFor();
+                new ProcessBuilder("docker", "rm", "-f", cid).start().waitFor();
+            }
+        } catch (IOException | InterruptedException e) {
+            log.warn("Failed to stop sandbox container from cidfile {}: {}", cidFile, e.getMessage());
         }
     }
 

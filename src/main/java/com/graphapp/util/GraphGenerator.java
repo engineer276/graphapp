@@ -136,7 +136,7 @@ public class GraphGenerator {
         while (graph.getEdges().size() < targetEdges && attempts > 0) {
             Vertex from = getRandomElement(graph.getVertices());
             Vertex to = getRandomElement(graph.getVertices());
-            if (!from.equals(to) && edgeExists(graph, from, to)) {
+            if (!from.equals(to) && !edgeExists(graph, from, to)) {
                 addEdge(graph, from, to, request);
             }
             attempts--;
@@ -265,8 +265,11 @@ public class GraphGenerator {
                     to = getRandomElement(vertices);
                     guard++;
                 } while ((to.equals(from) || edgeExists(graph, from, to)) && guard < 10);
-                if (!to.equals(from) && edgeExists(graph, from, to)) {
+                if (!to.equals(from) && !edgeExists(graph, from, to)) {
                     addEdge(graph, from, to, request);
+                } else {
+                    // no valid rewire target found within the guard budget: keep the lattice edge
+                    addEdge(graph, edge.getSource(), edge.getTarget(), request);
                 }
             } else {
                 addEdge(graph, edge.getSource(), edge.getTarget(), request);
@@ -354,10 +357,10 @@ public class GraphGenerator {
             boolean reverseDirection = graph.getType() == GraphType.UNDIRECTED &&
                     edge.getSource().equals(to) && edge.getTarget().equals(from);
             if (sameDirection || reverseDirection) {
-                return false;
+                return true;
             }
         }
-        return true;
+        return false;
     }
 
     /**

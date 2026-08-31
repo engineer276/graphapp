@@ -34,7 +34,7 @@ public class AlgorithmController {
     private final MaxCliqueService maxCliqueService;
     private final PageRankService pageRankService;
     private final GraphColoringService graphColoringService;
-    private final LouvainCommunityService louvainCommunityService;
+    private final LabelPropagationCommunityService labelPropagationCommunityService;
     private final TraversalService traversalService;
     private final ConstrainedClusteringService constrainedClusteringService;
     private final AlgorithmExecutionDispatcher algorithmExecutionDispatcher;
@@ -147,10 +147,10 @@ public class AlgorithmController {
     @PostMapping("/pagerank")
     @Operation(summary = "Calculate PageRank", description = "Calculate PageRank scores for all vertices")
     public ResponseEntity<AlgorithmResult> pageRank(@Valid @RequestBody AlgorithmRequest request) {
-        Double dampingFactor = request.getParameters() != null ?
-                (Double) request.getParameters().get("dampingFactor") : null;
-        Integer maxIterations = request.getParameters() != null ?
-                (Integer) request.getParameters().get("maxIterations") : null;
+        Double dampingFactor = request.getParameters() != null
+                && request.getParameters().get("dampingFactor") instanceof Number n ? n.doubleValue() : null;
+        Integer maxIterations = request.getParameters() != null
+                && request.getParameters().get("maxIterations") instanceof Number n ? n.intValue() : null;
 
         AlgorithmResult result = pageRankService.calculatePageRank(
                 request.getGraphId(),
@@ -163,8 +163,8 @@ public class AlgorithmController {
     @PostMapping("/pagerank/top")
     @Operation(summary = "Find Most Important Vertices", description = "Find top N vertices by PageRank score")
     public ResponseEntity<AlgorithmResult> topImportantVertices(@Valid @RequestBody AlgorithmRequest request) {
-        Integer topN = request.getParameters() != null ?
-                (Integer) request.getParameters().get("topN") : 10;
+        Integer topN = request.getParameters() != null
+                && request.getParameters().get("topN") instanceof Number n ? n.intValue() : 10;
 
         AlgorithmResult result = pageRankService.findMostImportantVertices(
                 request.getGraphId(),
@@ -187,9 +187,9 @@ public class AlgorithmController {
     }
 
     @PostMapping("/louvain-community")
-    @Operation(summary = "Louvain Community Detection", description = "Detect communities using simplified Louvain modularity")
+    @Operation(summary = "Label Propagation Community Detection", description = "Detect communities using label propagation")
     public ResponseEntity<AlgorithmResult> louvain(@Valid @RequestBody AlgorithmRequest request) {
-        AlgorithmResult result = louvainCommunityService.detect(request.getGraphId());
+        AlgorithmResult result = labelPropagationCommunityService.detect(request.getGraphId());
         return ResponseEntity.ok(withVisualizationType(result, "louvain"));
     }
 

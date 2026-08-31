@@ -40,15 +40,24 @@ public class QualityMetricDescriptor {
                 r -> Double.valueOf(r.getStatistics() != null
                         && r.getStatistics().get("maxCliqueSize") instanceof Number n ? n.doubleValue() : 0)));
         map.put("GRAPH_COLORING", new QualityMetricSpec("Colors Used", BetterIs.LOWER,
-                r -> Double.valueOf((r.getStatistics() != null
-                        && r.getStatistics().get("colorCount") instanceof Number n) ? n.doubleValue()
-                        : (r.getStatistics().get("chromaticNumber") instanceof Number n2 ? n2.doubleValue() : 0))));
+                r -> {
+                    Map<String, Object> s = r.getStatistics();
+                    if (s == null) return 0.0;
+                    if (s.get("colorCount") instanceof Number n) return n.doubleValue();
+                    if (s.get("chromaticNumber") instanceof Number n2) return n2.doubleValue();
+                    return 0.0;
+                }));
         map.put("COMMUNITY_DETECTION", new QualityMetricSpec("Community Count", BetterIs.DESCRIPTIVE,
                 r -> Double.valueOf(r.getStatistics() != null
                         && r.getStatistics().get("communityCount") instanceof Number n ? n.doubleValue() : 0)));
         map.put("CONSTRAINT_PROGRAMMING", new QualityMetricSpec("Solved", BetterIs.HIGHER,
-                r -> Double.valueOf(r.getResult() instanceof Map<?, ?> m
-                        && Boolean.TRUE.equals(m.get("solved")) ? 1.0 : 0.0)));
+                r -> {
+                    Object res = r.getResult();
+                    if (res instanceof Map<?, ?> m && Boolean.TRUE.equals(m.get("solved"))) return 1.0;
+                    if (res instanceof com.fasterxml.jackson.databind.JsonNode jn
+                            && jn.has("solved") && jn.get("solved").asBoolean()) return 1.0;
+                    return 0.0;
+                }));
         map.put("CONSTRAINED_CLUSTERING", new QualityMetricSpec("Cluster Count", BetterIs.DESCRIPTIVE,
                 r -> Double.valueOf(r.getStatistics() != null
                         && r.getStatistics().get("clusterCount") instanceof Number n ? n.doubleValue() : 0)));

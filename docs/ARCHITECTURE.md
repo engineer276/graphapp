@@ -29,7 +29,7 @@ domain (`Graph`/`Vertex`/`Edge`) chuyển đổi qua `util/JGraphTConverter`.
 ```
 ┌──────────────────────────────────────────────────────────────────────┐
 │                         Frontend (Vite + React 18)                   │
-│  Pages (Login, GraphBuilder, GraphViewer, AlgorithmLibrary,          │
+│  Pages (Login, GraphBuilder, GraphViewer,                            │
 │         Contributor: AlgorithmEditor/List, Admin: Dashboard/Review)  │
 │  Components: GraphCanvas (Cytoscape), ResultsViewer, PlaybackPanel,  │
 │              AlgorithmPanel, Monaco code editor, ExportToolbar        │
@@ -216,7 +216,12 @@ Dùng chung cho: chạy thuật toán contributed của user + `runTests` của 
 ## 8. Kiến trúc Frontend
 
 ### Stack
-React 18 + Vite 5, Tailwind CSS (config dark design system với token `night`/`accent`/`ink`), Zustand (state), Axios (HTTP), React Router 6. Alias `@` → `frontend/src`.
+React 18 + Vite 5, Tailwind CSS (design system dựa trên semantic tokens), Zustand (state), Axios (HTTP), React Router 6. Alias `@` → `frontend/src`.
+
+### Design system & theming
+- **Semantic tokens** — CSS variables trong `frontend/src/index.css`, map qua `frontend/tailwind.config.js`: `night` / `night-surface` / `night-elevated` (nền), `accent` / `accent-teal` (nhấn), `ink` / `ink-soft` / `ink-muted` (chữ), `edge` (viền), `success` / `danger` / `warning` (trạng thái), `admin` (vai admin). Mọi màu giao diện đi qua token — không hardcode hex hay Tailwind default palette (`slate`/`indigo`/`purple`…).
+- **Shared component classes** (`@layer components` trong `index.css`): `.card`, `.panel`, `.btn-primary/secondary/danger/ghost`, `.input-field`, `.label`, `.field-error`, `.badge` + `.badge-{user,contributor,admin,success,danger,warning,neutral}`; UI kit nhỏ trong `components/ui/` (`Button`, `Input`, `Checkbox`).
+- **Light/Dark** — mặc định dark; toggle qua thuộc tính `data-theme` trên `<html>` (`frontend/src/theme.js` + `ThemeToggle`), flip toàn bộ token. Focus ring và `prefers-reduced-motion` xử lý nhất quán.
 
 ### Thư viện trực quan
 - **Cytoscape** + `react-cytoscapejs` + `cytoscape-dagre` → vẽ đồ thị trong `GraphCanvas`.
@@ -227,7 +232,7 @@ React 18 + Vite 5, Tailwind CSS (config dark design system với token `night`/`
 
 ### Cấu trúc trang (theo vai)
 - **Public**: `PublicLanding`, `Login`, `Register`, `ForgotPassword`.
-| **User** (`pages/User/`): `UserLayout`, `GraphBuilder`, `GraphList`, `GraphViewer`, `GraphHistory`, `AlgorithmCompare` + `ProfilePage`, `ChangeRolePage`, `Notifications`, `AlgorithmLibrary`. |
+| **User** (`pages/User/`): `UserLayout`, `GraphBuilder`, `GraphList`, `GraphViewer`, `GraphHistory`, `AlgorithmCompare` + `ProfilePage`, `ChangeRolePage`, `Notifications`. |
 - **Contributor** (`pages/Contributor/`): `AlgorithmEditor` (Monaco), `AlgorithmList`.
 - **Admin** (`pages/Admin/`): `AdminLayout`, `Dashboard`, `UserManagement`, `UserDetail`, `AlgorithmApproval`, `AlgorithmReviewDetail`, `RoleRequests`.
 - `ProtectedRoute` guard theo role (dựa trên `authStore`).

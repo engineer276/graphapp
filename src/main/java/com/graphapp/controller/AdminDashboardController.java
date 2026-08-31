@@ -12,6 +12,8 @@ import lombok.RequiredArgsConstructor;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
 import org.springframework.http.ResponseEntity;
+import org.springframework.http.HttpStatus;
+import org.springframework.web.server.ResponseStatusException;
 import org.springframework.web.bind.annotation.*;
 
 import java.util.List;
@@ -43,9 +45,16 @@ public class AdminDashboardController {
     @GetMapping("/approvals")
     public ResponseEntity<Page<AlgorithmDefinitionDTO>> listApprovals(
             @RequestParam(required = false) String status, Pageable pageable) {
-        ApprovalStatus s = (status == null || status.isBlank())
-                ? ApprovalStatus.PENDING_REVIEW
-                : ApprovalStatus.valueOf(status.toUpperCase());
+        ApprovalStatus s;
+        if (status == null || status.isBlank()) {
+            s = ApprovalStatus.PENDING_REVIEW;
+        } else {
+            try {
+                s = ApprovalStatus.valueOf(status.toUpperCase());
+            } catch (IllegalArgumentException e) {
+                throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "Invalid approval status: " + status);
+            }
+        }
         return ResponseEntity.ok(contributionService.listByStatus(s, pageable));
     }
 

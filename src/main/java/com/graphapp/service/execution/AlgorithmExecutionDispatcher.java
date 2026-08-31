@@ -14,7 +14,7 @@ import com.graphapp.model.Vertex;
 import com.graphapp.repository.AlgorithmDefinitionRepository;
 import com.graphapp.repository.GraphRepository;
 import com.graphapp.service.algorithm.GraphColoringService;
-import com.graphapp.service.algorithm.LouvainCommunityService;
+import com.graphapp.service.algorithm.LabelPropagationCommunityService;
 import com.graphapp.service.algorithm.MaxCliqueService;
 import com.graphapp.service.algorithm.MSTService;
 import com.graphapp.service.algorithm.PageRankService;
@@ -26,6 +26,8 @@ import org.springframework.stereotype.Service;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Map;
+import java.util.LinkedHashMap;
+import com.fasterxml.jackson.core.JsonProcessingException;
 import java.util.Optional;
 
 @Service
@@ -38,7 +40,7 @@ public class AlgorithmExecutionDispatcher {
     private final MaxCliqueService maxCliqueService;
     private final PageRankService pageRankService;
     private final GraphColoringService graphColoringService;
-    private final LouvainCommunityService louvainCommunityService;
+    private final LabelPropagationCommunityService labelPropagationCommunityService;
     private final TraversalService traversalService;
     private final CodeExecutionService codeExecutionService;
     private final CPSolverService cpsolverService;
@@ -51,7 +53,7 @@ public class AlgorithmExecutionDispatcher {
             MaxCliqueService maxCliqueService,
             PageRankService pageRankService,
             GraphColoringService graphColoringService,
-            LouvainCommunityService louvainCommunityService,
+            LabelPropagationCommunityService labelPropagationCommunityService,
             TraversalService traversalService,
             CodeExecutionService codeExecutionService,
             CPSolverService cpsolverService) {
@@ -62,7 +64,7 @@ public class AlgorithmExecutionDispatcher {
         this.maxCliqueService = maxCliqueService;
         this.pageRankService = pageRankService;
         this.graphColoringService = graphColoringService;
-        this.louvainCommunityService = louvainCommunityService;
+        this.labelPropagationCommunityService = labelPropagationCommunityService;
         this.traversalService = traversalService;
         this.codeExecutionService = codeExecutionService;
         this.cpsolverService = cpsolverService;
@@ -119,7 +121,7 @@ public class AlgorithmExecutionDispatcher {
                 int m = getInt(request.getParameters(), "m", 0);
                 result = graphColoringService.color(graphId, m > 0 ? m : null);
             }
-            case "louvain" -> result = louvainCommunityService.detect(graphId);
+            case "louvain" -> result = labelPropagationCommunityService.detect(graphId);
             case "cp-solver" -> result = cpsolverService.solve(graphId, request.getParameters());
             case "bfs" ->
                     result = traversalService.bfs(graphId, request.getSourceVertex());
@@ -325,46 +327,36 @@ public class AlgorithmExecutionDispatcher {
     }
 
     private String serializeGraph(Graph graph, String sourceVertex, String targetVertex) {
-        StringBuilder sb = new StringBuilder();
-        sb.append("{\"vertices\":[");
-        List<Vertex> vertices = graph.getVertices();
-        for (int i = 0; i < vertices.size(); i++) {
-            if (i > 0) {
-                sb.append(",");
-            }
-            // ADR-002: vertices are objects {id,label}; label used as both (sandbox contract)
-            String label = vertices.get(i).getLabel();
-            sb.append("{\"id\":\"").append(label).append("\",\"label\":\"").append(label).append("\"}");
+        Map<String, Object> root = new LinkedHashMap<>();
+        List<Map<String, Object>> vertices = new ArrayList<>();
+        for (Vertex v : graph.getVertices()) {
+            Map<String, Object> vm = new LinkedHashMap<>();
+            vm.put("id", v.getLabel());
+            vm.put("label", v.getLabel());
+            vertices.add(vm);
         }
-        sb.append("],\"edges\":[");
-        List<Edge> edges = graph.getEdges();
-        for (int i = 0; i < edges.size(); i++) {
-            if (i > 0) {
-                sb.append(",");
-            }
-            Edge e = edges.get(i);
-            sb.append("{\"from\":\"")
-                    .append(e.getSource().getLabel())
-                    .append("\",\"to\":\"")
-                    .append(e.getTarget().getLabel())
-                    .append("\"");
+        root.put("vertices", vertices);
+        List<Map<String, Object>> edges = new ArrayList<>();
+        for (Edge e : graph.getEdges()) {
+            Map<String, Object> em = new LinkedHashMap<>();
+            em.put("from", e.getSource().getLabel());
+            em.put("to", e.getTarget().getLabel());
             Double w = e.getWeight();
-            if (w != null) {
-                sb.append(",\"weight\":").append(w);
-            } else {
-                sb.append(",\"weight\":1.0"); // ponytail: null weight → 1.0, avoid NPE/"null"
-            }
-            sb.append("}");
+            em.put("weight", w != null ? w : 1.0);
+            edges.add(em);
         }
-        sb.append("]");
+        root.put("edges", edges);
         if (sourceVertex != null && !sourceVertex.isBlank()) {
-            sb.append(",\"source\":\"").append(sourceVertex).append("\"");
+            root.put("source", sourceVertex);
         }
         if (targetVertex != null && !targetVertex.isBlank()) {
-            sb.append(",\"target\":\"").append(targetVertex).append("\"");
+            root.put("target", targetVertex);
         }
-        sb.append("}");
-        return sb.toString();
+        try {
+            return new ObjectMapper().writeValueAsString(root);
+        } catch (JsonProcessingException e) {
+            throw new RuntimeException("Failed to serialize graph", e);
+        }
     }
 
     private double getDouble(Map<String, Object> params, String key, double fallback) {

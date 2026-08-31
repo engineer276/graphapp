@@ -51,7 +51,8 @@ public class SecurityConfig {
                 .sessionManagement(sm -> sm.sessionCreationPolicy(SessionCreationPolicy.STATELESS))
                 .authorizeHttpRequests(auth -> auth
                         .requestMatchers(
-                                "/api/auth/**",
+                                "/api/auth/login",
+                                "/api/auth/register",
                                 "/api/public/**",
                                 "/swagger-ui/**",
                                 "/swagger-ui.html",
@@ -59,12 +60,14 @@ public class SecurityConfig {
                                 "/api-docs/**",
                                 "/actuator/**")
                         .permitAll()
+                        .requestMatchers("/api/auth/**")
+                        .authenticated()
                         .requestMatchers("/api/admin/**").hasRole("ADMIN")
                         .requestMatchers("/api/contributor/**").hasAnyRole("CONTRIBUTOR", "ADMIN")
                         .requestMatchers("/api/user/algorithms/**").hasAnyRole("USER", "CONTRIBUTOR")
                         .requestMatchers(HttpMethod.GET, "/api/user/role-request").hasAnyRole("USER", "CONTRIBUTOR")
                         .requestMatchers("/api/user/graphs/**").hasAnyRole("USER", "CONTRIBUTOR", "ADMIN")
-                        .requestMatchers("/api/user/**").hasRole("USER")
+                        .requestMatchers("/api/user/**").hasAnyRole("USER", "CONTRIBUTOR")
                         .anyRequest().authenticated())
                 .exceptionHandling(eh -> eh
                         .authenticationEntryPoint(authenticationEntryPoint())

@@ -13,7 +13,7 @@ import com.graphapp.repository.GraphRepository;
 import com.graphapp.service.BuiltinAlgorithmRegistry;
 import com.graphapp.service.algorithm.ConstrainedClusteringService;
 import com.graphapp.service.algorithm.GraphColoringService;
-import com.graphapp.service.algorithm.LouvainCommunityService;
+import com.graphapp.service.algorithm.LabelPropagationCommunityService;
 import com.graphapp.service.algorithm.MSTService;
 import com.graphapp.service.algorithm.MaxCliqueService;
 import com.graphapp.service.algorithm.PageRankService;
@@ -68,7 +68,7 @@ class AlgorithmCompareIntegrationTest {
     @MockBean private MaxCliqueService maxCliqueService;
     @MockBean private PageRankService pageRankService;
     @MockBean private GraphColoringService graphColoringService;
-    @MockBean private LouvainCommunityService louvainCommunityService;
+    @MockBean private LabelPropagationCommunityService labelPropagationCommunityService;
     @MockBean private TraversalService traversalService;
     @MockBean private ConstrainedClusteringService constrainedClusteringService;
 

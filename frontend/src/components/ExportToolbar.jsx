@@ -2,6 +2,9 @@ import React from 'react';
 import { toast } from 'react-hot-toast';
 import { FileJson, FileText, Image, FileImage } from 'lucide-react';
 import { exportAPI } from '../services/api';
+import cytoscape from 'cytoscape';
+import cytoscapeSvg from 'cytoscape-svg';
+cytoscape.use(cytoscapeSvg);
 
 const downloadBlob = (blob, filename) => {
   const url = URL.createObjectURL(blob);

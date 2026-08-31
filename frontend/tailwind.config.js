@@ -40,6 +40,7 @@ module.exports = {
           success: 'rgb(var(--c-success) / <alpha-value>)',
           danger: 'rgb(var(--c-danger) / <alpha-value>)',
           warning: 'rgb(var(--c-warning) / <alpha-value>)',
+          admin: 'rgb(var(--c-admin) / <alpha-value>)',
           ink: {
             DEFAULT: 'rgb(var(--c-ink) / <alpha-value>)',
             soft: 'rgb(var(--c-ink-soft) / <alpha-value>)',

@@ -44,6 +44,9 @@ public class AuthService {
     }
 
     public AuthResponse register(RegisterRequest request) {
+        if (request.getEmail() == null || request.getEmail().isBlank() || !request.getEmail().contains("@")) {
+            throw new IllegalArgumentException("A valid email containing '@' is required");
+        }
         if (userRepository.findByEmail(request.getEmail()).isPresent()) {
             throw new IllegalArgumentException("Email already registered");
         }

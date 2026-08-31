@@ -18,8 +18,8 @@ public class ConstrainedClusteringService {
     private final GraphRepository graphRepository;
 
     public AlgorithmResult cluster(Long graphId, Long cannotLinkGraphId) {
+        long start = System.currentTimeMillis();
         try {
-            long start = System.currentTimeMillis();
             com.graphapp.model.Graph graph = graphRepository.findById(graphId)
                     .orElseThrow(() -> new RuntimeException("Graph not found: " + graphId));
 
@@ -107,7 +107,7 @@ public class ConstrainedClusteringService {
             log.error("Error running CC++ clustering on graph {}", graphId, e);
             return AlgorithmResult.builder()
                     .algorithmName("CC++")
-                    .executionTimeMs(0L)
+                    .executionTimeMs(System.currentTimeMillis() - start)
                     .success(false)
                     .errorMessage(e.getMessage())
                     .source("BUILTIN")

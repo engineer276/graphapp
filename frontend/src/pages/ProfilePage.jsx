@@ -7,15 +7,15 @@ import { profileAPI } from '../services/api';
 import NotificationBell from '../components/NotificationBell';
 
 const ROLE_STYLES = {
-  admin: 'bg-[#a78bfa]/15 text-[#a78bfa] border-[#a78bfa]/50',
+  admin: 'bg-admin/15 text-admin border-admin/50',
   contributor: 'bg-accent-teal/15 text-accent-teal border-accent-teal/50',
   user: 'bg-success/15 text-success border-success/50',
 };
 
 const STATUS_ICONS = {
-  active: <CheckCircle className="h-3.5 w-3.5 text-green-400" />,
-  inactive: <XCircle className="h-3.5 w-3.5 text-red-400" />,
-  suspended: <Clock className="h-3.5 w-3.5 text-yellow-400" />,
+  active: <CheckCircle className="h-3.5 w-3.5 text-success" />,
+  inactive: <XCircle className="h-3.5 w-3.5 text-danger" />,
+  suspended: <Clock className="h-3.5 w-3.5 text-warning" />,
 };
 
 export default function ProfilePage() {
@@ -128,7 +128,7 @@ export default function ProfilePage() {
                 Status
               </label>
               <span className="inline-flex items-center gap-1.5 rounded-full bg-night px-3 py-1 text-xs font-medium text-ink-soft">
-                {STATUS_ICONS[user?.status] || <CheckCircle className="h-3.5 w-3.5 text-green-400" />}
+                {STATUS_ICONS[(user?.status || '').toLowerCase()] || <CheckCircle className="h-3.5 w-3.5 text-green-400" />}
                 {user?.status || 'active'}
               </span>
             </div>

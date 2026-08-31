@@ -21,7 +21,7 @@ import java.util.TreeSet;
 @Service
 @RequiredArgsConstructor
 @Slf4j
-public class LouvainCommunityServiceImpl implements LouvainCommunityService {
+public class LabelPropagationCommunityServiceImpl implements LabelPropagationCommunityService {
 
     private static final int STEPS_MAX_VERTICES = 64;
 
@@ -30,6 +30,7 @@ public class LouvainCommunityServiceImpl implements LouvainCommunityService {
 
     @Override
     public AlgorithmResult detect(Long graphId) {
+        long start = System.currentTimeMillis();
         try {
             com.graphapp.model.Graph graph = graphRepository.findById(graphId)
                     .orElseThrow(() -> new RuntimeException("Graph not found: " + graphId));
@@ -52,8 +53,8 @@ public class LouvainCommunityServiceImpl implements LouvainCommunityService {
             stats.put("vertexCount", communities.size());
 
             return AlgorithmResult.builder()
-                    .algorithmName("Louvain Community Detection")
-                    .executionTimeMs(0L)
+                    .algorithmName("Label Propagation Community Detection")
+                    .executionTimeMs(System.currentTimeMillis() - start)
                     .result(result)
                     .statistics(stats)
                     .steps(steps.isEmpty() ? null : steps)
@@ -63,8 +64,8 @@ public class LouvainCommunityServiceImpl implements LouvainCommunityService {
         } catch (Exception e) {
             log.error("Error detecting communities for graph {}", graphId, e);
             return AlgorithmResult.builder()
-                    .algorithmName("Louvain Community Detection")
-                    .executionTimeMs(0L)
+                    .algorithmName("Label Propagation Community Detection")
+                    .executionTimeMs(System.currentTimeMillis() - start)
                     .success(false)
                     .errorMessage(e.getMessage())
                     .source("BUILTIN")
