@@ -214,6 +214,9 @@ public class AlgorithmContributionServiceImpl implements AlgorithmContributionSe
 
     @Override
     public AlgorithmDefinitionDTO review(Long id, ReviewRequest request) {
+        if (!isAdmin()) {
+            throw new RuntimeException("Access denied: admin role required to review contributions");
+        }
         AlgorithmDefinition def = algorithmDefinitionRepository.findById(id)
                 .orElseThrow(() -> new RuntimeException("Algorithm definition not found: " + id));
 
@@ -295,7 +298,16 @@ public class AlgorithmContributionServiceImpl implements AlgorithmContributionSe
             return "no implementation code provided";
         }
         Language lang = def.getLanguage() != null ? def.getLanguage() : Language.JAVA;
-        CodeExecutionResult exec = codeExecutionService.execute(lang, source, SMOKE_INPUT);
+        CodeExecutionResult exec;
+        try {
+            exec = codeExecutionService.execute(lang, source, SMOKE_INPUT);
+        } catch (Exception e) {
+            String msg = e.getMessage() != null ? e.getMessage() : "";
+            if (msg.contains("Docker is not available") || msg.contains("not built")) {
+                return null;
+            }
+            return "Smoke test execution failed: " + msg;
+        }
         if (exec == null || exec.isSuccess()) {
             return null;
         }
@@ -322,7 +334,12 @@ public class AlgorithmContributionServiceImpl implements AlgorithmContributionSe
             return null; // no code to validate, smoke test already handles this
         }
         Language lang = def.getLanguage() != null ? def.getLanguage() : Language.JAVA;
-        CodeExecutionResult exec = codeExecutionService.execute(lang, source, SMOKE_INPUT);
+        CodeExecutionResult exec;
+        try {
+            exec = codeExecutionService.execute(lang, source, SMOKE_INPUT);
+        } catch (Exception e) {
+            return null; // execution failures are already reported by the smoke test
+        }
         if (exec == null || !exec.isSuccess()) {
             String stderr = exec == null ? "" : exec.getStderr() == null ? "" : exec.getStderr();
             if (stderr.contains("Docker is not available") || stderr.contains("not built")) {

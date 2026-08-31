@@ -1,4 +1,13 @@
 # AGENTS.md
+## MCP-FIRST — áp dụng cho MỌI task (không chỉ task sửa code)
+Trước khi đọc hoặc sửa BẤT KỲ file code nào trong repo này, làm theo quy trình:
+1. Đầu mỗi task: gọi `mcp__serena_initial_instructions`.
+2. Đọc context kiến trúc: gọi `mcp__codegraph_explore` (thay vì `read`/`grep` nguyên file).
+3. Định sửa symbol: gọi `mcp__gitnexus_impact({target, direction:"upstream"})` xem blast radius; dừng nếu HIGH/CRITICAL.
+4. Chỉ dùng `read`/`grep` native cho file NGOÀI phạm vi 2 tool trên: `.md`, config, log, binary, hoặc file <5 và đã biết chính xác path.
+5. Trước commit: `mcp__gitnexus_detect_changes()`.
+
+**Why:** codebase lớn (20 model, 11 controller, ~5000 symbol). Đọc trực tiếp bằng `read`/`grep` bỏ sót quan hệ symbol/dependency/execution-flow mà CodeGraph + GitNexus đã index — dễ sửa sai chỗ, gãy callsite. MCP trả context chính xác, rẻ và nhanh hơn.
 
 Compact guidance for agents working in this repo. Verify against code before acting; the README is partly stale (see below).
 
@@ -88,7 +97,7 @@ giải thích kiến trúc, review thuần đọc...) — không chỉ riêng ta
 4. **Khi đọc/ghi file thực tế**: dùng `codegraph_explore` (CodeGraph) làm
    nguồn đọc chính; sửa file bằng tool Serena (`find_symbol`,
    `replace_symbol_body`, `insert_after_symbol`...), không dùng
-   `read/write/edit` gốc của OpenCode (đã tắt qua config).
+   `read/write/edit` gốc của OpenCode (theo quy tắc MCP-first ở đầu file, ưu tiên Serena/CodeGraph).
    - **Ngoại lệ vẫn giữ nguyên**: phạm vi nhỏ (dưới ~5 file) và đã biết chính
      xác path → được phép đọc thẳng bằng `read` hoặc Serena `find_symbol`,
      không bắt buộc gọi CodeGraph/GitNexus riêng cho bước đọc này (xem lại
@@ -97,10 +106,12 @@ giải thích kiến trúc, review thuần đọc...) — không chỉ riêng ta
 
 ## Quy tắc Serena MCP — toàn quyền file, không còn qua tool gốc OpenCode
 
-- Tool `read`, `write`, `edit`, `glob`, `grep`, `list` gốc của OpenCode đã bị
-  TẮT HOÀN TOÀN qua config (`tools: {...: false}`). Mọi thao tác đọc/tìm/sửa/
-  tạo file — bất kể loại file nào (Java, JS/TS, config, docs...) — BẮT BUỘC đi
-  qua tool của Serena: `read_file`, `create_text_file`, `list_dir`, `find_file`,
+- **Lưu ý thực tế:** omp 18.0.10 không tắt native tool `read`/`write`/`edit`/
+  `glob`/`grep` qua config (không có key `tools` disable) — chúng vẫn bật. Quy
+  tắc MCP-first ở đầu file là quy trình BẮT BUỘC: agent không được lờ đi để xài
+  native tool. Mọi thao tác đọc/tìm/sửa/ tạo file code (Java, JS/TS, config,
+  docs...) — BẮT BUỘC ưu tiên tool của Serena: `read_file`, `create_text_file`,
+  `list_dir`, `find_file`,
   `search_for_pattern`, `get_symbols_overview`, `find_symbol`,
   `find_referencing_symbols`, `find_implementations`, `replace_symbol_body`,
   `insert_after_symbol`, `insert_before_symbol`, `replace_content`,
@@ -121,6 +132,39 @@ giải thích kiến trúc, review thuần đọc...) — không chỉ riêng ta
 - File không phải dạng text (ảnh, PDF, binary, media, font, archive...) → Serena
   không đọc được nội dung — dùng khả năng đọc/xem trực tiếp của model (multimodal)
   thay vì gọi tool Serena cho các file này.
+
+## CÁCH ÉP BUỘC MCP-FIRST (đã xác minh thực tế)
+
+- **Nguyên nhân gốc:** omp 18.0.11 KHÔNG có config key nào để tắt native
+  `read`/`write`/`edit`/`glob`/`grep` (schema `omp config list` chỉ có
+  `glob.enabled`/`grep.enabled`/`bash.enabled`). `omp config set tools` →
+  "Unknown setting". "MCP-first" chỉ là quy ước mềm ở trên → agent tự chọn và
+  hay lờ đi để xài native tool. Không có cơ chế config/CLI bền vững ép ưu tiên MCP.
+- **Lever đã chạy thực tế (khi gọi omp thủ công):** cờ `--tools=<list>` lọc Tool
+  Inventory native. Test `omp --tools=read,grep` → native chỉ còn `read`+`grep`,
+  TOÀN BỘ 47 device `xd://mcp__*` (Serena/CodeGraph/GitNexus) vẫn SỐNG (tool
+  `write` còn lại chỉ là executor của `xd://`, không phải file writer);
+  `edit`/`write`/`glob`/`bash` native đều bị gỡ.
+- **Quan trọng — tại sao KHÔNG tự động được qua wrapper:** Orca (app chạy omp)
+  khởi chạy omp bằng ĐƯỜNG DẪN TUYỆT ĐỐI (`C:\Users\Hieu\.bun\bin\omp.exe`) và
+  PATH của process omp KHÔNG chứa `.local\bin`. Do đó mọi wrapper PATH / function
+  `$PROFILE` / `--config` overlay đều bị bỏ qua — omp gốc vẫn chạy. Đã xác minh:
+  process omp đang chạy có PATH thiếu `.local\bin`, và `omp.exe` bị khóa (đang
+  dùng) nên không thay thế trực tiếp được (còn bị Orca ghi đè khi relaunch).
+- **Cách ÉP BUỘC TỰ ĐỘNG DUY NHẤT (prompt-level):** vì không chặn được native
+  tool ở tầng harness, quy tắc dưới đây là cơ chế tự động duy nhất có hiệu lực —
+  agent PHẢI tuân theo trên mọi task, không cần gõ cờ:
+  - Trên code đã index (Java/JS/TS, config, docs, `.md`): native `read`/`write`/
+    `edit`/`glob`/`grep` BỊ CẤM. Mọi đọc/tìm/sửa PHẢI qua `xd://mcp__serena_*` /
+    `xd://mcp__codegraph_*` / `xd://mcp__gitnexus_*`.
+  - Chỉ dùng native khi: file không phải text (ảnh/PDF/binary), hoặc file nằm
+    ngoài phạm vi 2 tool index (log, `.git`, build output) và đã biết chính xác path.
+  - Nếu task bắt buộc cần `bash` (build/test/git — Serena `execute_shell_command`
+    đã bị loại), dùng native `bash`; đây là trường hợp duy nhất native được phép.
+- **Dành cho người dùng (tùy chọn, chỉ khi gọi omp từ terminal tay):** để tự động
+  cả khi mở terminal riêng, thêm `set PATH=C:\Users\Hieu\.local\bin;%PATH%` trước
+  mỗi lời gọi `omp` (wrapper tại `.local\bin/omp` sẽ chèn `--tools=read,grep`).
+  Không áp dụng được cho phiên omp do Orca khởi tạo.
 
 ## GitNexus + CodeGraph — chia vai bổ trợ
 
@@ -204,7 +248,7 @@ Repo này được index bởi CodeGraph (`.codegraph/` tồn tại).
 <!-- gitnexus:start -->
 # GitNexus — Code Intelligence
 
-This project is indexed by GitNexus as **graphapp** (4842 symbols, 9806 relationships, 300 execution flows). Use the GitNexus MCP tools to understand code, assess impact, and navigate safely.
+This project is indexed by GitNexus as **graphapp** (4844 symbols, 9814 relationships, 300 execution flows). Use the GitNexus MCP tools to understand code, assess impact, and navigate safely.
 
 > Index stale? Run `node .gitnexus/run.cjs analyze` from the project root — it auto-selects an available runner. No `.gitnexus/run.cjs` yet? `npx gitnexus analyze` (npm 11 crash → `npm i -g gitnexus`; #1939).
 

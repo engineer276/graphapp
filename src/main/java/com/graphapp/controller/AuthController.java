@@ -34,6 +34,7 @@ public class AuthController {
         return ResponseEntity.ok(authService.register(request));
     }
 
+    @PreAuthorize("isAuthenticated()")
     @GetMapping("/me")
     public ResponseEntity<UserDTO> me() {
         String email = SecurityContextHolder.getContext().getAuthentication().getName();
@@ -48,6 +49,7 @@ public class AuthController {
         return ResponseEntity.ok().build();
     }
 
+    @PreAuthorize("isAuthenticated()")
     @PutMapping("/profile")
     public ResponseEntity<UserDTO> updateProfile(@Valid @RequestBody UpdateProfileRequest request) {
         String email = SecurityContextHolder.getContext().getAuthentication().getName();

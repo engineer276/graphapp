@@ -153,7 +153,7 @@ class GraphColoringServiceImplTest {
 
 }
 
-class LouvainCommunityServiceImplTest {
+class LabelPropagationCommunityServiceImplTest {
 
     private Graph<String, DefaultEdge> twoTriangles() {
         Graph<String, DefaultEdge> g = new DefaultUndirectedGraph<>(DefaultEdge.class);
@@ -171,7 +171,7 @@ class LouvainCommunityServiceImplTest {
 
     @Test
     void separatesDisconnectedComponents() {
-        Map<String, Integer> comm = new LouvainCommunityServiceImpl(null, null).detectCommunities(twoTriangles());
+        Map<String, Integer> comm = new LabelPropagationCommunityServiceImpl(null, null).detectCommunities(twoTriangles());
         Set<Integer> communities = new HashSet<>(comm.values());
         assertEquals(2, communities.size());
         assertEquals(comm.get("A"), comm.get("B"));
@@ -190,7 +190,7 @@ class LouvainCommunityServiceImplTest {
         g.addEdge("B", "C");
         g.addEdge("C", "A");
         g.addEdge("A", "H");
-        Map<String, Integer> comm = new LouvainCommunityServiceImpl(null, null).detectCommunities(g);
+        Map<String, Integer> comm = new LabelPropagationCommunityServiceImpl(null, null).detectCommunities(g);
         assertEquals(comm.get("A"), comm.get("B"));
         assertEquals(comm.get("B"), comm.get("C"));
         // Fixture converges to a SINGLE community ({0}); assert the consecutive-ID
@@ -202,7 +202,7 @@ class LouvainCommunityServiceImplTest {
 
     @Test
     void recordsCommunityAssignmentSteps() {
-        LouvainCommunityServiceImpl svc = new LouvainCommunityServiceImpl(null, null);
+        LabelPropagationCommunityServiceImpl svc = new LabelPropagationCommunityServiceImpl(null, null);
         List<AlgorithmStep> steps = new ArrayList<>();
         svc.detectCommunities(twoTriangles(), steps);
         assertFalse(steps.isEmpty());
@@ -213,7 +213,7 @@ class LouvainCommunityServiceImplTest {
 
     @Test
     void nonContiguousLabelsAreRemapped() {
-        Map<String, Integer> comm = new LouvainCommunityServiceImpl(null, null).detectCommunities(twoTriangles());
+        Map<String, Integer> comm = new LabelPropagationCommunityServiceImpl(null, null).detectCommunities(twoTriangles());
         Set<Integer> communities = new HashSet<>(comm.values());
         assertEquals(2, communities.size());
         assertEquals(Set.of(0, 1), communities);
@@ -233,7 +233,7 @@ class LouvainCommunityServiceImplTest {
         for (int i = 0; i < path.length - 1; i++) {
             g.addEdge(path[i], path[i + 1]);
         }
-        LouvainCommunityServiceImpl svc = new LouvainCommunityServiceImpl(null, null);
+        LabelPropagationCommunityServiceImpl svc = new LabelPropagationCommunityServiceImpl(null, null);
         List<AlgorithmStep> steps = new ArrayList<>();
         Map<String, Integer> comm = svc.detectCommunities(g, steps);
         List<AlgorithmStep> assignSteps = steps.stream()

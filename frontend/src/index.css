@@ -132,8 +132,7 @@
     @apply bg-accent-teal/15 text-accent-teal;
   }
   .badge-admin {
-    background-color: rgb(var(--c-admin) / 0.15);
-    color: rgb(var(--c-admin));
+    @apply bg-admin/15 text-admin;
   }
   .badge-success {
     @apply bg-success/15 text-success;

@@ -56,6 +56,14 @@ class GraphGeneratorTest {
     }
 
     @Test
+    void wattsStrogatzRewiringKeepsEveryLatticeEdge() {
+        // half = k / 2 = 1 here, so the ring lattice holds exactly n edges;
+        // rewiring must relocate each edge, never drop it.
+        Graph g = generator.generate(request(GraphType.UNDIRECTED, 20, 0, GraphModelType.WATTS_STROGATZ));
+        assertEquals(20, g.getEdges().size());
+    }
+
+    @Test
     void bipartiteModelCreatesCrossEdges() {
         Graph g = generator.generate(request(GraphType.UNDIRECTED, 10, 0, GraphModelType.BIPARTITE));
         assertEquals(10, g.getVertices().size());

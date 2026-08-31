@@ -35,7 +35,7 @@ public class NotificationController {
 
     @PostMapping("/{id}/read")
     public ResponseEntity<Void> markAsRead(@PathVariable Long id) {
-        notificationService.markAsRead(id);
+        notificationService.markAsRead(id, currentUserId(), currentRole());
         return ResponseEntity.ok().build();
     }
 

@@ -22,6 +22,7 @@ import org.mockito.Mock;
 import org.mockito.junit.jupiter.MockitoExtension;
 import org.springframework.security.authentication.UsernamePasswordAuthenticationToken;
 import org.springframework.security.core.context.SecurityContextHolder;
+import org.springframework.security.core.authority.SimpleGrantedAuthority;
 
 import org.junit.jupiter.api.AfterEach;
 import java.time.LocalDateTime;
@@ -58,7 +59,7 @@ class AlgorithmContributionServiceImplTest {
     @BeforeEach
     void setUp() {
         SecurityContextHolder.getContext().setAuthentication(
-                new UsernamePasswordAuthenticationToken("test@test.com", null, List.of()));
+                new UsernamePasswordAuthenticationToken("test@test.com", null, List.of(new SimpleGrantedAuthority("ROLE_ADMIN"))));
         lenient().when(authService.userIdFromEmail(any())).thenReturn(Optional.of(5L));
         service = new AlgorithmContributionServiceImpl(
                 algorithmDefinitionRepository, testCaseRunner, new ObjectMapper(), authService,

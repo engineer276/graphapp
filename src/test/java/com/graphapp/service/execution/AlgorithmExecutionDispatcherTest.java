@@ -9,7 +9,7 @@ import com.graphapp.model.AlgorithmSource;
 import com.graphapp.repository.AlgorithmDefinitionRepository;
 import com.graphapp.repository.GraphRepository;
 import com.graphapp.service.algorithm.GraphColoringService;
-import com.graphapp.service.algorithm.LouvainCommunityService;
+import com.graphapp.service.algorithm.LabelPropagationCommunityService;
 import com.graphapp.service.algorithm.MaxCliqueService;
 import com.graphapp.service.algorithm.MSTService;
 import com.graphapp.service.algorithm.PageRankService;
@@ -63,7 +63,7 @@ class AlgorithmExecutionDispatcherTest {
     @Mock
     private GraphColoringService graphColoringService;
     @Mock
-    private LouvainCommunityService louvainCommunityService;
+    private LabelPropagationCommunityService labelPropagationCommunityService;
     @Mock
     private TraversalService traversalService;
     @Mock
@@ -78,7 +78,7 @@ class AlgorithmExecutionDispatcherTest {
         dispatcher = new AlgorithmExecutionDispatcher(
                 algorithmDefinitionRepository, graphRepository, shortestPathService,
                 mstService, maxCliqueService, pageRankService, graphColoringService,
-                louvainCommunityService, traversalService, codeExecutionService, cpsolverService);
+                labelPropagationCommunityService, traversalService, codeExecutionService, cpsolverService);
     }
 
     @Test

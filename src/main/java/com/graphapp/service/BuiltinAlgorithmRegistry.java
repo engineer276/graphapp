@@ -81,7 +81,7 @@ public class BuiltinAlgorithmRegistry {
                 "O(2^V) (worst case)", "O(2^V)", false, false, List.of()));
         builtins.add(entry("graph-coloring", "Graph Coloring", "GRAPH_COLORING",
                 "O(V²+VE)", "O(V)", false, false, categoryParams.get("GRAPH_COLORING")));
-        builtins.add(entry("louvain-community", "Louvain Community Detection", "COMMUNITY_DETECTION",
+        builtins.add(entry("louvain-community", "Label Propagation Community Detection", "COMMUNITY_DETECTION",
                 "O(E) per iteration", "O(V)", false, false, List.of()));
         builtins.add(entry("cp-solver", "CP Solver", "CONSTRAINT_PROGRAMMING",
                 "O(d^n) (worst case)", "O(n)", false, false, categoryParams.get("CONSTRAINT_PROGRAMMING")));

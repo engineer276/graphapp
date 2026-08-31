@@ -78,7 +78,17 @@ public class UserController {
 
     @DeleteMapping("/users/bulk")
     public ResponseEntity<Void> deleteBulk(@RequestBody Map<String, Object> body) {
-        List<Long> ids = (List<Long>) body.get("ids");
+        Object rawIds = body.get("ids");
+        if (!(rawIds instanceof List<?> list)) {
+            return ResponseEntity.badRequest().build();
+        }
+        List<Long> ids = list.stream()
+                .filter(o -> o instanceof Number)
+                .map(o -> ((Number) o).longValue())
+                .toList();
+        if (ids.isEmpty()) {
+            return ResponseEntity.badRequest().build();
+        }
         userService.deleteUsers(ids);
         return ResponseEntity.noContent().build();
     }

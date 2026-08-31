@@ -145,6 +145,7 @@ Vòng đời (enum `ApprovalStatus`): `DRAFT → PENDING → APPROVED | REJECTED
 | API docs | Swagger UI tại `/swagger-ui.html`, OpenAPI tại `/api-docs` | `springdoc.*` |
 | Đa ngôn ngữ UI | Tiếng Việt (mô tả bước thuật toán bằng tiếng Việt) | `AlgorithmExecutionDispatcher` |
 | Cô lập dữ liệu | Đồ thị gắn `userId`; chỉ chủ sở hữu mới truy cập | `Graph.userId` + service layer |
+| Giao diện nhất quán (UI) | Giao diện dùng chung design tokens + component classes; light/dark qua `data-theme`; không hardcode màu sắc | `index.css`, `tailwind.config.js`, `theme.js` |
 
 ---
 

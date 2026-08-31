@@ -40,17 +40,18 @@ public class UploadController {
         }
 
         try {
+            byte[] content = file.getBytes();
+            if (!isPdf(content)) {
+                return ResponseEntity.badRequest().body(Map.of("error", "Only PDF files are allowed"));
+            }
+
             Path uploadPath = Paths.get(cvUploadDir).toAbsolutePath();
             if (!Files.exists(uploadPath)) {
                 Files.createDirectories(uploadPath);
             }
 
-            String originalFilename = file.getOriginalFilename();
-            String extension = "";
-            if (originalFilename != null && originalFilename.contains(".")) {
-                extension = originalFilename.substring(originalFilename.lastIndexOf("."));
-            }
-            String uuidFilename = UUID.randomUUID().toString() + extension;
+            // Ignore client-supplied extension; force a safe, allowlisted extension.
+            String uuidFilename = UUID.randomUUID().toString() + ".pdf";
 
             Path targetPath = uploadPath.resolve(uuidFilename);
             file.transferTo(targetPath.toFile());
@@ -59,5 +60,12 @@ public class UploadController {
         } catch (IOException e) {
             return ResponseEntity.internalServerError().body(Map.of("error", "Failed to upload file: " + e.getMessage()));
         }
+    }
+    private static boolean isPdf(byte[] content) {
+        if (content == null || content.length < 5) {
+            return false;
+        }
+        return content[0] == '%' && content[1] == 'P' && content[2] == 'D'
+                && content[3] == 'F' && content[4] == '-';
     }
 }

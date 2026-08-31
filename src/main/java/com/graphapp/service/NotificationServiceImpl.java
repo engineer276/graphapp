@@ -31,8 +31,13 @@ public class NotificationServiceImpl implements NotificationService {
 
     @Override
     @Transactional
-    public void markAsRead(Long notificationId) {
+    public void markAsRead(Long notificationId, Long userId, Role role) {
         notificationRepository.findById(notificationId).ifPresent(n -> {
+            boolean owner = n.getUserId() != null && n.getUserId().equals(userId);
+            boolean roleTarget = n.getTargetRole() != null && n.getTargetRole().equals(role);
+            if (!owner && !roleTarget) {
+                throw new RuntimeException("Access denied: notification does not belong to the current user");
+            }
             n.setRead(true);
             notificationRepository.save(n);
         });

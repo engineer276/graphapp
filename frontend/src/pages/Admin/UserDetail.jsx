@@ -18,14 +18,11 @@ const UserDetail = () => {
   useEffect(() => {
     setLoading(true);
     userAPI
-      .list({ size: 200 })
+      .getById(id)
       .then((res) => {
-        const found = (res.data.content || []).find((u) => String(u.id) === String(id));
-        if (found) {
-          setUser(found);
-          setRole(found.role);
-          setStatus(found.status);
-        }
+        setUser(res.data);
+        setRole(res.data.role);
+        setStatus(res.data.status);
       })
       .catch(() => setUser(null))
       .finally(() => setLoading(false));

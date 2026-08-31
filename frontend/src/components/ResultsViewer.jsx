@@ -38,28 +38,28 @@ const MSTTree = ({ edges }) => {
   return (
     <div className="card">
       <h4 className="font-bold text-lg mb-4 flex items-center gap-2">
-        <GitBranch className="w-5 h-5 text-green-600" />
+        <GitBranch className="w-5 h-5 text-accent" />
         Cây Khung (MST)
       </h4>
 
       <div className="space-y-3">
         {edges.map(e => (
-          <div key={e.step} className="bg-green-50 border-2 border-green-200 rounded-lg p-4">
+          <div key={e.step} className="bg-night-elevated border-2 border-edge rounded-lg p-4">
             <div className="flex items-center gap-4">
-              <div className="w-8 h-8 rounded-full bg-green-600 text-white flex items-center justify-center font-bold">
+              <div className="w-8 h-8 rounded-full bg-accent text-white flex items-center justify-center font-bold">
                 {e.step}
               </div>
-              <span className="font-bold text-green-700">{e.from}</span>
-              <span className="text-green-600 font-semibold">
+              <span className="font-bold text-ink">{e.from}</span>
+              <span className="text-ink font-semibold">
                 ── {e.weight.toFixed(2)} ──▶
               </span>
-              <span className="font-bold text-green-700">{e.to}</span>
+              <span className="font-bold text-ink">{e.to}</span>
             </div>
           </div>
         ))}
       </div>
 
-      <div className="mt-4 bg-green-600 text-white rounded-lg p-4 flex justify-between">
+      <div className="mt-4 bg-success text-white rounded-lg p-4 flex justify-between">
         <span>Tổng trọng số</span>
         <span className="text-xl font-bold">{totalWeight.toFixed(2)}</span>
       </div>
@@ -74,7 +74,7 @@ const MSTSteps = ({ edges }) => {
   return (
     <div className="card">
       <h4 className="font-bold text-lg mb-4 flex items-center gap-2">
-        <Workflow className="w-5 h-5 text-blue-500" />
+        <Workflow className="w-5 h-5 text-accent" />
         Quá Trình Duyệt MST
       </h4>
 
@@ -85,18 +85,18 @@ const MSTSteps = ({ edges }) => {
           visited.add(e.to);
 
           return (
-            <div key={e.step} className="border-2 border-blue-200 rounded-lg p-4">
+            <div key={e.step} className="border-2 border-edge rounded-lg p-4">
               <div className="flex items-center gap-4">
-                <div className="w-9 h-9 bg-blue-500 text-white rounded-full flex items-center justify-center font-bold">
+                <div className="w-9 h-9 bg-accent text-white rounded-full flex items-center justify-center font-bold">
                   {e.step}
                 </div>
                 <div>
                   <p className="font-semibold">
                     Thêm cạnh {e.from} → {e.to} ({e.weight.toFixed(2)})
                   </p>
-                  <p className="text-xs text-gray-500">
+                  <p className="text-xs text-ink-muted">
                     Đỉnh đã duyệt: {visited.size}
-                    {newVertex && <span className="text-green-600 ml-2">✓ mở rộng cây</span>}
+                    {newVertex && <span className="text-success ml-2">✓ mở rộng cây</span>}
                   </p>
                 </div>
               </div>
@@ -123,12 +123,12 @@ const GraphColoringResult = ({ data, statistics }) => {
   return (
     <div className="card">
       <h4 className="font-bold text-lg mb-4 flex items-center gap-2">
-        <Palette className="w-5 h-5 text-purple-600" />
+        <Palette className="w-5 h-5 text-accent" />
         Tô Màu Đồ Thị (Graph Coloring)
       </h4>
 
       {statistics?.colorable === false && (
-        <div className="mb-4 p-3 bg-red-50 text-red-700 rounded-lg text-sm">
+        <div className="mb-4 p-3 bg-danger/10 text-danger border border-danger/30 rounded-lg text-sm">
           Không thể tô màu đồ thị với {statistics.m} màu — kết quả trống. Xem các bước quay lui bên dưới.
         </div>
       )}
@@ -142,10 +142,10 @@ const GraphColoringResult = ({ data, statistics }) => {
 
       <div className="space-y-2">
         {data.map((item) => (
-          <div key={item.vertex} className="flex items-center gap-3 bg-purple-50 border-2 border-purple-200 rounded-lg p-3">
-            <span className="font-bold text-purple-700 w-16">{item.vertex}</span>
-            <span className="text-purple-600 font-semibold">→ Màu</span>
-            <span className="px-3 py-1 bg-purple-600 text-white rounded font-medium">
+          <div key={item.vertex} className="flex items-center gap-3 bg-night-elevated border-2 border-edge rounded-lg p-3">
+            <span className="font-bold text-ink w-16">{item.vertex}</span>
+            <span className="text-ink-soft font-semibold">→ Màu</span>
+            <span className="px-3 py-1 bg-night-elevated text-ink-soft border border-edge rounded font-medium">
               {item.color}
             </span>
           </div>
@@ -177,8 +177,8 @@ const CommunityDetectionResult = ({ data, statistics }) => {
   return (
     <div className="card">
       <h4 className="font-bold text-lg mb-4 flex items-center gap-2">
-        <Boxes className="w-5 h-5 text-indigo-600" />
-        Phát Hiện Cộng Đồng (Louvain)
+        <Boxes className="w-5 h-5 text-accent" />
+        Phát Hiện Cộng Đồng (Label Propagation)
       </h4>
 
       <div className="grid grid-cols-1 md:grid-cols-3 gap-4 mb-4">
@@ -190,11 +190,11 @@ const CommunityDetectionResult = ({ data, statistics }) => {
         {Object.entries(groups)
           .sort(([a], [b]) => Number(a) - Number(b))
           .map(([community, members]) => (
-            <div key={community} className="bg-indigo-50 border-2 border-indigo-200 rounded-lg p-4">
-              <h5 className="font-bold text-indigo-700 mb-2">Cộng đồng {community}</h5>
+            <div key={community} className="bg-night-elevated border-2 border-edge rounded-lg p-4">
+              <h5 className="font-bold text-ink mb-2">Cộng đồng {community}</h5>
               <div className="flex gap-2 flex-wrap">
                 {members.map((m) => (
-                  <span key={m} className="px-3 py-1 bg-indigo-100 text-indigo-700 rounded">
+                  <span key={m} className="px-3 py-1 bg-night-elevated text-ink-soft border border-edge rounded">
                     {m}
                   </span>
                 ))}
@@ -219,7 +219,7 @@ const isColoringSteps = (result) =>
 
 const isCommunitySteps = (result) =>
   result.steps && Array.isArray(result.steps) && result.steps.length > 0 &&
-  result.algorithmName === 'Louvain Community Detection';
+  result.algorithmName === 'Label Propagation Community Detection';
 
 const isShortestPathSteps = (result) =>
   result.steps && Array.isArray(result.steps) && result.steps.length > 0 &&
@@ -261,37 +261,37 @@ const TraversalStepsViewer = ({ result }) => {
 
   const getStepColor = (type) => {
     switch (type) {
-      case 'START': return 'bg-emerald-500';
-      case 'VISIT': return 'bg-blue-500';
-      case 'DISCOVER': return 'bg-amber-500';
-      case 'BACKTRACK': return 'bg-purple-500';
-      case 'ASSIGN_COLOR': return 'bg-purple-500';
-      case 'ASSIGN_COMMUNITY': return 'bg-indigo-500';
-      case 'ITERATION': return 'bg-slate-500';
-      case 'INIT': return 'bg-slate-500';
-      case 'MERGE': return 'bg-teal-500';
-      case 'ADD_EDGE': return 'bg-emerald-500';
-      case 'CONSTRAINT': return 'bg-orange-500';
-      case 'END': return 'bg-emerald-600';
-      default: return 'bg-gray-400';
+      case 'START': return 'bg-accent';
+      case 'VISIT': return 'bg-success';
+      case 'DISCOVER': return 'bg-accent-teal';
+      case 'BACKTRACK': return 'bg-warning';
+      case 'ASSIGN_COLOR': return 'bg-admin';
+      case 'ASSIGN_COMMUNITY': return 'bg-admin';
+      case 'ITERATION': return 'bg-ink-muted';
+      case 'INIT': return 'bg-ink-muted';
+      case 'MERGE': return 'bg-accent-teal';
+      case 'ADD_EDGE': return 'bg-success';
+      case 'CONSTRAINT': return 'bg-danger';
+      case 'END': return 'bg-success';
+      default: return 'bg-ink-muted';
     }
   };
 
   const getStepBg = (type) => {
     switch (type) {
-      case 'START': return 'bg-emerald-50 border-emerald-200';
-      case 'VISIT': return 'bg-blue-50 border-blue-200';
-      case 'DISCOVER': return 'bg-amber-50 border-amber-200';
-      case 'BACKTRACK': return 'bg-purple-50 border-purple-200';
-      case 'ASSIGN_COLOR': return 'bg-purple-50 border-purple-200';
-      case 'ASSIGN_COMMUNITY': return 'bg-indigo-50 border-indigo-200';
-      case 'ITERATION': return 'bg-slate-50 border-slate-200';
-      case 'INIT': return 'bg-slate-50 border-slate-200';
-      case 'MERGE': return 'bg-teal-50 border-teal-200';
-      case 'ADD_EDGE': return 'bg-emerald-50 border-emerald-200';
-      case 'CONSTRAINT': return 'bg-orange-50 border-orange-200';
-      case 'END': return 'bg-emerald-50 border-emerald-200';
-      default: return 'bg-gray-50 border-gray-200';
+      case 'START': return 'bg-accent/10 border-accent/20';
+      case 'VISIT': return 'bg-success/10 border-success/20';
+      case 'DISCOVER': return 'bg-accent-teal/10 border-accent-teal/20';
+      case 'BACKTRACK': return 'bg-warning/10 border-warning/20';
+      case 'ASSIGN_COLOR': return 'bg-admin/10 border-admin/20';
+      case 'ASSIGN_COMMUNITY': return 'bg-admin/10 border-admin/20';
+      case 'ITERATION': return 'bg-night-elevated border-edge';
+      case 'INIT': return 'bg-night-elevated border-edge';
+      case 'MERGE': return 'bg-accent-teal/10 border-accent-teal/20';
+      case 'ADD_EDGE': return 'bg-success/10 border-success/20';
+      case 'CONSTRAINT': return 'bg-danger/10 border-danger/20';
+      case 'END': return 'bg-success/10 border-success/20';
+      default: return 'bg-night-elevated border-edge';
     }
   };
 
@@ -317,7 +317,7 @@ const TraversalStepsViewer = ({ result }) => {
     const frontier = step.data?.frontier || step.data?.stack;
     if (!frontier || !Array.isArray(frontier) || frontier.length === 0) return null;
     return (
-      <div className="mt-2 flex items-center gap-1.5 text-xs text-gray-500">
+      <div className="mt-2 flex items-center gap-1.5 text-xs text-ink-muted">
         <Layers className="w-3.5 h-3.5 flex-shrink-0" />
         <span className="font-medium">{frontierLabel}:</span>
         <span className="font-mono">
@@ -330,9 +330,9 @@ const TraversalStepsViewer = ({ result }) => {
   return (
     <div className="card">
       <h4 className="font-bold text-lg mb-4 flex items-center gap-2">
-        <ListOrdered className="w-5 h-5 text-indigo-600" />
+        <ListOrdered className="w-5 h-5 text-accent" />
         {isColoringSteps(result) ? 'Quá Trình Tô Màu' : isCommunitySteps(result) ? 'Quá Trình Phát Hiện Cộng Đồng' : `Quá Trình Duyệt ${algorithmName}`}{' '}
-        <span className="text-sm font-normal text-gray-500">
+        <span className="text-sm font-normal text-ink-muted">
           ({steps.length} bước)
         </span>
       </h4>
@@ -370,38 +370,38 @@ const TraversalStepsViewer = ({ result }) => {
                       </span>
 
                       {/* Main description */}
-                      <p className="text-sm font-medium text-gray-800 mt-1">
+                      <p className="text-sm font-medium text-ink mt-1">
                         {step.type === 'ITERATION' && Array.isArray(step.data?.updated) ? (
                           <>
-                            <span className="text-slate-700 font-bold">Cập nhật:</span>
-                            <span className="text-slate-600 ml-1">{step.data.updated.join(', ')}</span>
+                            <span className="text-ink-soft font-bold">Cập nhật:</span>
+                            <span className="text-ink-muted ml-1">{step.data.updated.join(', ')}</span>
                           </>
                         ) : step.type === 'BACKTRACK' ? (
                           step.fromNodeId ? (
                             <>
-                              <span className="text-purple-700 font-bold">{step.fromNodeId}</span>
-                              <span className="text-purple-500 mx-1.5">← quay lui →</span>
-                              <span className="text-purple-700 font-bold">{step.toNodeId}</span>
+                              <span className="text-ink font-bold">{step.fromNodeId}</span>
+                              <span className="text-ink-muted mx-1.5">← quay lui →</span>
+                              <span className="text-ink font-bold">{step.toNodeId}</span>
                             </>
                           ) : (
-                            <span className="text-purple-700 font-bold">{step.nodeId}</span>
+                            <span className="text-ink font-bold">{step.nodeId}</span>
                           )
                         ) : step.fromNodeId && step.toNodeId ? (
                           <>
-                            <span className="text-blue-700 font-bold">{step.fromNodeId}</span>
-                            <span className="text-blue-500 mx-1.5">→</span>
-                            <span className="text-blue-700 font-bold">{step.toNodeId}</span>
+                            <span className="text-ink font-bold">{step.fromNodeId}</span>
+                            <span className="text-ink-muted mx-1.5">→</span>
+                            <span className="text-ink font-bold">{step.toNodeId}</span>
                           </>
                         ) : step.nodeId ? (
-                          <span className="text-emerald-700 font-bold">{step.nodeId}</span>
+                          <span className="text-ink font-bold">{step.nodeId}</span>
                         ) : (
-                          <span className="text-gray-500">Đang xử lý...</span>
+                          <span className="text-ink-muted">Đang xử lý...</span>
                         )}
                       </p>
 
                       {/* Description text */}
                       {step.description && (
-                        <p className="text-xs text-gray-400 mt-0.5 truncate max-w-full">
+                        <p className="text-xs text-ink-muted mt-0.5 truncate max-w-full">
                           {step.description}
                         </p>
                       )}
@@ -417,94 +417,94 @@ const TraversalStepsViewer = ({ result }) => {
       </div>
 
       {/* Summary section */}
-      <div className="mt-5 bg-indigo-50 border border-indigo-100 rounded-lg p-4">
-        <h5 className="font-semibold text-sm text-indigo-800 mb-2 flex items-center gap-2">
+      <div className="mt-5 bg-night-elevated border border-edge rounded-lg p-4">
+        <h5 className="font-semibold text-sm text-ink mb-2 flex items-center gap-2">
           <Layers className="w-4 h-4" />
           {isColoringSteps(result) ? 'Thống kê tô màu' : isCommunitySteps(result) ? 'Thống kê cộng đồng' : isCCppSteps(result) ? 'Thống kê CC++' : `Thống kê duyệt ${algorithmName}`}
         </h5>
         <div className="grid grid-cols-2 md:grid-cols-4 gap-3 text-sm">
           {isColoringSteps(result) ? (
             <>
-              <div className="bg-white rounded p-2 text-center">
-                <div className="text-lg font-bold text-indigo-700">{statistics?.m ?? '-'}</div>
-                <div className="text-xs text-gray-500">Giới hạn màu (m)</div>
+              <div className="bg-night-surface rounded p-2 text-center">
+                <div className="text-lg font-bold text-ink">{statistics?.m ?? '-'}</div>
+                <div className="text-xs text-ink-muted">Giới hạn màu (m)</div>
               </div>
-              <div className="bg-white rounded p-2 text-center">
-                <div className="text-lg font-bold text-indigo-700">{statistics?.colorable === false ? 'Không' : 'Có'}</div>
-                <div className="text-xs text-gray-500">Tô màu được</div>
+              <div className="bg-night-surface rounded p-2 text-center">
+                <div className="text-lg font-bold text-ink">{statistics?.colorable === false ? 'Không' : 'Có'}</div>
+                <div className="text-xs text-ink-muted">Tô màu được</div>
               </div>
-              <div className="bg-white rounded p-2 text-center">
-                <div className="text-lg font-bold text-indigo-700">{statistics?.colorCount ?? 0}</div>
-                <div className="text-xs text-gray-500">Màu sử dụng</div>
+              <div className="bg-night-surface rounded p-2 text-center">
+                <div className="text-lg font-bold text-ink">{statistics?.colorCount ?? 0}</div>
+                <div className="text-xs text-ink-muted">Màu sử dụng</div>
               </div>
-              <div className="bg-white rounded p-2 text-center">
-                <div className="text-lg font-bold text-indigo-700">{steps.length}</div>
-                <div className="text-xs text-gray-500">Tổng bước</div>
+              <div className="bg-night-surface rounded p-2 text-center">
+                <div className="text-lg font-bold text-ink">{steps.length}</div>
+                <div className="text-xs text-ink-muted">Tổng bước</div>
               </div>
             </>
           ) : isCommunitySteps(result) ? (
             <>
-              <div className="bg-white rounded p-2 text-center">
-                <div className="text-lg font-bold text-indigo-700">{statistics?.communityCount ?? '-'}</div>
-                <div className="text-xs text-gray-500">Số cộng đồng</div>
+              <div className="bg-night-surface rounded p-2 text-center">
+                <div className="text-lg font-bold text-ink">{statistics?.communityCount ?? '-'}</div>
+                <div className="text-xs text-ink-muted">Số cộng đồng</div>
               </div>
-              <div className="bg-white rounded p-2 text-center">
-                <div className="text-lg font-bold text-indigo-700">{statistics?.vertexCount ?? 0}</div>
-                <div className="text-xs text-gray-500">Tổng đỉnh</div>
+              <div className="bg-night-surface rounded p-2 text-center">
+                <div className="text-lg font-bold text-ink">{statistics?.vertexCount ?? 0}</div>
+                <div className="text-xs text-ink-muted">Tổng đỉnh</div>
               </div>
-              <div className="bg-white rounded p-2 text-center">
-                <div className="text-lg font-bold text-indigo-700">{steps.length}</div>
-                <div className="text-xs text-gray-500">Tổng bước</div>
+              <div className="bg-night-surface rounded p-2 text-center">
+                <div className="text-lg font-bold text-ink">{steps.length}</div>
+                <div className="text-xs text-ink-muted">Tổng bước</div>
               </div>
             </>
           ) : isCCppSteps(result) ? (
             <>
-              <div className="bg-white rounded p-2 text-center">
-                <div className="text-lg font-bold text-indigo-700">{statistics?.clusterCount ?? '-'}</div>
-                <div className="text-xs text-gray-500">Số cụm</div>
+              <div className="bg-night-surface rounded p-2 text-center">
+                <div className="text-lg font-bold text-ink">{statistics?.clusterCount ?? '-'}</div>
+                <div className="text-xs text-ink-muted">Số cụm</div>
               </div>
-              <div className="bg-white rounded p-2 text-center">
-                <div className="text-lg font-bold text-indigo-700">{statistics?.vertexCount ?? 0}</div>
-                <div className="text-xs text-gray-500">Tổng đỉnh</div>
+              <div className="bg-night-surface rounded p-2 text-center">
+                <div className="text-lg font-bold text-ink">{statistics?.vertexCount ?? 0}</div>
+                <div className="text-xs text-ink-muted">Tổng đỉnh</div>
               </div>
-              <div className="bg-white rounded p-2 text-center">
-                <div className="text-lg font-bold text-indigo-700">{steps.length}</div>
-                <div className="text-xs text-gray-500">Tổng bước</div>
+              <div className="bg-night-surface rounded p-2 text-center">
+                <div className="text-lg font-bold text-ink">{steps.length}</div>
+                <div className="text-xs text-ink-muted">Tổng bước</div>
               </div>
             </>
           ) : (
             <>
-              <div className="bg-white rounded p-2 text-center">
-                <div className="text-lg font-bold text-indigo-700">{visitedCount}</div>
-                <div className="text-xs text-gray-500">Đã duyệt</div>
+              <div className="bg-night-surface rounded p-2 text-center">
+                <div className="text-lg font-bold text-ink">{visitedCount}</div>
+                <div className="text-xs text-ink-muted">Đã duyệt</div>
               </div>
-              <div className="bg-white rounded p-2 text-center">
-                <div className="text-lg font-bold text-indigo-700">{totalVertices}</div>
-                <div className="text-xs text-gray-500">Tổng đỉnh</div>
+              <div className="bg-night-surface rounded p-2 text-center">
+                <div className="text-lg font-bold text-ink">{totalVertices}</div>
+                <div className="text-xs text-ink-muted">Tổng đỉnh</div>
               </div>
-              <div className="bg-white rounded p-2 text-center">
-                <div className="text-lg font-bold text-indigo-700">{steps.length}</div>
-                <div className="text-xs text-gray-500">Tổng bước</div>
+              <div className="bg-night-surface rounded p-2 text-center">
+                <div className="text-lg font-bold text-ink">{steps.length}</div>
+                <div className="text-xs text-ink-muted">Tổng bước</div>
               </div>
-              <div className="bg-white rounded p-2 text-center">
-                <div className="text-sm font-bold text-indigo-700 truncate" title={startVertex}>{startVertex}</div>
-                <div className="text-xs text-gray-500">Bắt đầu</div>
+              <div className="bg-night-surface rounded p-2 text-center">
+                <div className="text-sm font-bold text-ink truncate" title={startVertex}>{startVertex}</div>
+                <div className="text-xs text-ink-muted">Bắt đầu</div>
               </div>
             </>
           )}
         </div>
 
         {!isColoringSteps(result) && traversalOrder.length > 1 && (
-          <div className="mt-3 bg-white rounded p-3">
-            <div className="text-xs text-gray-500 mb-1">Thứ tự duyệt:</div>
+          <div className="mt-3 bg-night-surface rounded p-3">
+            <div className="text-xs text-ink-muted mb-1">Thứ tự duyệt:</div>
             <div className="flex gap-1.5 flex-wrap">
               {traversalOrder.map((v, i) => (
                 <React.Fragment key={i}>
-                  <span className="px-2 py-0.5 bg-indigo-100 text-indigo-700 rounded text-xs font-medium">
+                  <span className="px-2 py-0.5 bg-night-elevated text-ink-soft border border-edge rounded text-xs font-medium">
                     {v}
                   </span>
                   {i < traversalOrder.length - 1 && (
-                    <span className="text-indigo-300 text-xs flex items-center">→</span>
+                    <span className="text-ink-muted text-xs flex items-center">→</span>
                   )}
                 </React.Fragment>
               ))}
@@ -525,25 +525,25 @@ const ShortestPathResult = ({ result }) => {
   return (
     <div className="card">
       <h4 className="font-bold text-lg mb-4 flex items-center gap-2">
-        <Route className="w-5 h-5 text-cyan-600" />
+        <Route className="w-5 h-5 text-accent" />
         Đường đi ngắn nhất
       </h4>
 
       <div className="flex items-center gap-1.5 flex-wrap">
         {result.path.map((v, i) => (
           <React.Fragment key={i}>
-            <span className="px-3 py-1 bg-cyan-100 text-cyan-700 rounded font-medium text-sm">
+            <span className="px-3 py-1 bg-night-elevated text-ink-soft border border-edge rounded font-medium text-sm">
               {v}
             </span>
             {i < result.path.length - 1 && (
-              <ArrowRight className="w-4 h-4 text-cyan-400 flex-shrink-0" />
+              <ArrowRight className="w-4 h-4 text-ink-muted flex-shrink-0" />
             )}
           </React.Fragment>
         ))}
       </div>
 
       {result.totalWeight != null && (
-        <div className="mt-4 bg-cyan-600 text-white rounded-lg p-3 flex justify-between text-sm">
+        <div className="mt-4 bg-accent text-white rounded-lg p-3 flex justify-between text-sm">
           <span>Tổng trọng số</span>
           <span className="font-bold">{result.totalWeight.toFixed(2)}</span>
         </div>
@@ -575,7 +575,7 @@ const PageRankResult = ({ data, statistics }) => {
   return (
     <div className="card">
       <h4 className="font-bold text-lg mb-4 flex items-center gap-2">
-        <BarChart3 className="w-5 h-5 text-orange-600" />
+        <BarChart3 className="w-5 h-5 text-accent" />
         PageRank
       </h4>
 
@@ -587,7 +587,7 @@ const PageRankResult = ({ data, statistics }) => {
         <div className="card">Số lần lặp: {maxIterations}</div>
       </div>
 
-      <div className="flex items-center gap-2 text-xs font-semibold text-orange-700 mb-3">
+      <div className="flex items-center gap-2 text-xs font-semibold text-ink mb-3">
         <span>Thấp</span>
         <div
           className="w-32 h-2 rounded-full"
@@ -598,28 +598,28 @@ const PageRankResult = ({ data, statistics }) => {
 
       <div className="space-y-2">
         {data.map((item) => (
-          <div key={item.vertex} className="flex items-center gap-3 bg-orange-50 border-2 border-orange-200 rounded-lg p-3">
+          <div key={item.vertex} className="flex items-center gap-3 bg-night-elevated border-2 border-edge rounded-lg p-3">
             <div
               className="w-3.5 h-3.5 rounded shrink-0"
               style={{ backgroundColor: pagerankColor(item.score, minScore, maxScore) }}
               title={`${item.vertex}: ${item.score.toFixed(4)}`}
             />
-            <div className="w-8 h-8 rounded-full bg-orange-600 text-white flex items-center justify-center font-bold text-sm">
+            <div className="w-8 h-8 rounded-full bg-accent text-white flex items-center justify-center font-bold text-sm">
               {item.rank}
             </div>
-            <span className="font-bold text-orange-700 w-16">{item.vertex}</span>
+            <span className="font-bold text-ink w-16">{item.vertex}</span>
             <div className="flex-1">
-              <div className="w-full bg-orange-200 rounded-full h-2.5">
+              <div className="w-full bg-night-elevated rounded-full h-2.5">
                 <div
-                  className="bg-orange-600 h-2.5 rounded-full"
+                  className="bg-accent h-2.5 rounded-full"
                   style={{ width: `${Math.min(100, (item.score / highestScore) * 100)}%` }}
                 />
               </div>
             </div>
-            <span className="text-orange-700 font-semibold text-sm w-20 text-right">
+            <span className="text-ink font-semibold text-sm w-20 text-right">
               {item.score.toFixed(4)}
             </span>
-            <span className="text-orange-600 text-xs font-semibold w-16 text-right shrink-0">
+            <span className="text-ink-soft text-xs font-semibold w-16 text-right shrink-0">
               {(totalScore > 0 ? (item.score / totalScore) * 100 : 0).toFixed(2)}%
             </span>
           </div>
@@ -645,7 +645,7 @@ const MaxCliqueResult = ({ data, statistics, algorithmName }) => {
   return (
     <div className="card">
       <h4 className="font-bold text-lg mb-4 flex items-center gap-2">
-        <Award className="w-5 h-5 text-red-600" />
+        <Award className="w-5 h-5 text-accent" />
         Clique Lớn Nhất (Max Clique)
       </h4>
 
@@ -656,7 +656,7 @@ const MaxCliqueResult = ({ data, statistics, algorithmName }) => {
 
       <div className="flex gap-2 flex-wrap">
         {data.map((v) => (
-          <span key={v} className="px-3 py-1 bg-red-100 text-red-700 rounded-lg font-medium border-2 border-red-200">
+          <span key={v} className="px-3 py-1 bg-night-elevated text-ink-soft border border-edge">
             {v}
           </span>
         ))}
@@ -682,7 +682,7 @@ const CliquesListResult = ({ data, statistics, algorithmName }) => {
   return (
     <div className="card">
       <h4 className="font-bold text-lg mb-4 flex items-center gap-2">
-        <Hash className="w-5 h-5 text-purple-600" />
+        <Hash className="w-5 h-5 text-accent" />
         Tất Cả Clique Tối Đại ({totalCliques})
       </h4>
 
@@ -693,16 +693,16 @@ const CliquesListResult = ({ data, statistics, algorithmName }) => {
 
       <div className="space-y-3">
         {data.map((clique, i) => (
-          <div key={i} className="bg-purple-50 border-2 border-purple-200 rounded-lg p-4">
-            <h5 className="font-bold text-purple-700 mb-2">
+          <div key={i} className="bg-night-elevated border-2 border-edge rounded-lg p-4">
+            <h5 className="font-bold text-ink mb-2">
               Clique {i + 1}
-              <span className="text-sm font-normal text-purple-500 ml-2">
+              <span className="text-sm font-normal text-ink-muted ml-2">
                 ({clique.length} đỉnh)
               </span>
             </h5>
             <div className="flex gap-2 flex-wrap">
               {clique.sort().map((v) => (
-                <span key={v} className="px-3 py-1 bg-purple-100 text-purple-700 rounded">
+                <span key={v} className="px-3 py-1 bg-night-elevated text-ink-soft border border-edge rounded">
                   {v}
                 </span>
               ))}
@@ -737,7 +737,7 @@ const ConstrainedClusteringResult = ({ data, statistics }) => {
   return (
     <div className="card">
       <h4 className="font-bold text-lg mb-4 flex items-center gap-2">
-        <GitBranch className="w-5 h-5 text-teal-600" />
+        <GitBranch className="w-5 h-5 text-accent" />
         Constrained Clustering (CC++)
       </h4>
 
@@ -790,25 +790,25 @@ const PathResult = ({ result }) => {
   return (
     <div className="card">
       <h4 className="font-bold text-lg mb-4 flex items-center gap-2">
-        <Route className="w-5 h-5 text-cyan-600" />
+        <Route className="w-5 h-5 text-accent" />
         Đường đi
       </h4>
 
       <div className="flex items-center gap-1.5 flex-wrap">
         {result.path.map((v, i) => (
           <React.Fragment key={i}>
-            <span className="px-3 py-1 bg-cyan-100 text-cyan-700 rounded font-medium text-sm">
+            <span className="px-3 py-1 bg-night-elevated text-ink-soft border border-edge rounded font-medium text-sm">
               {v}
             </span>
             {i < result.path.length - 1 && (
-              <ArrowRight className="w-4 h-4 text-cyan-400 flex-shrink-0" />
+              <ArrowRight className="w-4 h-4 text-ink-muted flex-shrink-0" />
             )}
           </React.Fragment>
         ))}
       </div>
 
       {hasWeight && (
-        <div className="mt-4 bg-cyan-600 text-white rounded-lg p-3 flex justify-between text-sm">
+        <div className="mt-4 bg-accent text-white rounded-lg p-3 flex justify-between text-sm">
           <span>Tổng trọng số</span>
           <span className="font-bold">{parsed.totalWeight}</span>
         </div>
@@ -919,8 +919,8 @@ const ResultsViewer = ({ result }) => {
                         {e.qualityMetric != null ? (
                           <>
                             {e.qualityMetric}
-                            {e.betterIs === 'LOWER_IS_BETTER' && <span className="ml-1 text-green-600">&#9660;</span>}
-                            {e.betterIs === 'HIGHER_IS_BETTER' && <span className="ml-1 text-green-600">&#9650;</span>}
+                            {e.betterIs === 'LOWER_IS_BETTER' && <span className="ml-1 text-success">&#9660;</span>}
+                            {e.betterIs === 'HIGHER_IS_BETTER' && <span className="ml-1 text-success">&#9650;</span>}
                             {e.betterIs === 'DESCRIPTIVE' && <span className="ml-2 text-xs text-ink-muted italic">mô tả, không xếp hạng</span>}
                           </>
                         ) : (
@@ -953,7 +953,7 @@ const ResultsViewer = ({ result }) => {
             {betterIs !== 'DESCRIPTIVE' && (
               <div className="card p-6">
                 <h4 className="font-bold mb-2 flex items-center gap-2">
-                  <Award className="text-green-500" /> {qualityLabel}
+                  <Award className="text-success" /> {qualityLabel}
                 </h4>
                 <ResponsiveContainer width="100%" height={250}>
                   <BarChart data={enrichedQualityData}>
@@ -1005,7 +1005,7 @@ const ResultsViewer = ({ result }) => {
 
           <div className="card">
             <h4 className="font-bold mb-2 flex items-center gap-2">
-              <TrendingUp className="text-green-500" /> Trọng Số
+              <TrendingUp className="text-success" /> Trọng Số
             </h4>
             <ResponsiveContainer width="100%" height={250}>
               <BarChart data={chartData}>
@@ -1024,7 +1024,7 @@ const ResultsViewer = ({ result }) => {
           return (
             <div key={i} className="border-2 border-edge rounded-xl p-5">
               <h4 className="font-bold flex items-center gap-2 mb-3">
-                {r.success ? <CheckCircle className="text-green-500" /> : <XCircle className="text-red-500" />}
+                {r.success ? <CheckCircle className="text-success" /> : <XCircle className="text-danger" />}
                 {r.algorithmName}
               </h4>
 
@@ -1039,7 +1039,7 @@ const ResultsViewer = ({ result }) => {
                   <MSTSteps edges={mstEdges} />
                 </>
               ) : (
-                <p className="text-red-600">{r.errorMessage}</p>
+                <p className="text-danger">{r.errorMessage}</p>
               )}
             </div>
           );
@@ -1055,7 +1055,7 @@ const ResultsViewer = ({ result }) => {
 
   return (
     <div className="space-y-6">
-      <div className={`p-6 rounded-xl text-white ${result.success ? 'bg-green-600' : 'bg-red-600'}`}>
+      <div className={`p-6 rounded-xl text-white ${result.success ? 'bg-success' : 'bg-danger'}`}>
         <h3 className="text-2xl font-bold">{result.algorithmName}</h3>
       </div>
 
@@ -1078,7 +1078,7 @@ const ResultsViewer = ({ result }) => {
               <h4 className="font-bold mb-2">Đường đi</h4>
               <div className="flex gap-2 flex-wrap">
                 {result.path.map((n, i) => (
-                  <span key={i} className="px-3 py-1 bg-blue-100 rounded">{n}</span>
+                  <span key={i} className="px-3 py-1 bg-night-elevated text-ink-soft border border-edge rounded">{n}</span>
                 ))}
               </div>
             </div>
@@ -1095,7 +1095,7 @@ const ResultsViewer = ({ result }) => {
           <ConstrainedClusteringResult data={result.result} statistics={result.statistics} />
         </>
       ) : (
-        <div className="card text-red-600">{result.errorMessage}</div>
+        <div className="card text-danger">{result.errorMessage}</div>
       )}
     </div>
   );

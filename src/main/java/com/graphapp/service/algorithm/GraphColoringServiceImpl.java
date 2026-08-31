@@ -36,6 +36,7 @@ public class GraphColoringServiceImpl implements GraphColoringService {
 
     @Override
     public AlgorithmResult color(Long graphId, Integer m) {
+        long start = System.currentTimeMillis();
         try {
             com.graphapp.model.Graph graph = graphRepository.findById(graphId)
                     .orElseThrow(() -> new RuntimeException("Graph not found: " + graphId));
@@ -50,7 +51,7 @@ public class GraphColoringServiceImpl implements GraphColoringService {
                 if (coloring == null) {
                     return AlgorithmResult.builder()
                             .algorithmName("M-Coloring (Backtracking)")
-                            .executionTimeMs(0L)
+                            .executionTimeMs(System.currentTimeMillis() - start)
                             .result(new ArrayList<>())
                             .statistics(Map.of("colorable", false, "m", m, "vertexCount", g.vertexSet().size()))
                             .steps(steps)
@@ -75,14 +76,19 @@ public class GraphColoringServiceImpl implements GraphColoringService {
             stats.put("vertexCount", coloring.size());
             stats.put("colorable", true);
             if (m != null) {
-                stats.put("m", m);
+                if (useBacktracking) {
+                    stats.put("m", m);
+                } else {
+                    stats.put("requestedM", m);
+                    stats.put("approximated", true);
+                }
             } else if (g.vertexSet().size() <= BACKTRACK_MAX_VERTICES) {
                 stats.put("chromaticNumber", chromaticNumber(g));
             }
 
             return AlgorithmResult.builder()
                     .algorithmName(useBacktracking ? "M-Coloring (Backtracking)" : "Bounded-Degree Graph Coloring")
-                    .executionTimeMs(0L)
+                    .executionTimeMs(System.currentTimeMillis() - start)
                     .result(result)
                     .statistics(stats)
                     .steps(steps.isEmpty() ? null : steps)
@@ -93,7 +99,7 @@ public class GraphColoringServiceImpl implements GraphColoringService {
             log.error("Error coloring graph {}", graphId, e);
             return AlgorithmResult.builder()
                     .algorithmName("Bounded-Degree Graph Coloring")
-                    .executionTimeMs(0L)
+                    .executionTimeMs(System.currentTimeMillis() - start)
                     .success(false)
                     .errorMessage(e.getMessage())
                     .source("BUILTIN")
