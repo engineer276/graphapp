@@ -4,15 +4,6 @@
       "type": "stdio",
       "command": "codegraph",
       "args": ["serve", "--mcp"]
-    },
-    "serena": {
-      "type": "http",
-      "url": "http://127.0.0.1:9121/mcp"
-    },
-    "gitnexus": {
-      "type": "stdio",
-      "command": "C:\\Users\\Hieu\\AppData\\Roaming\\npm\\gitnexus.cmd",
-      "args": ["mcp"]
     }
   }
 }

@@ -33,7 +33,6 @@ Two separate builds, not a monomonorepo toolchain:
 | `frontend/src/index.css`, `frontend/tailwind.config.js` | Design system + theme tokens |
 | `docker/sandbox/Dockerfile.*`, `docker-compose.yml`, `Dockerfile` | Sandbox images + deploy |
 | `docs/` | PRD, ARCHITECTURE, specs, `agents/` (issue-tracker, triage-labels, domain) |
-| `scripts/start-serena.ps1` | Launches Serena MCP server |
 
 ## Development Commands
 
@@ -89,16 +88,19 @@ npm run lint     # eslint . --ext .js,.jsx --report-unused-disable-directives
 
 ## Agent Tooling & Workflow (operational — REQUIRED)
 
-This repo's harness **disables Oh My Pi's native `read`/`write`/`edit`/`grep` tools**; **all file operations go through the Serena MCP server** (`find_symbol`, `get_symbols_overview`, `read_file`, `replace_symbol_body`, `insert_after_symbol`, `replace_content`, `rename_symbol`, `safe_delete_symbol`, …). Serena's `execute_shell_command` is excluded → run **all shell** (build/test/git/npm/mvn) via the Oh My Pi `bash` tool.
+This project uses **one** MCP server: **CodeGraph** (`codegraph_explore`) — a local SQLite knowledge graph of symbols/edges/files that returns verbatim source plus call paths and a blast-radius summary in one call. **Serena and GitNexus have been removed** from this project's MCP config, skills and memories (their CLIs are uninstalled too); do not attempt `mcp__serena_*` / `mcp__gitnexus_*`.
 
-**All three MCP servers are required for every task:** Serena (file ops), CodeGraph (`codegraph_explore` — primary read source, ~500ms watcher, returns verbatim source + call paths), GitNexus (impact/blast-radius + `detect_changes`).
+- Registered in `.mcp.json`, `.omp/mcp.json`, `.gemini/settings.json`, `opencode.jsonc` — launched as `codegraph serve --mcp` (stdio) by the harness, never by hand.
+- Install: `npm i -g @colbymchenry/codegraph`.
+- Index lives in `.codegraph/` (machine-local, gitignored). If it is missing, ask the user to run `codegraph init` — agents must **not** index on their own.
 
 Per-task workflow:
-1. `Serena initial_instructions` at the **start of each task**.
-2. **Before editing any symbol:** `GitNexus impact({ target, direction: "upstream" })` — report blast radius; **stop and warn the user if risk is HIGH/CRITICAL**.
-3. **During edits:** use `codegraph_explore` as the read source (GitNexus has no watcher and may return stale code right after a write).
-4. **Before committing:** `GitNexus detect_changes()` to confirm only expected symbols/flows changed.
-5. **Renames:** use GitNexus `rename` (graph-aware) — never find-and-replace rename.
+1. **Understand before editing:** call `codegraph_explore` instead of reading whole files with `read`/`grep`.
+2. **Before editing a symbol:** check its call paths/blast radius via `codegraph_explore` and report the affected scope; stop and warn if the change is wide-reaching.
+3. **Exceptions — use native `read`/`grep`:** non-text files (images/PDF/binary), logs/build output, and files CodeGraph does not index (`.md`, `.sql`); also small scope (<5 files with known paths), where index over-fetch costs ~30% more than a direct read.
+4. **Before committing:** `git status` + `git diff` to confirm only the intended files changed.
+
+All shell commands (build/test/git/npm/mvn/docker) go through the harness `bash` tool.
 
 ## Shell Command Permissions (bash)
 

@@ -1,6 +1,6 @@
 # Database — Graph Algorithm System
 
-> Schema được suy từ JPA entity model (nguồn: `docs/ARCHITECTURE.md` §4 + GitNexus graph).
+> Schema được suy từ JPA entity model (nguồn: `docs/ARCHITECTURE.md` §4).
 > Dự án dùng `spring.jpa.hibernate.ddl-auto=update` → **schema == các `@Entity`**, không có
 > Flyway/Liquibase. Mọi bảng dưới đều có tiền tố/định danh chuẩn Hibernate.
 
