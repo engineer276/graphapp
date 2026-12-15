@@ -94,11 +94,7 @@ This project uses **one** MCP server: **CodeGraph** (`codegraph_explore`) — a 
 - Install: `npm i -g @colbymchenry/codegraph`.
 - Index lives in `.codegraph/` (machine-local, gitignored). If it is missing, ask the user to run `codegraph init` — agents must **not** index on their own.
 
-Per-task workflow:
-1. **Understand before editing:** call `codegraph_explore` instead of reading whole files with `read`/`grep`.
-2. **Before editing a symbol:** check its call paths/blast radius via `codegraph_explore` and report the affected scope; stop and warn if the change is wide-reaching.
-3. **Exceptions — use native `read`/`grep`:** non-text files (images/PDF/binary), logs/build output, and files CodeGraph does not index (`.md`, `.sql`); also small scope (<5 files with known paths), where index over-fetch costs ~30% more than a direct read.
-4. **Before committing:** `git status` + `git diff` to confirm only the intended files changed.
+Per-task workflow (hiểu trước khi sửa → blast radius → ngoại lệ dùng native → check trước commit): xem `AGENTS.md` §MCP-FIRST, không lặp lại ở đây.
 
 All shell commands (build/test/git/npm/mvn/docker) go through the harness `bash` tool.
 
