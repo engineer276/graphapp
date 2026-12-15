@@ -89,7 +89,7 @@ path + tóm tắt blast radius.
 > (CLI global cũng đã uninstall). Không gọi `mcp__serena_*` / `mcp__gitnexus_*` — chúng
 > không còn tồn tại trong phiên.
 
-- **Đăng ký:** `.mcp.json`, `.omp/mcp.json`, `.gemini/settings.json`, `opencode.jsonc`.
+- **Đăng ký:** `.mcp.json`, `.omp/mcp.json`, `opencode.jsonc`.
 - **Cài đặt:** `npm i -g @colbymchenry/codegraph`; server chạy bằng
   `codegraph serve --mcp` do agent/harness tự khởi chạy — **không chạy tay**.
 - **Index:** `.codegraph/` (local từng máy, đã gitignore). Nếu chưa có index, nhờ
