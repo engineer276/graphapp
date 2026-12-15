@@ -38,8 +38,8 @@ Hệ thống quản lý và xử lý đồ thị với các thuật toán chuẩ
 ### Option 1: Chạy với Docker (Recommended)
 
 ```bash
-# Clone repository
-git clone <repository-url>
+# Clone repository (--recurse-submodules để lấy plugin ponytail; đã clone rồi thì chạy: git submodule update --init)
+git clone --recurse-submodules <repository-url>
 cd graph-algorithm-system
 
 # Build và chạy với docker-compose
