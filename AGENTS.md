@@ -96,14 +96,9 @@ path + tóm tắt blast radius.
   người dùng chạy `codegraph init` — agent **không tự index**.
 - **Tool chính:** `codegraph_explore` (thay `read`/`grep` trên code đã index).
 
-**Quy tắc dùng:** trên code đã index (Java/JS/TS, config) → gọi `codegraph_explore`
-TRƯỚC `read`/`grep`, kể cả khi task trông đơn giản. Đọc/ghi file thực tế vẫn bằng
-tool file của harness (`read`/`edit`/`write`) — CodeGraph là index **read-only**,
-không sửa file, không rename graph-aware.
-
-**Ngoại lệ dùng native:** file không phải text (ảnh/PDF/binary), log/`.git`/build
-output, hoặc phạm vi <5 file đã biết chính xác path (metadata + over-fetch của
-index đắt hơn Read thẳng ~30%).
+**Quy tắc dùng:** theo đúng mục MCP-FIRST ở đầu file — không lặp lại ở đây. CodeGraph là
+index **read-only**: đọc/ghi file vẫn bằng `read`/`edit`/`write` của harness, không có
+rename graph-aware.
 
 **Giới hạn cần biết:** CodeGraph không phủ `.md`/docs/migration ngoài danh sách
 ngôn ngữ, không có execution-flow, không có `detect_changes`. Với `.md`/`.sql`

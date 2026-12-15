@@ -13,6 +13,5 @@
   },
   "plugins": [
     "./ponytail/.opencode/plugins"
-  ],
-  "plugin": ["C:/Users/Hieu/.config/opencode/node_modules/superpowers"]
+  ]
 }
