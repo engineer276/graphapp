@@ -88,7 +88,7 @@ npm run lint     # eslint . --ext .js,.jsx --report-unused-disable-directives
 
 ## Agent Tooling & Workflow (operational — REQUIRED)
 
-This project uses **one** MCP server: **CodeGraph** (`codegraph_explore`) — a local SQLite knowledge graph of symbols/edges/files that returns verbatim source plus call paths and a blast-radius summary in one call. **Serena and GitNexus have been removed** from this project (CLI, MCP config, docs, memories, skill files); do not attempt `mcp__serena_*` / `mcp__gitnexus_*`.
+This project uses **one** MCP server: **CodeGraph** (`codegraph_explore`) — a local SQLite knowledge graph of symbols/edges/files that returns verbatim source plus call paths and a blast-radius summary in one call. **Serena and GitNexus have been removed** from this project's MCP config, skills and memories (their CLIs are uninstalled too); do not attempt `mcp__serena_*` / `mcp__gitnexus_*`.
 
 - Registered in `.mcp.json`, `.omp/mcp.json`, `.gemini/settings.json`, `opencode.jsonc` — launched as `codegraph serve --mcp` (stdio) by the harness, never by hand.
 - Install: `npm i -g @colbymchenry/codegraph`.

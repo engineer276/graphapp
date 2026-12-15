@@ -1,7 +1,7 @@
 # API — Graph Algorithm System
 
 > Tài liệu tham chiếu các endpoint REST. Nguồn sự thật: route map trích từ controller thực tế
-> (GitNexus `route_map`), đối chiếu `docs/ARCHITECTURE.md` §5 (ma trận phân quyền) và `docs/PRD.md`.
+> đối chiếu `docs/ARCHITECTURE.md` §5 (ma trận phân quyền) và `docs/PRD.md`.
 > Mọi route dưới đều có tiền tố chung `/api`.
 
 ## 1. Tổng quan

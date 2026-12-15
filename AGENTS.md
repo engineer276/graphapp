@@ -85,8 +85,8 @@ Repo này chỉ dùng **một** MCP server: **CodeGraph** — knowledge graph SQ
 symbol/edge/file, một lần gọi `codegraph_explore` trả về source verbatim + call
 path + tóm tắt blast radius.
 
-> Serena và GitNexus đã được **gỡ hoàn toàn** khỏi project (CLI, config, docs,
-> memories, skill files). Không gọi `mcp__serena_*` / `mcp__gitnexus_*` — chúng
+> Serena và GitNexus đã được gỡ khỏi **MCP config, skills và memories** của repo
+> (CLI global cũng đã uninstall). Không gọi `mcp__serena_*` / `mcp__gitnexus_*` — chúng
 > không còn tồn tại trong phiên.
 
 - **Đăng ký:** `.mcp.json`, `.omp/mcp.json`, `.gemini/settings.json`, `opencode.jsonc`.

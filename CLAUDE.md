@@ -152,5 +152,3 @@ Default five roles: needs-triage, needs-info, ready-for-agent, ready-for-human, 
 ### Domain docs
 
 Single-context: root CONTEXT.md + docs/adr/. See docs/agents/domain.md.
-
-<!-- gitnexus removed: this project no longer uses GitNexus (uninstalled 2026-12-15). CodeGraph is the only MCP server — see AGENTS.md. -->

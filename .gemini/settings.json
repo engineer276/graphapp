@@ -2,7 +2,7 @@
   "mcpServers": {
     "codegraph": {
       "type": "stdio",
-      "command": "C:\\Users\\vboxuser\\AppData\\Roaming\\npm\\codegraph.cmd",
+      "command": "codegraph",
       "args": [
         "serve",
         "--mcp"
