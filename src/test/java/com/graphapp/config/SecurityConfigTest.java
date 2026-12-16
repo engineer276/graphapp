@@ -106,6 +106,7 @@ class SecurityConfigTest {
         User user = User.builder()
                 .email("user@test.com")
                 .role(Role.USER)
+                .status(com.graphapp.model.UserStatus.ACTIVE)
                 .build();
         when(userRepository.findByEmail("user@test.com")).thenReturn(Optional.of(user));
 

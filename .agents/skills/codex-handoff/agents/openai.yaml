@@ -1,0 +1,5 @@
+interface:
+  display_name: "Codex Handoff"
+  short_description: "Hand off using the current Codex model"
+policy:
+  allow_implicit_invocation: false

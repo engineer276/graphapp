@@ -5,6 +5,10 @@ description: Set up Claude Code hooks to block dangerous git commands (push, res
 
 # Setup Git Guardrails
 
+## Host compatibility
+
+This installer targets Claude Code hooks, not the model running this skill. In Codex, do not install `.claude/settings.json` as a Codex protection or claim it enforces Codex commands. Follow the project's existing shell restrictions and [skill runtime](../../../docs/agents/skill-runtime.md). Only perform the Claude-specific installation below when the user explicitly targets Claude Code.
+
 Sets up a PreToolUse hook that intercepts and blocks dangerous git commands before Claude executes them.
 
 ## What Gets Blocked

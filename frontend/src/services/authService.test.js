@@ -1,8 +1,10 @@
 import { describe, it, expect, vi } from 'vitest';
 import axios from 'axios';
+import api from './api';
 import { login, register, getMe, changePassword } from './authService';
 
 vi.mock('axios');
+vi.mock('./api', () => ({ default: { get: vi.fn(), post: vi.fn() } }));
 
 // Mirror how authService resolves its base URL (VITE_API_URL || '/api').
 const BASE = import.meta.env.VITE_API_URL || '/api';
@@ -30,17 +32,17 @@ describe('authService', () => {
   });
 
   it('getMe gets the auth me endpoint', async () => {
-    axios.get.mockResolvedValue({ data: { id: 2 } });
+    api.get.mockResolvedValue({ data: { id: 2 } });
     const res = await getMe();
-    expect(axios.get).toHaveBeenCalledWith(`${BASE}/auth/me`);
+    expect(api.get).toHaveBeenCalledWith('/auth/me');
     expect(res).toEqual({ id: 2 });
   });
 
   it('changePassword posts to the change-password endpoint', async () => {
-    axios.post.mockResolvedValue({ data: { ok: true } });
+    api.post.mockResolvedValue({ data: { ok: true } });
     await changePassword('old', 'new');
-    expect(axios.post).toHaveBeenCalledWith(`${BASE}/auth/change-password`, {
-      currentPassword: 'old',
+    expect(api.post).toHaveBeenCalledWith('/auth/change-password', {
+      oldPassword: 'old',
       newPassword: 'new',
     });
   });

@@ -6,6 +6,8 @@ disable-model-invocation: true
 
 # Ask Matt
 
+For Codex invocation, model selection, delegation, and upstream tool names, follow [the project skill runtime](../../../docs/agents/skill-runtime.md). Use `$codex-handoff` for a fresh agent.
+
 You don't remember every skill, so ask.
 
 A **flow** is a path through the skills. Most paths run along one **main flow**, and two **on-ramps** merge onto it. Everything else is standalone, or a vocabulary layer that runs underneath.

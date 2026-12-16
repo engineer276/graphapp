@@ -7,7 +7,7 @@ disable-model-invocation: true
 
 Write a handoff document summarising the current conversation so a fresh agent can continue the work. Save to the temporary directory of the user's OS - not the current workspace.
 
-Include a "suggested skills" section in the document, naming which skills the next agent should call the Skill tool for.
+Follow [the project skill runtime](../../../docs/agents/skill-runtime.md). Include a "suggested skills" section naming the Codex skills (for example `$code-review`) and their project paths. The next agent uses its own skill loader or reads each SKILL.md; a Claude Skill tool is not required.
 
 Do not duplicate content already captured in other artifacts (specs, plans, ADRs, issues, commits, diffs). Reference them by path or URL instead.
 

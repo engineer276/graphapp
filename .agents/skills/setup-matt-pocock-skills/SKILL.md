@@ -6,6 +6,8 @@ disable-model-invocation: true
 
 # Setup Matt Pocock's Skills
 
+Follow [the project skill runtime](../../../docs/agents/skill-runtime.md). In Codex, these skills use the session's selected model; setup does not choose a model or require Claude.
+
 Scaffold the per-repo configuration that the engineering skills assume:
 
 - **Issue tracker**: where issues live (GitHub by default; local markdown is also supported out of the box)
@@ -73,8 +75,8 @@ Let them edit before writing.
 
 **Pick the file to edit:**
 
-- If `CLAUDE.md` exists, edit it.
-- Else if `AGENTS.md` exists, edit it.
+- If `AGENTS.md` exists, edit it so Codex reads the configuration.
+- Else if `CLAUDE.md` exists, edit it and explicitly link to it from Codex project guidance when that guidance is later created.
 - If neither exists, ask the user which one to create; don't pick for them.
 
 Never create `AGENTS.md` when `CLAUDE.md` already exists (or vice versa); always edit the one that's already there.

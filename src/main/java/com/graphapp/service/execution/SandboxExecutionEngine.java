@@ -52,6 +52,8 @@ public class SandboxExecutionEngine {
 
             Path cidPath = Files.createTempFile("sandbox-", ".cid");
             cidFile = cidPath.toString();
+            // Docker creates the CID file and refuses an existing path.
+            Files.delete(cidPath);
 
             if (log.isDebugEnabled()) {
                 log.debug("Sandbox exec [{}]: image={}, codeSize={}, hasInput={}",

@@ -84,7 +84,7 @@ class GraphControllerRoleAccessTest {
 
     private void seedUser(String email, Role role) {
         when(userRepository.findByEmail(email)).thenReturn(Optional.of(
-                User.builder().email(email).role(role).build()));
+                User.builder().email(email).role(role).status(com.graphapp.model.UserStatus.ACTIVE).build()));
     }
 
     @Test
