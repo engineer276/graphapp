@@ -1,351 +1,107 @@
-# Graph Algorithm System - Backend
+# GraphApp
 
-Hệ thống quản lý và xử lý đồ thị với các thuật toán chuẩn.
+GraphApp là ứng dụng web để tạo đồ thị, quan sát từng bước chạy thuật toán và so sánh kết quả trên cùng một đồ thị. Project gồm giao diện React, API Spring Boot và cơ sở dữ liệu MySQL.
 
-## 🚀 Tính năng
+## Chức năng
 
-### Quản lý đồ thị
-- ✅ Sinh đồ thị tự động (random)
-- ✅ Tạo đồ thị thủ công
-- ✅ Import/Export đồ thị (JSON, CSV)
-- ✅ CRUD operations đầy đủ
+| Vai trò | Thao tác trên giao diện |
+| --- | --- |
+| Người dùng | Đăng ký, đăng nhập, quản lý hồ sơ và thông báo. Tạo, sửa, xóa và xem lịch sử đồ thị. Chạy, trực quan hóa và so sánh thuật toán. Có thể gửi yêu cầu trở thành cộng tác viên kèm CV PDF. |
+| Cộng tác viên | Có các chức năng đồ thị của người dùng. Soạn thuật toán bằng Java, Python hoặc C++, lưu bản nháp, khai báo và chạy ca kiểm thử, gửi thuật toán để quản trị viên xét duyệt. |
+| Quản trị viên | Xem bảng điều khiển và thống kê, quản lý tài khoản, xét duyệt yêu cầu nâng vai trò, chạy kiểm thử và duyệt hoặc từ chối thuật toán đóng góp. |
 
-### Thuật toán
-- ✅ **Shortest Path**: Dijkstra, Bellman-Ford, A*
-- ✅ **MST**: Kruskal, Prim
-- ✅ **Max Clique**: Bron-Kerbosch
-- ✅ **PageRank**: Tính độ quan trọng đỉnh
-- ✅ So sánh hiệu năng các thuật toán
+**Đồ thị.** Tạo thủ công hoặc sinh tự động theo mô hình ngẫu nhiên, đầy đủ, lưới, cây, Barabási–Albert, Watts–Strogatz hoặc hai phía. Có thể xem trước khi lưu, chọn đồ thị có hướng hoặc vô hướng và bật trọng số. API nhập và xuất JSON, CSV danh sách cạnh và CSV ma trận kề. Màn hình xem đồ thị hỗ trợ tải JSON, CSV, PNG và SVG.
 
-## 🛠️ Tech Stack
+**Thuật toán.** Chạy thuật toán tích hợp và xem các bước minh họa khi kết quả có dữ liệu phát lại. Màn hình so sánh chạy các thuật toán cùng nhóm trên một đồ thị và hiển thị kết quả cùng thời gian chạy. Danh sách so sánh hỗ trợ cả thuật toán tích hợp và đóng góp đã duyệt.
 
-- **Java 17**
-- **Spring Boot 3.2.1**
-- **JGraphT 1.5.2** - Graph algorithms library
-- **MySQL 8.0** - Database
-- **Docker & Docker Compose**
-- **Swagger/OpenAPI** - API documentation
+| Nhóm | Thuật toán hoặc chức năng |
+| --- | --- |
+| Đường đi ngắn nhất | Dijkstra, Bellman–Ford, A* |
+| Duyệt đồ thị | BFS, DFS |
+| Cây khung nhỏ nhất | Kruskal, Prim |
+| Clique | Tìm clique lớn nhất và liệt kê các clique cực đại |
+| Xếp hạng đỉnh | PageRank và danh sách đỉnh quan trọng nhất |
+| Tô màu và phân cụm | Tô màu đồ thị, phát hiện cộng đồng bằng Label Propagation, phân cụm có ràng buộc |
+| Lập trình ràng buộc | Sinh đồ thị ràng buộc và tìm phép gán cho các biến bằng CP Solver |
 
-## 📋 Prerequisites
-
-- Java 17+
-- Maven 3.9+
-- MySQL 8.0+ (hoặc sử dụng Docker)
-- Docker & Docker Compose (optional)
-
-## 🔧 Cài đặt
-
-### Option 1: Chạy với Docker (Recommended)
+## Chạy ứng dụng
 
 ```bash
-# Clone repository (--recurse-submodules để lấy plugin ponytail; đã clone rồi thì chạy: git submodule update --init)
-git clone --recurse-submodules <repository-url>
-cd graph-algorithm-system
-
-# Build và chạy với docker-compose
-docker-compose up -d
-
-# Xem logs
-docker-compose logs -f backend
+git clone --recurse-submodules https://github.com/engineer276/graphapp.git
+cd graphapp
 ```
 
-Backend sẽ chạy tại: `http://localhost:8080`
+### Docker Compose
 
-### Option 2: Chạy local
-
-1. **Cài đặt MySQL**
+Cần Docker và Docker Compose. Từ thư mục gốc, chạy:
 
 ```bash
-# Tạo database
-mysql -u root -p
-CREATE DATABASE graph_db;
-CREATE USER 'graphuser'@'localhost' IDENTIFIED BY 'graphpass';
-GRANT ALL PRIVILEGES ON graph_db.* TO 'graphuser'@'localhost';
-FLUSH PRIVILEGES;
+docker compose up -d --build
 ```
 
-2. **Cấu hình application.properties**
+- Giao diện: <http://localhost>
+- Backend: <http://localhost:8080>
+- MySQL: cổng `3306`
 
-Chỉnh sửa `src/main/resources/application.properties`:
-
-```properties
-spring.datasource.url=jdbc:mysql://localhost:3306/graph_db
-spring.datasource.username=graphuser
-spring.datasource.password=graphpass
-```
-
-3. **Build và chạy**
+Để chạy thuật toán đóng góp hoặc kiểm thử mã Java, Python và C++, build thêm các image sandbox trên cùng Docker daemon:
 
 ```bash
-# Build project
-mvn clean install
-
-# Chạy application
-mvn spring-boot:run
-
-# Hoặc chạy jar file
-java -jar target/graph-algorithm-system-1.0.0.jar
+docker compose --profile sandbox build
 ```
 
-## 📚 API Documentation
+Backend khởi chạy container sandbox qua Docker socket. Các image sandbox thuộc profile riêng và cần được build trước khi dùng chức năng chạy mã. Xem log backend bằng `docker compose logs -f backend`.
 
-Sau khi chạy application, truy cập Swagger UI:
+### Chạy local
 
-```
-http://localhost:8080/swagger-ui.html
-```
+Cần JDK 17, Node.js và npm, cùng MySQL 8.0 đang chạy. Tạo tài khoản MySQL có quyền trên database `graph_db`. Cấu hình mặc định kết nối tới `localhost:3306` và có thể tạo database nếu tài khoản có quyền. Dùng biến môi trường `DB_USERNAME` và `DB_PASSWORD` để truyền thông tin kết nối. Backend dùng JPA để cập nhật schema từ các entity Java.
 
-### API Endpoints chính
-
-#### Graph Management
-```
-POST   /api/graphs/generate      - Sinh đồ thị random
-POST   /api/graphs/manual        - Tạo đồ thị thủ công
-GET    /api/graphs               - Lấy danh sách đồ thị
-GET    /api/graphs/{id}          - Lấy chi tiết đồ thị
-PUT    /api/graphs/{id}          - Cập nhật đồ thị
-DELETE /api/graphs/{id}          - Xóa đồ thị
-```
-
-#### Shortest Path Algorithms
-```
-POST   /api/algorithms/shortest-path/dijkstra     - Dijkstra
-POST   /api/algorithms/shortest-path/bellman-ford - Bellman-Ford
-POST   /api/algorithms/shortest-path/astar        - A*
-POST   /api/algorithms/shortest-path/compare      - So sánh
-```
-
-#### MST Algorithms
-```
-POST   /api/algorithms/mst/kruskal  - Kruskal
-POST   /api/algorithms/mst/prim     - Prim
-POST   /api/algorithms/mst/compare  - So sánh
-```
-
-#### Other Algorithms
-```
-POST   /api/algorithms/clique/max           - Max Clique
-POST   /api/algorithms/clique/all-maximal   - All Maximal Cliques
-POST   /api/algorithms/pagerank             - PageRank
-POST   /api/algorithms/pagerank/top         - Top Important Vertices
-```
-
-## 🧪 Ví dụ sử dụng
-
-### 1. Sinh đồ thị random
+Chạy backend tại thư mục gốc:
 
 ```bash
-curl -X POST http://localhost:8080/api/graphs/generate \
-  -H "Content-Type: application/json" \
-  -d '{
-    "name": "Test Graph",
-    "type": "UNDIRECTED",
-    "vertexCount": 10,
-    "edgeCount": 15,
-    "weighted": true,
-    "minWeight": 1.0,
-    "maxWeight": 10.0,
-    "connected": true
-  }'
+./mvnw spring-boot:run
 ```
 
-### 2. Tìm đường đi ngắn nhất (Dijkstra)
+Trên Windows PowerShell, dùng `.\mvnw.cmd spring-boot:run`. Maven Wrapper có sẵn trong repo.
+
+Mở terminal khác để chạy frontend:
 
 ```bash
-curl -X POST http://localhost:8080/api/algorithms/shortest-path/dijkstra \
-  -H "Content-Type: application/json" \
-  -d '{
-    "graphId": 1,
-    "sourceVertex": "A",
-    "targetVertex": "F"
-  }'
+cd frontend
+npm ci
+npm run dev
 ```
 
-### 3. So sánh các thuật toán shortest path
+Mở <http://localhost:3000>. Vite chuyển tiếp các request `/api` sang backend tại `localhost:8080`.
+
+## API
+
+Khi backend đang chạy, mở [Swagger UI](http://localhost:8080/swagger-ui.html) hoặc [OpenAPI JSON](http://localhost:8080/api-docs) để xem endpoint và cấu trúc request. Đăng nhập bằng `POST /api/auth/login`, lấy trường `token` trong phản hồi và gửi header `Authorization: Bearer <token>` cho các API yêu cầu đăng nhập.
+
+| Đường dẫn | Chức năng |
+| --- | --- |
+| `/api/auth` | Đăng ký, đăng nhập, xem và cập nhật hồ sơ, đổi mật khẩu |
+| `/api/user/graphs` | Quản lý đồ thị, sinh và xem trước, nhập và xuất dữ liệu |
+| `/api/user/algorithms` | Danh mục thuật toán, chạy thuật toán qua `POST /execute`, so sánh qua `POST /compare` |
+| `/api/contributor/algorithms` | Quản lý bản đóng góp và chạy ca kiểm thử |
+| `/api/user/request-upgrade`, `/api/user/role-request` | Gửi và theo dõi yêu cầu nâng vai trò |
+| `/api/notifications` | Danh sách thông báo, số chưa đọc và đánh dấu đã đọc |
+| `/api/admin` | Thống kê, quản lý tài khoản và xét duyệt |
+
+## Cấu trúc và kiểm thử
+
+| Thư mục | Nội dung |
+| --- | --- |
+| `src/main/java/com/graphapp/` | Backend Java 17, Spring Boot, Spring Security với JWT, Spring Data JPA và JGraphT. Điểm khởi động là `com.graphapp.GraphappApplication`. |
+| `src/test/` | Kiểm thử backend bằng JUnit và Mockito. Cấu hình kiểm thử có H2. |
+| `frontend/` | Giao diện React và Vite, dùng Tailwind CSS và Cytoscape.js. |
+| `docker/sandbox/` | Dockerfile cho môi trường chạy mã Java, Python và C++. |
+
+Chạy kiểm thử backend từ thư mục gốc bằng `./mvnw test` (Windows: `.\mvnw.cmd test`). Có thể chạy riêng một lớp, ví dụ `./mvnw -Dtest=GraphGeneratorTest test`. Các ca kiểm thử chạy sandbox thực tế cần Docker và image tương ứng.
+
+Chạy các kiểm tra frontend từ thư mục `frontend/`:
 
 ```bash
-curl -X POST http://localhost:8080/api/algorithms/shortest-path/compare \
-  -H "Content-Type: application/json" \
-  -d '{
-    "graphId": 1,
-    "sourceVertex": "A",
-    "targetVertex": "F"
-  }'
+npm test
+npm run lint
+npm run build
 ```
-
-### 4. Tìm MST với Kruskal
-
-```bash
-curl -X POST http://localhost:8080/api/algorithms/mst/kruskal \
-  -H "Content-Type: application/json" \
-  -d '{
-    "graphId": 1
-  }'
-```
-
-### 5. Tính PageRank
-
-```bash
-curl -X POST http://localhost:8080/api/algorithms/pagerank \
-  -H "Content-Type: application/json" \
-  -d '{
-    "graphId": 1,
-    "parameters": {
-      "dampingFactor": 0.85,
-      "maxIterations": 100
-    }
-  }'
-```
-
-## 📊 Database Schema
-
-```sql
--- Graphs table
-CREATE TABLE graphs (
-    id BIGINT PRIMARY KEY AUTO_INCREMENT,
-    name VARCHAR(255),
-    type ENUM('DIRECTED', 'UNDIRECTED'),
-    weighted BOOLEAN,
-    vertex_count INT,
-    edge_count INT,
-    created_at TIMESTAMP
-);
-
--- Vertices table
-CREATE TABLE vertices (
-    id BIGINT PRIMARY KEY AUTO_INCREMENT,
-    graph_id BIGINT,
-    label VARCHAR(50),
-    position_x DOUBLE,
-    position_y DOUBLE,
-    FOREIGN KEY (graph_id) REFERENCES graphs(id)
-);
-
--- Edges table
-CREATE TABLE edges (
-    id BIGINT PRIMARY KEY AUTO_INCREMENT,
-    graph_id BIGINT,
-    source_vertex_id BIGINT,
-    target_vertex_id BIGINT,
-    weight DOUBLE,
-    FOREIGN KEY (graph_id) REFERENCES graphs(id)
-);
-```
-
-## 🏗️ Project Structure
-
-```
-src/main/java/com/graphapp/
-├── config/              # Configuration classes
-│   ├── CorsConfig.java
-│   └── OpenApiConfig.java
-├── controller/          # REST Controllers
-│   ├── GraphController.java
-│   └── AlgorithmController.java
-├── dto/                 # Data Transfer Objects
-│   └── (Various DTOs)
-├── model/              # Entity classes
-│   ├── Graph.java
-│   ├── Vertex.java
-│   ├── Edge.java
-│   └── AlgorithmExecution.java
-├── repository/         # Data Access Layer
-│   ├── GraphRepository.java
-│   ├── VertexRepository.java
-│   └── EdgeRepository.java
-├── service/            # Business Logic
-│   ├── GraphService.java
-│   └── algorithm/
-│       ├── ShortestPathService.java
-│       ├── MSTService.java
-│       ├── MaxCliqueService.java
-│       └── PageRankService.java
-├── util/               # Utility classes
-│   ├── GraphGenerator.java
-│   └── JGraphTConverter.java
-└── GraphappApplication.java
-```
-
-## 🧪 Testing
-
-```bash
-# Run unit tests
-mvn test
-
-# Run integration tests
-mvn verify
-
-# Run specific test
-mvn test -Dtest=GraphServiceTest
-```
-
-## 🐛 Troubleshooting
-
-### MySQL Connection Issues
-
-```bash
-# Kiểm tra MySQL đang chạy
-docker ps | grep mysql
-
-# Xem logs MySQL
-docker logs graph-mysql
-
-# Restart MySQL container
-docker-compose restart mysql
-```
-
-### Port Already in Use
-
-```bash
-# Kiểm tra process sử dụng port 8080
-lsof -i :8080
-
-# Kill process
-kill -9 <PID>
-```
-
-## 📈 Performance
-
-- Xử lý đồ thị lên đến **10,000 đỉnh**
-- Response time < 2s cho đồ thị nhỏ (<100 đỉnh)
-- Timeout 60s cho thuật toán phức tạp
-
-## 🔒 Security
-
-- CORS configuration
-- Input validation
-- SQL injection prevention (JPA)
-- Error handling và logging
-
-## 📝 TODO / Future Enhancements
-
-- [ ] Authentication & Authorization
-- [ ] Graph visualization endpoint
-- [ ] Export to PNG/PDF
-- [ ] Community Detection algorithm
-- [ ] Network Flow algorithms
-- [ ] Real-time collaboration
-- [ ] Caching layer (Redis)
-- [ ] Rate limiting
-
-## 🤝 Contributing
-
-1. Fork the project
-2. Create feature branch (`git checkout -b feature/AmazingFeature`)
-3. Commit changes (`git commit -m 'Add AmazingFeature'`)
-4. Push to branch (`git push origin feature/AmazingFeature`)
-5. Open Pull Request
-
-## 📄 License
-
-MIT License - xem file [LICENSE](LICENSE) để biết thêm chi tiết.
-
-## 👥 Authors
-
-- Your Name - Initial work
-
-## 🙏 Acknowledgments
-
-- JGraphT - Excellent graph algorithms library
-- Spring Boot - Amazing framework
-- MySQL - Reliable database
